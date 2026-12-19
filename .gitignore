@@ -24,3 +24,6 @@ var/
 .idea/
 *.log
 .aws-sam/
+
+# Next.js generated types
+next-env.d.ts

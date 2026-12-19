@@ -10,12 +10,13 @@
   },
   "workspaces": [
     "packages/*",
-    "services/*"
+    "services/*",
+    "apps/*"
   ],
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck -w @pala/web",
     "hello": "tsx scripts/hello.ts",
     "doctor": "tsx scripts/doctor.ts",
     "sim": "tsx --env-file-if-exists=.env packages/sim/src/cli.ts",
@@ -41,7 +42,9 @@
     "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.include=packages/core/src/** --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reportsDirectory=coverage",
     "draft-alert": "tsx --env-file-if-exists=.env scripts/draft-alert.ts",
     "agent:evals": "tsx --env-file-if-exists=.env scripts/agent-evals.ts",
-    "telegram:chat-id": "tsx --env-file-if-exists=.env scripts/telegram-chat-id.ts"
+    "telegram:chat-id": "tsx --env-file-if-exists=.env scripts/telegram-chat-id.ts",
+    "dev:web": "npm run dev -w @pala/web",
+    "build:web": "npm run build -w @pala/web"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

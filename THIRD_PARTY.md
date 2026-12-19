@@ -31,6 +31,12 @@ field on npm.
 | @google/genai | Apache-2.0 | Gemini model client used by the Strands Gemini provider (optional) |
 | esbuild | MIT | Bundling the Lambda entry point (development) |
 | express, @types/express | MIT | Local development HTTP server (adapter around the Lambda-style handlers) |
+| next, react, react-dom | MIT | Dashboard (apps/web) |
+| recharts | MIT | Dashboard temperature chart |
+| swr | MIT | Dashboard polling |
+| tailwindcss, @tailwindcss/postcss | MIT | Dashboard styling (development) |
+| @fontsource/noto-sans-devanagari | SIL Open Font License 1.1 | Self-hosted Hindi font for the dashboard |
+| typescript 5.9 (apps/web only) | Apache-2.0 | Next.js build-time type checking; the rest of the repository uses TypeScript 7 |
 | amazon/dynamodb-local (Docker image) | Amazon DynamoDB Local licence | Local DynamoDB for development and tests |
 
 ## Starter templates
