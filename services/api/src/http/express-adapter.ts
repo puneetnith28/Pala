@@ -31,7 +31,7 @@ export function createExpressApp(handler: Handler): Express {
   app.use(express.text({ type: () => true, limit: RAW_BODY_LIMIT }));
   app.use(async (req: Request, res: Response) => {
     const result = await handler(toHttpEvent(req));
-    res.status(result.statusCode).set(result.headers).send(result.body);
+    res.status(result.statusCode).set(result.headers).send(result.isBase64Encoded ? Buffer.from(result.body, 'base64') : result.body);
   });
   return app;
 }

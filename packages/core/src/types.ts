@@ -145,5 +145,19 @@ export const AlertSchema = z.object({
   predictionInputsHash: z.string().min(1),
   audioRef: z.string().optional(),
   delivery: z.enum(DELIVERY_STATUSES).default('pending'),
+  /** Notification kind (alert, escalation, update, de-escalation, all-clear). */
+  kind: z.string().optional(),
+  /** IST date of the night the alert belongs to. */
+  evening: z.string().optional(),
+  predictedMinC: z.number().finite().nullable().optional(),
+  /** The exact Hindi text that was spoken (shown next to the audio player). */
+  transcriptHi: z.string().optional(),
+  voice: z.string().optional(),
+  /** True when the audio is the generated placeholder, not real Polly speech. */
+  placeholderAudio: z.boolean().optional(),
+  /** Per-channel delivery outcome, for the dashboard's status chips. */
+  channels: z.object({ text: z.string(), voice: z.string() }).optional(),
+  attempts: z.number().int().nonnegative().optional(),
+  lastError: z.string().optional(),
 });
 export type Alert = z.output<typeof AlertSchema>;

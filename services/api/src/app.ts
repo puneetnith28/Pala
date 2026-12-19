@@ -13,6 +13,8 @@ import { type Route, createRouter } from './http/router';
 import type { Handler } from './http/types';
 import type { Repo, StoredReading } from './repo/repo';
 import { type TraceStore, createGetLatestTraceHandler } from './services/agent-trace';
+import type { AudioCache } from '@pala/delivery/audio-cache';
+import { createGetAudioHandler } from './handlers/audio';
 
 export interface AppDeps {
   /** Protects /admin routes; without it every admin request is refused. */
@@ -22,6 +24,8 @@ export interface AppDeps {
   onStored?: (reading: StoredReading) => void;
   /** Latest redacted agent trace per field (GET /agent/trace/latest). */
   traceStore?: TraceStore;
+  /** Cached alert audio served at GET /audio/{key}. */
+  audioCache?: AudioCache;
   repo: Repo;
   deviceKeys: ReadonlyMap<string, string>;
   defaultFieldId: string;
@@ -46,6 +50,7 @@ export function createApp(deps: AppDeps): Handler {
       ? [{ method: 'POST' as const, path: '/admin/run-prediction', handler: createRunPredictionHandler({ adminApiKey: deps.adminApiKey, now: deps.now, run: deps.runPrediction }) }]
       : []),
     ...(deps.traceStore ? [{ method: 'GET' as const, path: '/agent/trace/latest', handler: createGetLatestTraceHandler(deps.traceStore, deps.defaultFieldId) }] : []),
+    ...(deps.audioCache ? [{ method: 'GET' as const, path: '/audio/{key}', handler: createGetAudioHandler(deps.audioCache) }] : []),
     ...(deps.extraRoutes ?? []),
   ];
   return createRouter(routes, deps.log, deps.allowedOrigins);

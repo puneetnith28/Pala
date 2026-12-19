@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Notification policy, Hindi voice (Amazon Polly) and Telegram delivery with dry-run and failure handling.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./audio-cache": "./src/audio-cache.ts"
   },
   "dependencies": {
     "@aws-sdk/client-polly": "3.1194.0",

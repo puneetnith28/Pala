@@ -17,6 +17,8 @@ export interface HttpResult {
   statusCode: number;
   headers: Record<string, string>;
   body: string;
+  /** Binary bodies (audio) are base64 encoded, as API Gateway expects. */
+  isBase64Encoded?: boolean;
 }
 
 export type Handler = (event: HttpEvent) => Promise<HttpResult>;
