@@ -1,0 +1,137 @@
+import { z } from 'zod';
+
+/**
+ * Shared data contracts. The sensor, simulator, replay engine, API, model, agent and dashboard
+ * all agree on these shapes. Timestamps are stored as canonical UTC ISO-8601 strings
+ * (`YYYY-MM-DDTHH:mm:ss.sssZ`) so they sort lexicographically and form stable keys.
+ */
+
+export const PAYLOAD_VERSION = 1 as const;
+
+/** Physically plausible air-temperature bounds accepted at the schema edge (degrees C). */
+export const TEMP_MIN_C = -40;
+export const TEMP_MAX_C = 60;
+
+export const READING_SOURCES = ['sensor', 'simulator', 'replay'] as const;
+export type ReadingSource = (typeof READING_SOURCES)[number];
+
+export const QUALITY_FLAGS = ['glitch', 'spike', 'lateArrival', 'interpolated', 'calibrated'] as const;
+export type QualityFlag = (typeof QUALITY_FLAGS)[number];
+
+export const RISK_LEVELS = ['GREEN', 'WATCH', 'DANGER', 'UNKNOWN'] as const;
+export type RiskLevel = (typeof RISK_LEVELS)[number];
+
+export const DeviceIdSchema = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9-]{1,63}$/, 'lowercase letters, digits and dashes, 2-64 chars');
+
+/** UTC ISO-8601 timestamp (trailing Z required), normalised to millisecond precision. */
+export const UtcTimestampSchema = z.iso
+  .datetime({ precision: undefined })
+  .transform((s) => new Date(s).toISOString());
+
+export const ReadingSchema = z.object({
+  v: z.literal(PAYLOAD_VERSION),
+  deviceId: DeviceIdSchema,
+  ts: UtcTimestampSchema,
+  seq: z.number().int().nonnegative(),
+  tempC: z.number().finite().min(TEMP_MIN_C).max(TEMP_MAX_C),
+  rhPct: z.number().finite().min(0).max(100).optional(),
+  heightCm: z.number().int().min(0).max(1000),
+  fwVersion: z.string().min(1).max(32),
+  source: z.enum(READING_SOURCES),
+  quality: z.array(z.enum(QUALITY_FLAGS)).max(QUALITY_FLAGS.length).default([]),
+  note: z.string().max(200).optional(),
+});
+export type Reading = z.output<typeof ReadingSchema>;
+export type ReadingInput = z.input<typeof ReadingSchema>;
+
+export const DeviceSchema = z.object({
+  deviceId: DeviceIdSchema,
+  fieldId: z.string().min(1),
+  heightCm: z.number().int().min(0).max(1000),
+  calibrationOffsetC: z.number().finite().min(-5).max(5).default(0),
+  fwVersion: z.string().max(32).optional(),
+  /** Timestamp of the newest reading seen (data time). */
+  lastSeenTs: UtcTimestampSchema.optional(),
+  /** Wall-clock time the newest reading was received (used for staleness). */
+  lastReceivedAt: UtcTimestampSchema.optional(),
+});
+export type Device = z.output<typeof DeviceSchema>;
+
+export const FieldSchema = z.object({
+  fieldId: z.string().min(1),
+  siteId: z.string().min(1),
+  crop: z.string().min(1),
+  sowingStage: z.string().optional(),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+});
+export type Field = z.output<typeof FieldSchema>;
+
+export const ForecastHourSchema = z.object({
+  ts: UtcTimestampSchema,
+  tempC: z.number().finite(),
+  rhPct: z.number().finite().min(0).max(100),
+  dewC: z.number().finite(),
+  cloudPct: z.number().finite().min(0).max(100),
+  cloudLowPct: z.number().finite().min(0).max(100).optional(),
+  windKmh: z.number().finite().min(0),
+});
+export type ForecastHour = z.output<typeof ForecastHourSchema>;
+
+export const PredictionSchema = z
+  .object({
+    fieldId: z.string().min(1),
+    /** The data-time instant the prediction was made for (the injected `now`). */
+    predictedAtTs: UtcTimestampSchema,
+    predictedMinC: z.number().finite().nullable(),
+    bandLowC: z.number().finite().nullable(),
+    bandHighC: z.number().finite().nullable(),
+    minAtTs: UtcTimestampSchema.nullable(),
+    modelId: z.string().min(1),
+    risk: z.enum(RISK_LEVELS),
+    reasons: z.array(z.string().min(1)).min(1),
+    degraded: z.boolean(),
+    inputsHash: z.string().regex(/^[a-f0-9]{16,64}$/),
+    inputs: z.object({
+      readingCount: z.number().int().nonnegative(),
+      hoursSinceSunset: z.number().finite(),
+      forecastAvailable: z.boolean(),
+      sunsetTs: UtcTimestampSchema,
+      sunriseTs: UtcTimestampSchema,
+    }),
+  })
+  .superRefine((p, ctx) => {
+    const nums = [p.predictedMinC, p.bandLowC, p.bandHighC];
+    const known = nums.every((n) => n !== null);
+    if (p.risk === 'UNKNOWN') return;
+    if (!known || p.minAtTs === null) {
+      ctx.addIssue({ code: 'custom', message: 'a non-UNKNOWN prediction needs min, band and minAtTs' });
+      return;
+    }
+    const [mid, low, high] = nums as number[];
+    if (!(low! <= mid! && mid! <= high!)) {
+      ctx.addIssue({ code: 'custom', message: 'band must satisfy bandLowC <= predictedMinC <= bandHighC' });
+    }
+  });
+export type Prediction = z.output<typeof PredictionSchema>;
+
+export const DELIVERY_STATUSES = ['pending', 'delivered', 'partial', 'failed', 'dry-run'] as const;
+
+export const AlertSchema = z.object({
+  fieldId: z.string().min(1),
+  ts: UtcTimestampSchema,
+  severity: z.enum(RISK_LEVELS),
+  headlineHi: z.string().min(1),
+  bodyHi: z.string().min(1),
+  headlineEn: z.string().min(1),
+  bodyEn: z.string().min(1),
+  /** Ids into the cited advisory table (the table itself is defined with the agent). */
+  advisoryIds: z.array(z.string().min(1)),
+  uncertaintyNote: z.string().optional(),
+  predictionInputsHash: z.string().min(1),
+  audioRef: z.string().optional(),
+  delivery: z.enum(DELIVERY_STATUSES).default('pending'),
+});
+export type Alert = z.output<typeof AlertSchema>;

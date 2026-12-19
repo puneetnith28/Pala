@@ -1,0 +1,55 @@
+[
+  {
+    "name": "normal-evening",
+    "valid": true,
+    "payload": { "v": 1, "deviceId": "pala-dev-1", "ts": "2026-12-19T12:30:00Z", "seq": 1, "tempC": 14.2, "rhPct": 61.5, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor", "quality": [] }
+  },
+  {
+    "name": "normal-night-cold",
+    "valid": true,
+    "payload": { "v": 1, "deviceId": "pala-dev-1", "ts": "2026-12-19T23:45:00.000Z", "seq": 674, "tempC": 0.4, "rhPct": 96, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor", "quality": [] }
+  },
+  {
+    "name": "simulator-reading",
+    "valid": true,
+    "payload": { "v": 1, "deviceId": "sim-farrukhabad", "ts": "2026-12-19T18:30:00Z", "seq": 1042, "tempC": 7.31, "rhPct": 78.2, "heightCm": 50, "fwVersion": "sim-1", "source": "simulator", "quality": [] }
+  },
+  {
+    "name": "missing-humidity",
+    "valid": true,
+    "payload": { "v": 1, "deviceId": "pala-dev-1", "ts": "2026-12-19T18:31:00Z", "seq": 1043, "tempC": 7.2, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor" }
+  },
+  {
+    "name": "replay-interpolated",
+    "valid": true,
+    "payload": { "v": 1, "deviceId": "replay-farrukhabad", "ts": "2023-01-17T00:15:00Z", "seq": 7, "tempC": 2.05, "rhPct": 92.4, "heightCm": 200, "fwVersion": "replay-1", "source": "replay", "quality": ["interpolated"], "note": "ERA5 via Open-Meteo, interpolated from hourly" }
+  },
+  {
+    "name": "late-buffered",
+    "valid": true,
+    "payload": { "v": 1, "deviceId": "pala-dev-1", "ts": "2026-12-19T16:00:00Z", "seq": 900, "tempC": 9.8, "rhPct": 70, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor", "quality": [] },
+    "comment": "Old timestamp from the device offline buffer; must still be accepted."
+  },
+  {
+    "name": "power-on-default-85",
+    "valid": false,
+    "payload": { "v": 1, "deviceId": "pala-dev-1", "ts": "2026-12-19T18:32:00Z", "seq": 1044, "tempC": 85.0, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor", "quality": [] },
+    "comment": "85.0 is the DS18B20 power-on default; outside the plausible range, so rejected explicitly (400), never stored."
+  },
+  {
+    "name": "probe-disconnected-127",
+    "valid": false,
+    "payload": { "v": 1, "deviceId": "pala-dev-1", "ts": "2026-12-19T18:33:00Z", "seq": 1045, "tempC": -127, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor" }
+  },
+  {
+    "name": "missing-timestamp",
+    "valid": false,
+    "payload": { "v": 1, "deviceId": "pala-dev-1", "seq": 1046, "tempC": 7.0, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor" }
+  },
+  {
+    "name": "non-utc-offset",
+    "valid": false,
+    "payload": { "v": 1, "deviceId": "pala-dev-1", "ts": "2026-12-20T00:03:00+05:30", "seq": 1047, "tempC": 7.0, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor" },
+    "comment": "Timestamps must be UTC with a trailing Z."
+  }
+]

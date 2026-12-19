@@ -1,3 +1,6 @@
 export const PALA_CORE_VERSION = '0.1.0';
 
 export * from './config';
+export * from './types';
+export * from './time';
+export * from './fixtures';
