@@ -1,5 +1,11 @@
-import { z } from 'zod';
-import { PAYLOAD_VERSION, UtcTimestampSchema, type ReadingInput } from '@pala/core';
+import {
+  HOURLY_CSV_COLUMNS,
+  HourlyCsvError,
+  PAYLOAD_VERSION,
+  parseHourlyCsv as parseCoreHourlyCsv,
+  type HourlyWeather,
+  type ReadingInput,
+} from '@pala/core';
 import type { Emission } from './generate';
 
 /**
@@ -8,48 +14,18 @@ import type { Emission } from './generate';
  * are tagged `interpolated`. Data is ERA5 reanalysis for a grid cell, never a field sensor.
  */
 
-export const REPLAY_CSV_COLUMNS = ['ts', 'tempC', 'rhPct', 'dewC', 'cloudPct', 'windKmh'] as const;
+export const REPLAY_CSV_COLUMNS = HOURLY_CSV_COLUMNS;
 export const REPLAY_NOTE = 'ERA5 reanalysis via Open-Meteo, interpolated from hourly';
 const MINUTES_PER_HOUR = 60;
 const MS_PER_MINUTE = 60_000;
 
-const HourlyRowSchema = z.object({
-  ts: UtcTimestampSchema,
-  tempC: z.number().finite().min(-40).max(60),
-  rhPct: z.number().finite().min(0).max(100),
-  dewC: z.number().finite(),
-  cloudPct: z.number().finite().min(0).max(100),
-  windKmh: z.number().finite().min(0),
-});
-export type HourlyRow = z.output<typeof HourlyRowSchema>;
+export type HourlyRow = HourlyWeather;
+/** The shared strict CSV error, re-exported under the replay engine's name. */
+export const ReplayCsvError = HourlyCsvError;
 
-export class ReplayCsvError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ReplayCsvError';
-  }
-}
-
-/** Parses and validates replay CSV text; rows are returned sorted by time without duplicates. */
+/** Parses and validates replay CSV text (delegates to the shared core parser). */
 export function parseHourlyCsv(text: string): HourlyRow[] {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 0 && !l.startsWith('#'));
-  const header = lines[0]?.split(',').map((h) => h.trim());
-  if (!header || REPLAY_CSV_COLUMNS.some((c, i) => header[i] !== c)) {
-    throw new ReplayCsvError(`CSV header must be: ${REPLAY_CSV_COLUMNS.join(',')}`);
-  }
-  const rows = lines.slice(1).map((line, i) => {
-    const cells = line.split(',');
-    const record = Object.fromEntries(
-      REPLAY_CSV_COLUMNS.map((col, j) => [col, col === 'ts' ? cells[j]?.trim() : Number(cells[j])]),
-    );
-    const parsed = HourlyRowSchema.safeParse(record);
-    if (!parsed.success) throw new ReplayCsvError(`CSV row ${i + 2} is invalid: ${parsed.error.issues[0]?.message}`);
-    return parsed.data;
-  });
-  const sorted = [...rows].sort((a, b) => a.ts.localeCompare(b.ts));
-  const duplicate = sorted.find((r, i) => i > 0 && r.ts === sorted[i - 1]!.ts);
-  if (duplicate) throw new ReplayCsvError(`CSV has a duplicate timestamp: ${duplicate.ts}`);
-  return sorted;
+  return parseCoreHourlyCsv(text);
 }
 
 export interface ReplayOptions {

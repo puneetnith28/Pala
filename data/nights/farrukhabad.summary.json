@@ -1,0 +1,35 @@
+{
+  "site": "farrukhabad",
+  "source": "ERA5 reanalysis via Open-Meteo (models=era5), hourly, UTC",
+  "radiationThresholds": {
+    "clearMaxCloudPct": 20,
+    "calmMaxWindKmh": 8
+  },
+  "nights": 903,
+  "excluded": 0,
+  "winters": [
+    "2015-2016",
+    "2016-2017",
+    "2017-2018",
+    "2018-2019",
+    "2019-2020",
+    "2020-2021",
+    "2021-2022",
+    "2022-2023",
+    "2023-2024",
+    "2024-2025"
+  ],
+  "radiationLikeNights": 242,
+  "minTempC": 3.4,
+  "shareAtOrBelow": {
+    "0": 0,
+    "2": 0,
+    "4": 0.01
+  },
+  "countAtOrBelow": {
+    "0": 0,
+    "2": 0,
+    "4": 7
+  },
+  "excludedNights": []
+}
