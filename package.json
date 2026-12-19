@@ -31,6 +31,8 @@
     "e2e": "npm run e2e:ingest && npm run e2e:full",
     "failures": "tsx scripts/failures.ts",
     "soak": "node --expose-gc --import tsx scripts/soak.ts",
+    "demo:reset": "tsx --env-file-if-exists=.env scripts/demo.ts reset",
+    "demo:seed": "tsx --env-file-if-exists=.env scripts/demo.ts seed",
     "forecast": "tsx scripts/forecast.ts",
     "data:fetch": "tsx scripts/data-fetch.ts",
     "data:nights": "tsx scripts/build-nights.ts",
