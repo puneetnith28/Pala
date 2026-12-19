@@ -1,0 +1,25 @@
+{
+  "site": "farrukhabad",
+  "winters": "2020-2021 to 2024-2025",
+  "generatedAt": "2026-12-19T07:04:33.875Z",
+  "results": [
+    {
+      "product": "prev-day1",
+      "nightsCompared": 340,
+      "nightsNotCovered": 111,
+      "meanBiasC": 0.82,
+      "maeC": 1.54,
+      "rmseC": 1.9,
+      "shareForecastWarmerBy1C": 0.44
+    },
+    {
+      "product": "hist",
+      "nightsCompared": 451,
+      "nightsNotCovered": 0,
+      "meanBiasC": -0.79,
+      "maeC": 0.92,
+      "rmseC": 1.17,
+      "shareForecastWarmerBy1C": 0.01
+    }
+  ]
+}
