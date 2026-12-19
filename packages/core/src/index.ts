@@ -29,3 +29,6 @@ export * from './model/ols';
 export * from './model/m1';
 export * from './model/nelder-mead';
 export * from './model/m2';
+export * from './model/harness';
+export * from './model/m3';
+export * from './model/train-blend';
