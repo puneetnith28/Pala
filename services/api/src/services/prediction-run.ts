@@ -52,7 +52,10 @@ export function nightFor(nowTs: string, lat: number, lon: number): NightWindow {
 export async function runPrediction(deps: PredictionRunDeps, req: RunRequest): Promise<PredictionRunResult> {
   const night = nightFor(req.nowTs, deps.site.lat, deps.site.lon);
   const from = new Date(Date.parse(night.sunsetTs) - HALF_HOUR_MS).toISOString();
-  const readings = (await deps.repo.queryReadings(deps.deviceId, from, req.nowTs, MAX_READINGS)).map((r) => ({ ts: r.ts, tempC: r.tempC, rhPct: r.rhPct }));
+  // Readings flagged as spikes at ingest are excluded; the engine also de-spikes dense data itself.
+  const readings = (await deps.repo.queryReadings(deps.deviceId, from, req.nowTs, MAX_READINGS))
+    .filter((r) => !r.quality.includes('spike'))
+    .map((r) => ({ ts: r.ts, tempC: r.tempC, rhPct: r.rhPct }));
 
   let forecast: readonly ContextForecastHour[] | undefined;
   try {

@@ -4,7 +4,7 @@ import { dewPoint } from '../src/model/humidity';
 import { loadTrainedModels } from '../src/model/load-models';
 import { quantile } from '../src/model/m3';
 import { DEFAULT_M2_CONFIG, createM2 } from '../src/model/m2';
-import { type PredictInputs, predict } from '../src/model/predict';
+import { type PredictInputs, despike, predict } from '../src/model/predict';
 import { thresholdsFor } from '../src/model/thresholds';
 import type { ContextForecastHour, ContextReading } from '../src/model/types';
 import { PredictionSchema } from '../src/types';
@@ -100,11 +100,12 @@ describe('prediction engine properties (300 random nights)', () => {
     }
   });
 
-  it('never predicts a minimum above the latest reading', () => {
+  it('never predicts a minimum above the latest (de-spiked) reading', () => {
     for (const seed of SEEDS) {
       const inp = randomInputs(seed);
       const p = predict(inp);
-      const latest = inp.readings.filter((x) => x.ts <= inp.nowTs).at(-1);
+      // Isolated spikes in dense data are deliberately ignored, so compare with the cleaned series.
+      const latest = despike(inp.readings.filter((x) => x.ts <= inp.nowTs)).at(-1);
       if (latest && p.predictedMinC !== null) expect(p.predictedMinC, `seed ${seed}`).toBeLessThanOrEqual(Math.round(latest.tempC * 100) / 100 + 1e-9);
     }
   });
