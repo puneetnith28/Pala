@@ -113,7 +113,7 @@ REPO=ddb AWS_ENDPOINT_URL=http://localhost:8000 DEVICE_API_KEYS=sim-farrukhabad:
 # 3. Optional: API Gateway + Lambda emulation with AWS SAM CLI (needs Docker)
 npm run build:lambda
 echo '{"ApiFn":{"DEVICE_API_KEYS":"sim-farrukhabad:dev-key","AWS_ENDPOINT_URL":"http://pala-dynamodb-local:8000"}}' > /tmp/sam-env.json
-sam local start-api --port 3001 --docker-network pala-net --env-vars /tmp/sam-env.json
+sam local start-api --port 3002 --docker-network pala-net --env-vars /tmp/sam-env.json
 ```
 
 Verified on 19 December 2026 with SAM CLI 1.175.0 and the `nodejs22.x` runtime image:
@@ -133,6 +133,15 @@ Notes:
 `DATA_MODE`), stores the prediction and the confirmed risk state (`STATE#RISK`, reset each
 night), and skips the write when the inputs are unchanged.
 
+After each stored run, alerting decides, drafts and delivers. In order:
+
+- the notification policy decides whether to send;
+- the advisory agent drafts the message from the cited table;
+- the voice note is synthesised;
+- the message is delivered.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [FAILURES.md](FAILURES.md).
+
 ## Planned
-- `createAlertDraft` (the advisory agent) and alert delivery are added with the agent and
-  delivery packages.
+- Deployment of `template.yaml` to AWS (Lambda, API Gateway, DynamoDB) and an EventBridge
+  schedule for live prediction runs. Nothing is deployed yet.

@@ -27,3 +27,6 @@ var/
 
 # Next.js generated types
 next-env.d.ts
+
+# Written by `next dev` on every run (tool notes, not project docs)
+apps/web/AGENTS.md

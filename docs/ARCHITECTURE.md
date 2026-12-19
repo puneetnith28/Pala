@@ -1,0 +1,90 @@
+# Architecture
+
+Pala turns one probe in one field into a Hindi frost warning, hours before the frost. Every
+stage runs locally with no keys: a simulator or an ERA5 replay can stand in for the probe, the in-memory store
+for DynamoDB, a cited template for the LLM, a placeholder clip for Polly, and dry-run delivery for Telegram.
+Each stand-in is labelled wherever it appears.
+
+## Data flow
+
+```mermaid
+flowchart LR
+  subgraph Field
+    P[ESP32 + DS18B20 probe<br/>firmware/pala_probe_v1]
+  end
+  subgraph StandIns["Stand-ins (always badged)"]
+    S[Simulator<br/>packages/sim]
+    R[ERA5 replay<br/>data/replays]
+  end
+  P -- "POST /readings<br/>x-api-key" --> API
+  S -- same route --> API
+  R -- same route --> API
+  subgraph API["API · services/api (Lambda-style handlers)"]
+    I[Ingest + validation<br/>idempotent store] --> SCH[Scheduler<br/>data time or wall clock]
+    SCH --> PR[Prediction engine<br/>packages/core]
+    PR --> RT[Risk tracker<br/>hysteresis]
+    RT --> POL[Notification policy<br/>packages/delivery]
+    POL --> AG[Advisory agent<br/>packages/agent<br/>cited table only]
+    AG --> SP[Hindi speech<br/>Polly or placeholder]
+    SP --> DL[Delivery<br/>Telegram or dry-run<br/>retry + dead letters]
+  end
+  F[Open-Meteo forecast<br/>disk cache, stale fallback] --> PR
+  DB[(DynamoDB<br/>or in-memory)] <--> API
+  API -- "read-only proxy<br/>allowlisted GETs" --> WEB[Dashboard · apps/web<br/>Next.js]
+  DL --> T[Farmer's phone<br/>Telegram text + voice]
+```
+
+| Stage | Code | What it does | Docs |
+|---|---|---|---|
+| Probe | `firmware/pala_probe_v1` | Reads a DS18B20 at 1 min, buffers when Wi-Fi drops, posts JSON with its own key | [HARDWARE.md](HARDWARE.md), [PAYLOAD.md](PAYLOAD.md) |
+| Ingest | `services/api/src/handlers` | Validates the payload with zod, flags faults and late data, and stores each reading once | [BACKEND.md](BACKEND.md), [DATA_MODEL.md](DATA_MODEL.md) |
+| Scheduler | `services/api/src/scheduler` | Runs predictions every 30 min of data time (simulated or replay) or wall time (live). Runs never overlap. | [BACKEND.md](BACKEND.md) |
+| Prediction | `packages/core/src/model` | Fits the cooling curve, blends it with a regression and the forecast, and produces an empirical band and a radiation-frost gate | [MODEL.md](MODEL.md), [THRESHOLDS.md](THRESHOLDS.md) |
+| Risk tracker | `packages/core/src/model/risk-tracker.ts` | Confirms a level over two runs; a downgrade needs a 0.5 °C margin | [THRESHOLDS.md](THRESHOLDS.md) |
+| Policy | `packages/delivery/src/policy.ts` | Sends an alert, an escalation, updates for worse news only, a de-escalation and an all-clear, never a repeat | [THRESHOLDS.md](THRESHOLDS.md) |
+| Agent | `packages/agent` | A Strands agent drafts Hindi and English text from the cited advisory table only. Output is validated; on any failure or timeout it falls back to a template. | [AGENT_SAFETY.md](AGENT_SAFETY.md) |
+| Speech and delivery | `packages/delivery` | Synthesises Hindi speech with Polly (cached by text hash), sends a Telegram text and a voice note, retries with back-off, and keeps a dead-letter log | [FAILURES.md](FAILURES.md) |
+| Dashboard | `apps/web` | Tonight, Why, Evidence and a hidden Demo page, served through a read-only same-origin proxy | [UX.md](UX.md) |
+
+The handlers in `services/api` are plain `(event) => result` functions. The same functions run
+behind Express (`npm run dev`), `sam local` and, once deployed, AWS Lambda, so the local and
+cloud paths cannot drift apart.
+
+## AWS mapping
+
+**Nothing is deployed yet.** "Planned" means the code is written for that AWS service but has not run there.
+
+| Component | AWS service | Local stand-in | Status |
+|---|---|---|---|
+| HTTP API | API Gateway (HTTP API) + Lambda, `template.yaml` | Express adapter | Verified under `sam local start-api` with the `nodejs22.x` image; `sam validate --lint` passes. Deployment planned. |
+| Storage | DynamoDB single table, on demand | In-memory repository | Repository tested against DynamoDB Local (`npm run test:ddb`). AWS table planned. |
+| Prediction schedule | EventBridge Scheduler, every 30 min | In-process interval or data-time scheduler | Planned |
+| Alert drafting | Amazon Bedrock through the Strands Agents SDK (Gemini is also supported) | Cited template drafter | Code path written and tested with a scripted model; never run against a live model |
+| Hindi speech | Amazon Polly, neural voice Kajal (us-east-1) | Labelled placeholder MP3 | Client written and tested with a fake; no AWS credentials on the build machine |
+| Audio cache | Not chosen yet: Lambda's disk is temporary, so clips need durable storage before deployment | `var/audio` on disk | Open (see KNOWN_ISSUES.md) |
+| Secrets | Lambda environment or SSM Parameter Store | `.env` (gitignored) | Planned |
+| Dashboard hosting | AWS Amplify Hosting (planned) | `npm run dev:web` on port 3001 | Planned |
+| Messaging | Telegram Bot API (not AWS) | Dry-run sender | Client tested against a fake Telegram server; no bot token on the build machine |
+
+## Real, simulated and replayed data
+
+Every reading carries a `source`, and every screen shows a badge for it. The policy is set out in [PROVENANCE.md](PROVENANCE.md).
+
+| Mode (`DATA_MODE`) | Badge | Where the numbers come from | Used for |
+|---|---|---|---|
+| `live` | LIVE SENSOR | The probe in the field | The real system. No field night has been recorded yet. |
+| `simulated` | SIMULATED | Scripted cooling curves with injected faults (`packages/sim`) | Demos and pipeline tests. Never used for model evidence. |
+| `replay` | REPLAY | Hourly ERA5 reanalysis for one grid cell, interpolated to 1 min | Showing the engine on real historic nights |
+
+Model evidence uses held-out ERA5 winters only. See [evidence/README.md](evidence/README.md) and
+[CLAIMS.md](CLAIMS.md).
+
+## Trust boundaries
+
+| Boundary | Control |
+|---|---|
+| Probe to API | A per-device key, checked in constant time; one key maps to exactly one device. Payloads are strict zod schemas, and bodies are capped at 8 KB. The API does no rate limiting of its own; API Gateway throttling is set in `template.yaml`. |
+| Operator to API | `x-admin-key` on `/admin/*` (manual runs and demo controls). Admin routes are disabled when the key is unset. |
+| Browser to dashboard | Read-only GET proxy with a path and query allowlist. Demo actions need `DEMO_ACCESS_KEY` and are rate limited. The admin key stays on the server. |
+| Data to LLM | The model sees a structured snapshot and the cited advisory table, never free text from outside. Its output must cite table ids and match the confirmed risk, or the template is used. |
+| Logs | Field names that look secret are redacted. Telegram errors carry the method and status only. Dead letters never hold tokens or chat ids. |
