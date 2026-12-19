@@ -58,6 +58,13 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...base, DEVICE_ID: 'probe-7' }).deviceId).toBe('probe-7');
   });
 
+  it('defaults to dry-run delivery and requires a token and chat id for live delivery', () => {
+    expect(loadConfig(base).deliveryMode).toBe('dry-run');
+    expect(() => loadConfig({ ...base, DELIVERY_MODE: 'live' })).toThrow(/TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID/);
+    expect(() => loadConfig({ ...base, TELEGRAM_CHAT_ID: 'abc' })).toThrow(/numeric chat id/);
+    expect(loadConfig({ ...base, DELIVERY_MODE: 'live', TELEGRAM_BOT_TOKEN: '1:x', TELEGRAM_CHAT_ID: '42' }).telegramChatId).toBe('42');
+  });
+
   it('returns a frozen object', () => {
     expect(Object.isFrozen(loadConfig(base))).toBe(true);
   });

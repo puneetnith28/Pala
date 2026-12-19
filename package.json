@@ -40,7 +40,8 @@
     "evidence": "npm run backtest && npm run evidence:report",
     "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.include=packages/core/src/** --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reportsDirectory=coverage",
     "draft-alert": "tsx --env-file-if-exists=.env scripts/draft-alert.ts",
-    "agent:evals": "tsx --env-file-if-exists=.env scripts/agent-evals.ts"
+    "agent:evals": "tsx --env-file-if-exists=.env scripts/agent-evals.ts",
+    "telegram:chat-id": "tsx --env-file-if-exists=.env scripts/telegram-chat-id.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

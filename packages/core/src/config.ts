@@ -35,6 +35,9 @@ const EnvSchema = z
     LLM_PROVIDER: z.enum(LLM_PROVIDERS).default('template'),
     GEMINI_API_KEY: optionalString,
     TELEGRAM_BOT_TOKEN: optionalString,
+    TELEGRAM_CHAT_ID: optionalString.pipe(z.string().regex(/^-?\d{1,20}$/, 'must be a numeric chat id').optional()),
+    /** dry-run (default) logs messages instead of sending; live sends through Telegram. */
+    DELIVERY_MODE: z.enum(['dry-run', 'live']).default('dry-run'),
     DEVICE_API_KEYS: z.string().default(''),
     ADMIN_API_KEY: optionalString,
     SITE_ID: z.string().trim().min(1).default('farrukhabad'),
@@ -48,6 +51,9 @@ const EnvSchema = z
   .superRefine((env, ctx) => {
     if (env.FORECAST_SOURCE === 'fixture' && !env.FORECAST_FIXTURE) {
       ctx.addIssue({ code: 'custom', path: ['FORECAST_FIXTURE'], message: 'is required when FORECAST_SOURCE=fixture' });
+    }
+    if (env.DELIVERY_MODE === 'live' && (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID)) {
+      ctx.addIssue({ code: 'custom', path: ['DELIVERY_MODE'], message: 'live delivery requires TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID' });
     }
     if (env.LLM_PROVIDER === 'gemini' && !env.GEMINI_API_KEY) {
       ctx.addIssue({
@@ -68,6 +74,8 @@ export interface Config {
   readonly llmProvider: LlmProvider;
   readonly geminiApiKey?: string;
   readonly telegramBotToken?: string;
+  readonly telegramChatId?: string;
+  readonly deliveryMode: 'dry-run' | 'live';
   /** Maps an API key to the single device it authenticates. */
   readonly deviceKeys: ReadonlyMap<string, string>;
   readonly adminApiKey?: string;
@@ -122,6 +130,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     llmProvider: e.LLM_PROVIDER,
     geminiApiKey: e.GEMINI_API_KEY,
     telegramBotToken: e.TELEGRAM_BOT_TOKEN,
+    telegramChatId: e.TELEGRAM_CHAT_ID,
+    deliveryMode: e.DELIVERY_MODE,
     deviceKeys: parseDeviceKeys(e.DEVICE_API_KEYS),
     adminApiKey: e.ADMIN_API_KEY,
     siteId: e.SITE_ID,
