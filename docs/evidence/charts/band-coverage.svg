@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Share of nights inside the 80% band (held-out winters)">
+<rect width="960" height="540" fill="#ffffff"/>
+<text x="80" y="34" font-size="22" font-weight="600" fill="#24292f">Share of nights inside the 80% band (held-out winters)</text>
+<line x1="80" x2="740" y1="470" y2="470" stroke="#d0d7de" stroke-width="1"/><text x="70" y="475" text-anchor="end" font-size="16" fill="#24292f">50.0</text>
+<line x1="80" x2="740" y1="388" y2="388" stroke="#d0d7de" stroke-width="1"/><text x="70" y="393" text-anchor="end" font-size="16" fill="#24292f">60.0</text>
+<line x1="80" x2="740" y1="306" y2="306" stroke="#d0d7de" stroke-width="1"/><text x="70" y="311" text-anchor="end" font-size="16" fill="#24292f">70.0</text>
+<line x1="80" x2="740" y1="224" y2="224" stroke="#d0d7de" stroke-width="1"/><text x="70" y="229" text-anchor="end" font-size="16" fill="#24292f">80.0</text>
+<line x1="80" x2="740" y1="142" y2="142" stroke="#d0d7de" stroke-width="1"/><text x="70" y="147" text-anchor="end" font-size="16" fill="#24292f">90.0</text>
+<line x1="80" x2="740" y1="60" y2="60" stroke="#d0d7de" stroke-width="1"/><text x="70" y="65" text-anchor="end" font-size="16" fill="#24292f">100.0</text>
+<text x="80" y="496" text-anchor="middle" font-size="16" fill="#24292f">0</text>
+<text x="135" y="496" text-anchor="middle" font-size="16" fill="#24292f">1</text>
+<text x="190" y="496" text-anchor="middle" font-size="16" fill="#24292f">2</text>
+<text x="245" y="496" text-anchor="middle" font-size="16" fill="#24292f">3</text>
+<text x="300" y="496" text-anchor="middle" font-size="16" fill="#24292f">4</text>
+<text x="355" y="496" text-anchor="middle" font-size="16" fill="#24292f">5</text>
+<text x="410" y="496" text-anchor="middle" font-size="16" fill="#24292f">6</text>
+<text x="465" y="496" text-anchor="middle" font-size="16" fill="#24292f">7</text>
+<text x="520" y="496" text-anchor="middle" font-size="16" fill="#24292f">8</text>
+<text x="575" y="496" text-anchor="middle" font-size="16" fill="#24292f">9</text>
+<text x="630" y="496" text-anchor="middle" font-size="16" fill="#24292f">10</text>
+<text x="685" y="496" text-anchor="middle" font-size="16" fill="#24292f">11</text>
+<text x="740" y="496" text-anchor="middle" font-size="16" fill="#24292f">12</text>
+<line x1="80" x2="740" y1="224" y2="224" stroke="#57606a" stroke-width="2" stroke-dasharray="2 6"/><text x="736" y="216" text-anchor="end" font-size="15" fill="#57606a">nominal 80%</text>
+<path d="M80.0,283.0 L135.0,283.0 L190.0,266.6 L245.0,296.2 L300.0,289.6 L355.0,263.4 L410.0,233.8 L465.0,227.3 L520.0,233.8 L575.0,201.0 L630.0,217.4 L685.0,191.2 L740.0,210.9" fill="none" stroke="#0969da" stroke-width="3" />
+<path d="M80.0,250.2 L135.0,250.2 L190.0,253.5 L245.0,247.8 L300.0,232.2 L355.0,229.7 L410.0,220.7 L465.0,211.7 L520.0,208.4 L575.0,190.4 L630.0,190.4 L685.0,181.4 L740.0,190.4" fill="none" stroke="#9a6700" stroke-width="3" stroke-dasharray="10 6"/>
+<line x1="760" x2="800" y1="80" y2="80" stroke="#0969da" stroke-width="3" /><text x="808" y="86" font-size="16" fill="#24292f">Day-ahead forecast</text>
+<line x1="760" x2="800" y1="110" y2="110" stroke="#9a6700" stroke-width="3" stroke-dasharray="10 6"/><text x="808" y="116" font-size="16" fill="#24292f">Stitched forecast</text>
+<text x="410" y="522" text-anchor="middle" font-size="17" fill="#24292f">Hours after sunset</text>
+<text transform="translate(24 265) rotate(-90)" text-anchor="middle" font-size="17" fill="#24292f">Coverage (%)</text>
+</svg>

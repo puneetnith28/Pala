@@ -1,0 +1,443 @@
+{
+  "generatedAt": "2026-12-19T07:40:22.464Z",
+  "gitRevision": "cfa3e4b",
+  "modelsVersion": "8909660216fc",
+  "site": "farrukhabad",
+  "testWinters": [
+    "2022-2023",
+    "2023-2024",
+    "2024-2025"
+  ],
+  "testNights": 271,
+  "truth": "ERA5 reanalysis night minimum (Open-Meteo, models=era5), not field sensors",
+  "caveat": "Evaluated against the ERA5 reanalysis minimum, not field sensors.",
+  "skillVsForecastDayAhead": [
+    {
+      "cutoffH": 0,
+      "n": 250,
+      "maeModelC": 1.162,
+      "maeBaselineC": 1.458,
+      "skill": 0.203
+    },
+    {
+      "cutoffH": 1,
+      "n": 250,
+      "maeModelC": 1.162,
+      "maeBaselineC": 1.458,
+      "skill": 0.203
+    },
+    {
+      "cutoffH": 2,
+      "n": 250,
+      "maeModelC": 1.153,
+      "maeBaselineC": 1.458,
+      "skill": 0.209
+    },
+    {
+      "cutoffH": 3,
+      "n": 250,
+      "maeModelC": 1.176,
+      "maeBaselineC": 1.458,
+      "skill": 0.193
+    },
+    {
+      "cutoffH": 4,
+      "n": 250,
+      "maeModelC": 1.198,
+      "maeBaselineC": 1.458,
+      "skill": 0.178
+    },
+    {
+      "cutoffH": 5,
+      "n": 250,
+      "maeModelC": 1.161,
+      "maeBaselineC": 1.458,
+      "skill": 0.204
+    },
+    {
+      "cutoffH": 6,
+      "n": 250,
+      "maeModelC": 1.041,
+      "maeBaselineC": 1.458,
+      "skill": 0.286
+    },
+    {
+      "cutoffH": 7,
+      "n": 250,
+      "maeModelC": 0.942,
+      "maeBaselineC": 1.458,
+      "skill": 0.354
+    },
+    {
+      "cutoffH": 8,
+      "n": 250,
+      "maeModelC": 0.857,
+      "maeBaselineC": 1.462,
+      "skill": 0.414
+    },
+    {
+      "cutoffH": 9,
+      "n": 250,
+      "maeModelC": 0.756,
+      "maeBaselineC": 1.463,
+      "skill": 0.483
+    },
+    {
+      "cutoffH": 10,
+      "n": 250,
+      "maeModelC": 0.653,
+      "maeBaselineC": 1.464,
+      "skill": 0.554
+    },
+    {
+      "cutoffH": 11,
+      "n": 250,
+      "maeModelC": 0.565,
+      "maeBaselineC": 1.458,
+      "skill": 0.612
+    },
+    {
+      "cutoffH": 12,
+      "n": 250,
+      "maeModelC": 0.572,
+      "maeBaselineC": 1.47,
+      "skill": 0.611
+    }
+  ],
+  "skillVsForecastStitched": [
+    {
+      "cutoffH": 0,
+      "n": 271,
+      "maeModelC": 1.077,
+      "maeBaselineC": 0.933,
+      "skill": -0.154
+    },
+    {
+      "cutoffH": 1,
+      "n": 271,
+      "maeModelC": 1.077,
+      "maeBaselineC": 0.933,
+      "skill": -0.154
+    },
+    {
+      "cutoffH": 2,
+      "n": 271,
+      "maeModelC": 1.061,
+      "maeBaselineC": 0.933,
+      "skill": -0.137
+    },
+    {
+      "cutoffH": 3,
+      "n": 271,
+      "maeModelC": 1.077,
+      "maeBaselineC": 0.933,
+      "skill": -0.154
+    },
+    {
+      "cutoffH": 4,
+      "n": 271,
+      "maeModelC": 1.096,
+      "maeBaselineC": 0.933,
+      "skill": -0.175
+    },
+    {
+      "cutoffH": 5,
+      "n": 271,
+      "maeModelC": 1.069,
+      "maeBaselineC": 0.931,
+      "skill": -0.148
+    },
+    {
+      "cutoffH": 6,
+      "n": 271,
+      "maeModelC": 0.969,
+      "maeBaselineC": 0.929,
+      "skill": -0.043
+    },
+    {
+      "cutoffH": 7,
+      "n": 271,
+      "maeModelC": 0.881,
+      "maeBaselineC": 0.929,
+      "skill": 0.052
+    },
+    {
+      "cutoffH": 8,
+      "n": 271,
+      "maeModelC": 0.793,
+      "maeBaselineC": 0.931,
+      "skill": 0.148
+    },
+    {
+      "cutoffH": 9,
+      "n": 271,
+      "maeModelC": 0.723,
+      "maeBaselineC": 0.925,
+      "skill": 0.218
+    },
+    {
+      "cutoffH": 10,
+      "n": 271,
+      "maeModelC": 0.583,
+      "maeBaselineC": 0.927,
+      "skill": 0.371
+    },
+    {
+      "cutoffH": 11,
+      "n": 271,
+      "maeModelC": 0.51,
+      "maeBaselineC": 0.92,
+      "skill": 0.446
+    },
+    {
+      "cutoffH": 12,
+      "n": 271,
+      "maeModelC": 0.535,
+      "maeBaselineC": 0.86,
+      "skill": 0.378
+    }
+  ],
+  "maeByHour": [
+    {
+      "cutoffH": 0,
+      "PALA": 1.162,
+      "M3": 1.162,
+      "M1": 1.162,
+      "M2": null,
+      "B0": 1.914,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 1,
+      "PALA": 1.162,
+      "M3": 1.162,
+      "M1": 1.162,
+      "M2": null,
+      "B0": 2.142,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 2,
+      "PALA": 1.153,
+      "M3": 1.153,
+      "M1": 1.162,
+      "M2": 3.053,
+      "B0": 2.456,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 3,
+      "PALA": 1.176,
+      "M3": 1.176,
+      "M1": 1.162,
+      "M2": 2.216,
+      "B0": 1.866,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 4,
+      "PALA": 1.198,
+      "M3": 1.198,
+      "M1": 1.162,
+      "M2": 2.119,
+      "B0": 1.36,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 5,
+      "PALA": 1.161,
+      "M3": 1.163,
+      "M1": 1.162,
+      "M2": 1.889,
+      "B0": 1.164,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 6,
+      "PALA": 1.041,
+      "M3": 1.046,
+      "M1": 1.162,
+      "M2": 1.447,
+      "B0": 0.977,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 7,
+      "PALA": 0.942,
+      "M3": 0.944,
+      "M1": 1.162,
+      "M2": 1.275,
+      "B0": 0.914,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 8,
+      "PALA": 0.857,
+      "M3": 0.863,
+      "M1": 1.162,
+      "M2": 0.986,
+      "B0": 0.727,
+      "B1": 1.462
+    },
+    {
+      "cutoffH": 9,
+      "PALA": 0.756,
+      "M3": 0.776,
+      "M1": 1.162,
+      "M2": 0.832,
+      "B0": 0.738,
+      "B1": 1.463
+    },
+    {
+      "cutoffH": 10,
+      "PALA": 0.653,
+      "M3": 0.73,
+      "M1": 1.162,
+      "M2": 0.482,
+      "B0": 0.474,
+      "B1": 1.464
+    },
+    {
+      "cutoffH": 11,
+      "PALA": 0.565,
+      "M3": 0.722,
+      "M1": 1.162,
+      "M2": 0.37,
+      "B0": 0.345,
+      "B1": 1.458
+    },
+    {
+      "cutoffH": 12,
+      "PALA": 0.572,
+      "M3": 0.691,
+      "M1": 1.162,
+      "M2": 0.339,
+      "B0": 0.41,
+      "B1": 1.47
+    }
+  ],
+  "coverageByHour": [
+    {
+      "cutoffH": 0,
+      "n": 250,
+      "covered": 182,
+      "rate": 0.728,
+      "belowRate": 0.068,
+      "aboveRate": 0.204,
+      "meanWidthC": 3.21
+    },
+    {
+      "cutoffH": 1,
+      "n": 250,
+      "covered": 182,
+      "rate": 0.728,
+      "belowRate": 0.068,
+      "aboveRate": 0.204,
+      "meanWidthC": 3.21
+    },
+    {
+      "cutoffH": 2,
+      "n": 250,
+      "covered": 187,
+      "rate": 0.748,
+      "belowRate": 0.056,
+      "aboveRate": 0.196,
+      "meanWidthC": 3.32
+    },
+    {
+      "cutoffH": 3,
+      "n": 250,
+      "covered": 178,
+      "rate": 0.712,
+      "belowRate": 0.048,
+      "aboveRate": 0.24,
+      "meanWidthC": 3.33
+    },
+    {
+      "cutoffH": 4,
+      "n": 250,
+      "covered": 180,
+      "rate": 0.72,
+      "belowRate": 0.068,
+      "aboveRate": 0.212,
+      "meanWidthC": 3.21
+    },
+    {
+      "cutoffH": 5,
+      "n": 250,
+      "covered": 188,
+      "rate": 0.752,
+      "belowRate": 0.064,
+      "aboveRate": 0.184,
+      "meanWidthC": 3.27
+    },
+    {
+      "cutoffH": 6,
+      "n": 250,
+      "covered": 197,
+      "rate": 0.788,
+      "belowRate": 0.06,
+      "aboveRate": 0.152,
+      "meanWidthC": 3.1
+    },
+    {
+      "cutoffH": 7,
+      "n": 250,
+      "covered": 199,
+      "rate": 0.796,
+      "belowRate": 0.064,
+      "aboveRate": 0.14,
+      "meanWidthC": 2.97
+    },
+    {
+      "cutoffH": 8,
+      "n": 250,
+      "covered": 197,
+      "rate": 0.788,
+      "belowRate": 0.068,
+      "aboveRate": 0.144,
+      "meanWidthC": 2.7
+    },
+    {
+      "cutoffH": 9,
+      "n": 250,
+      "covered": 207,
+      "rate": 0.828,
+      "belowRate": 0.048,
+      "aboveRate": 0.124,
+      "meanWidthC": 2.61
+    },
+    {
+      "cutoffH": 10,
+      "n": 250,
+      "covered": 202,
+      "rate": 0.808,
+      "belowRate": 0.044,
+      "aboveRate": 0.148,
+      "meanWidthC": 2.31
+    },
+    {
+      "cutoffH": 11,
+      "n": 250,
+      "covered": 210,
+      "rate": 0.84,
+      "belowRate": 0.004,
+      "aboveRate": 0.156,
+      "meanWidthC": 2.27
+    },
+    {
+      "cutoffH": 12,
+      "n": 250,
+      "covered": 204,
+      "rate": 0.816,
+      "belowRate": 0.016,
+      "aboveRate": 0.168,
+      "meanWidthC": 2.18
+    }
+  ],
+  "eventsAtOrBelow": {
+    "0": 0,
+    "2": 0,
+    "4": 1
+  }
+}

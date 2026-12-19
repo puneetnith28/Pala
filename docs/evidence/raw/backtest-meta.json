@@ -28,8 +28,8 @@
   },
   "records": 40638,
   "modelsVersion": "8909660216fc",
-  "gitRevision": "c4a064e-dirty",
-  "generatedAt": "2026-12-19T07:32:56.717Z",
+  "gitRevision": "cfa3e4b",
+  "generatedAt": "2026-12-19T07:40:22.464Z",
   "truth": "ERA5 reanalysis night minimum (Open-Meteo, models=era5), not field sensors",
   "probeStandIn": "ERA5 hourly 2 m temperature and humidity up to the cutoff only",
   "forecastProducts": {
