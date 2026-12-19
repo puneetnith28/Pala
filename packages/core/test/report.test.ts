@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NightRow } from '../src/data/nights';
-import { ablationTable, dewPointAblation, modelTable, pairedSkill } from '../src/backtest/report';
+import { ablationTable, calibrationTable, dewPointAblation, modelTable, pairedSkill } from '../src/backtest/report';
 import type { BacktestModel, BacktestRecord } from '../src/backtest/run';
 
 const rec = (evening: string, cutoffH: number, model: BacktestModel, predC: number | null, actualC = 4): BacktestRecord => ({
@@ -34,6 +34,14 @@ describe('ablationTable', () => {
     expect(a!.full.maeC).toBe(1);
     expect(a!.withoutCoolingCurve.maeC).toBe(2); // |6-4|, |2-4|
     expect(a!.withoutBlend.maeC).toBe(1.25); // M2 missing on d1 -> M1 6 (err 2); d2 M2 3.5 (err 0.5)
+  });
+});
+
+describe('calibrationTable', () => {
+  it('splits misses below and above the band and reports width', () => {
+    const band = (evening: string, actualC: number): BacktestRecord => ({ ...rec(evening, 4, 'PALA', 5, actualC), bandLowC: 4, bandHighC: 6 });
+    const [c] = calibrationTable([band('a', 5), band('b', 3), band('c', 7), band('d', 4)], 'prev-day1');
+    expect(c).toEqual({ cutoffH: 4, n: 4, covered: 2, rate: 0.5, belowRate: 0.25, aboveRate: 0.25, meanWidthC: 2 });
   });
 });
 

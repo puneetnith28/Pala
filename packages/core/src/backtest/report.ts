@@ -86,6 +86,39 @@ export function ablationTable(records: readonly BacktestRecord[], product: Backt
   });
 }
 
+export interface CalibrationRow {
+  cutoffH: number;
+  n: number;
+  covered: number;
+  rate: number | null;
+  /** Share of nights colder than the band's cold edge (dangerous misses for frost). */
+  belowRate: number | null;
+  aboveRate: number | null;
+  meanWidthC: number | null;
+}
+
+/** Band coverage of the shipped engine per cutoff, split into misses below and above the band. */
+export function calibrationTable(records: readonly BacktestRecord[], product: BacktestProduct): CalibrationRow[] {
+  const rows = records.filter((r) => r.product === product && r.model === 'PALA' && r.bandLowC != null && r.bandHighC != null);
+  const ratio = (a: number, b: number) => (b === 0 ? null : Math.round((a / b) * 1000) / 1000);
+  return cutoffsOf(rows).map((cutoffH) => {
+    const at = rows.filter((r) => r.cutoffH === cutoffH);
+    const below = at.filter((r) => r.actualC < r.bandLowC!).length;
+    const above = at.filter((r) => r.actualC > r.bandHighC!).length;
+    const covered = at.length - below - above;
+    const width = at.reduce((s, r) => s + (r.bandHighC! - r.bandLowC!), 0);
+    return {
+      cutoffH,
+      n: at.length,
+      covered,
+      rate: ratio(covered, at.length),
+      belowRate: ratio(below, at.length),
+      aboveRate: ratio(above, at.length),
+      meanWidthC: at.length ? Math.round((width / at.length) * 100) / 100 : null,
+    };
+  });
+}
+
 export interface DewAblation {
   featuresFull: string[];
   featuresWithoutDew: string[];
