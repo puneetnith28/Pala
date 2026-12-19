@@ -1,0 +1,14 @@
+{
+  "name": "@pala/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Advisory knowledge base and the alert-drafting agent (Strands Agents) with a deterministic template fallback.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@pala/core": "0.1.0",
+    "zod": "4.6.7"
+  }
+}

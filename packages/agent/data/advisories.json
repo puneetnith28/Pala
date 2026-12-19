@@ -1,0 +1,104 @@
+{
+  "version": "2026-12-19",
+  "advisories": [
+    {
+      "id": "potato-smoke-light-irrigation-wup",
+      "crops": ["potato"],
+      "region": "Western Uttar Pradesh",
+      "triggers": ["WATCH", "DANGER"],
+      "actionEn": "Make smoke at 3-4 places around the potato field and give the potato crop a light irrigation to protect it from fog and frost.",
+      "actionHi": "कोहरे और पाले से बचाव के लिए आलू के खेत के चारों ओर 3-4 जगह धुआँ करें और आलू की फसल में हल्की सिंचाई करें।",
+      "quote": "Farmers are advised to do the smoke 3-4 places around the potato field and light irrigation in potato crops to protect fog/frost.",
+      "source": {
+        "type": "government-bulletin",
+        "title": "National Agromet Advisory Service (NAAS) Bulletin, 20 January 2023",
+        "publisher": "ICAR-CRIDA and India Meteorological Department",
+        "date": "2023-01-20",
+        "section": "Western Uttar Pradesh",
+        "url": "https://www.icar-crida.res.in/WDU/archives/NAAS%20Bulletin-20-January-2023.pdf",
+        "archivedUrl": "https://web.archive.org/web/20240718145051/https://www.icar-crida.res.in/WDU/archives/NAAS%20Bulletin-20-January-2023.pdf"
+      },
+      "verification": {
+        "quoteMatched": true,
+        "checkedOn": "2026-12-19",
+        "method": "Quote found verbatim in text extracted (pdftotext) from the archived bulletin PDF; the publisher's site had an expired TLS certificate",
+        "humanReviewed": false
+      },
+      "caveats": "Issued for Western Uttar Pradesh during the January 2023 cold spell. Confirm current guidance with the local Krishi Vigyan Kendra before relying on it in another season."
+    },
+    {
+      "id": "pulses-light-irrigation-wup",
+      "crops": ["chickpea", "pea", "lentil"],
+      "region": "Western Uttar Pradesh",
+      "triggers": ["WATCH", "DANGER"],
+      "actionEn": "To protect chickpea, pea and lentil at the vegetative stage from fog and frost, give a light irrigation.",
+      "actionHi": "कोहरे और पाले से बचाव के लिए वानस्पतिक अवस्था वाली चना, मटर और मसूर की फसल में हल्की सिंचाई करें।",
+      "quote": "For protection of fog and frost, light irrigation is advised in chickpea, pea and lentil which are at vegetative stages.",
+      "source": {
+        "type": "government-bulletin",
+        "title": "National Agromet Advisory Service (NAAS) Bulletin, 29 January 2021",
+        "publisher": "ICAR-CRIDA and India Meteorological Department",
+        "date": "2021-01-29",
+        "section": "Western Uttar Pradesh",
+        "url": "https://icar-crida.res.in/WDU/archives/NAAS%20Bulletin%20-%2029.Jan.2021.pdf",
+        "archivedUrl": "https://web.archive.org/web/20240718190030/https://icar-crida.res.in/WDU/archives/NAAS%20Bulletin%20-%2029.Jan.2021.pdf"
+      },
+      "verification": {
+        "quoteMatched": true,
+        "checkedOn": "2026-12-19",
+        "method": "Quote found verbatim in text extracted (pdftotext) from the archived bulletin PDF; the publisher's site had an expired TLS certificate",
+        "humanReviewed": false
+      },
+      "caveats": "Applies to crops at the vegetative stage. Not applicable to potato."
+    },
+    {
+      "id": "potato-cold-stress-jharkhand",
+      "crops": ["potato"],
+      "region": "Jharkhand",
+      "triggers": ["WATCH", "DANGER"],
+      "actionEn": "To withstand cold stress, give the potato crop a light irrigation, create smoke around the field and make fire in the direction of the wind.",
+      "actionHi": "ठंड के असर से बचाने के लिए आलू की फसल में हल्की सिंचाई करें, खेत के आसपास धुआँ करें और हवा की दिशा में आग जलाएँ।",
+      "quote": "To withstand cold stress, light irrigation is is advised in potato crop. Create smoke around the field and make fire in the direction of wind.",
+      "source": {
+        "type": "government-bulletin",
+        "title": "National Agromet Advisory Service (NAAS) Bulletin, 20 January 2023",
+        "publisher": "ICAR-CRIDA and India Meteorological Department",
+        "date": "2023-01-20",
+        "section": "Jharkhand",
+        "url": "https://www.icar-crida.res.in/WDU/archives/NAAS%20Bulletin-20-January-2023.pdf",
+        "archivedUrl": "https://web.archive.org/web/20240718145051/https://www.icar-crida.res.in/WDU/archives/NAAS%20Bulletin-20-January-2023.pdf"
+      },
+      "verification": {
+        "quoteMatched": true,
+        "checkedOn": "2026-12-19",
+        "method": "Quote found verbatim (including the source's repeated 'is is') in text extracted from the archived bulletin PDF",
+        "humanReviewed": false
+      },
+      "caveats": "Issued for Jharkhand, not Uttar Pradesh. Kept to show that advice is served only for its own region."
+    },
+    {
+      "id": "vegetables-mulch-light-irrigation",
+      "crops": ["vegetables"],
+      "region": "North India",
+      "triggers": ["WATCH", "DANGER"],
+      "actionEn": "Mulch soft vegetables, which acts as a safeguard from frost; irrigate lightly, and keep watching the field for ground frost.",
+      "actionHi": "कोमल सब्ज़ियों में मल्चिंग (पलवार) करें, यह पाले से बचाव करती है; हल्की सिंचाई करें और खेत में पाले पर नज़र रखें।",
+      "quote": "Soft vegetables benefit from the use of mulch that acts as a safeguard from frost",
+      "source": {
+        "type": "news",
+        "title": "Frost causes heavy damage to potato, vegetable crops in north India",
+        "publisher": "Down To Earth",
+        "date": "2023-01-23",
+        "section": "Experts quoted in the article",
+        "url": "https://www.downtoearth.org.in/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256"
+      },
+      "verification": {
+        "quoteMatched": true,
+        "checkedOn": "2026-12-19",
+        "method": "Quote found verbatim in the article text; light irrigation and ground-frost surveillance are paraphrased from the same paragraph",
+        "humanReviewed": false
+      },
+      "caveats": "News-quoted expert advice, not a formal bulletin. Prefer a university or KVK advisory where one exists. Article date taken from the publication; confirm on the page."
+    }
+  ]
+}
