@@ -34,3 +34,4 @@ export * from './model/m3';
 export * from './model/train-blend';
 export * from './model/gate';
 export * from './model/risk-tracker';
+export * from './model/offset';
