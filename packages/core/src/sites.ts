@@ -9,6 +9,8 @@ export const SiteSchema = z.object({
   lon: z.number().min(-180).max(180),
   tz: z.literal('Asia/Kolkata'),
   fieldId: z.string().min(1),
+  /** Agromet bulletin section whose advice applies to this site (see docs/SITE.md). */
+  advisoryRegion: z.string().min(1),
 });
 export type Site = z.output<typeof SiteSchema>;
 

@@ -23,6 +23,12 @@ districts is widely reported, but it has not yet been checked against a UP horti
 department or ICAR-CPRI source. Until it is, the README and video say "a potato-growing
 district of Uttar Pradesh", not "the largest".
 
+## Advisory region
+Advice is taken only from the agromet bulletin section for the site's region
+(`advisoryRegion` in `data/sites.json`). Both sites use **Western Uttar Pradesh**. For Agra
+this is clear; for Farrukhabad it is an **assumption** (the district lies between the western
+and central plains) to be confirmed against the IMD agromet sub-division map before the demo.
+
 ## Secondary site: Agra, Uttar Pradesh (potato)
 Kept for a sanity check that results are not specific to one grid cell.
 

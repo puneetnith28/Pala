@@ -14,7 +14,7 @@ describe('sites', () => {
   });
 
   it('rejects files without exactly one primary or with duplicate ids', () => {
-    const s = { id: 'a', name: 'A', role: 'primary', crop: 'potato', lat: 27, lon: 79, tz: 'Asia/Kolkata', fieldId: 'f' };
+    const s = { id: 'a', name: 'A', role: 'primary', crop: 'potato', lat: 27, lon: 79, tz: 'Asia/Kolkata', fieldId: 'f', advisoryRegion: 'Western Uttar Pradesh' };
     expect(() => parseSites({ sites: [s, { ...s, id: 'b' }] })).toThrow(/primary/);
     expect(() => parseSites({ sites: [s, { ...s, role: 'secondary' }] })).toThrow(/unique/);
   });

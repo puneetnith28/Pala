@@ -8,7 +8,8 @@
       "lat": 27.39,
       "lon": 79.58,
       "tz": "Asia/Kolkata",
-      "fieldId": "field-1"
+      "fieldId": "field-1",
+      "advisoryRegion": "Western Uttar Pradesh"
     },
     {
       "id": "agra",
@@ -18,7 +19,8 @@
       "lat": 27.18,
       "lon": 78.01,
       "tz": "Asia/Kolkata",
-      "fieldId": "field-agra"
+      "fieldId": "field-agra",
+      "advisoryRegion": "Western Uttar Pradesh"
     }
   ]
 }
