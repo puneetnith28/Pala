@@ -1,0 +1,39 @@
+{
+  "site": "farrukhabad",
+  "split": "test",
+  "winters": [
+    "2022-2023",
+    "2023-2024",
+    "2024-2025"
+  ],
+  "nights": 271,
+  "cutoffHours": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "notCovered": {
+    "prev-day1": 21,
+    "hist": 0
+  },
+  "records": 40638,
+  "modelsVersion": "8909660216fc",
+  "gitRevision": "c4a064e-dirty",
+  "generatedAt": "2026-12-19T07:32:56.717Z",
+  "truth": "ERA5 reanalysis night minimum (Open-Meteo, models=era5), not field sensors",
+  "probeStandIn": "ERA5 hourly 2 m temperature and humidity up to the cutoff only",
+  "forecastProducts": {
+    "prev-day1": "Open-Meteo Previous Runs API, issued about one day earlier (headline: no information after the cutoff)",
+    "hist": "Open-Meteo Historical Forecast API, stitched first hours of later runs (optimistic bracket)"
+  }
+}

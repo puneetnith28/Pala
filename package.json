@@ -34,7 +34,8 @@
     "data:forecast-gap": "tsx scripts/forecast-gap.ts",
     "data:check": "tsx scripts/check-data.ts",
     "data:forecast-fixtures": "tsx scripts/build-forecast-fixtures.ts",
-    "train": "tsx scripts/train.ts"
+    "train": "tsx scripts/train.ts",
+    "backtest": "tsx scripts/backtest.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
