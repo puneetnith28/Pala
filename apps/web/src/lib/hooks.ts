@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import useSWR, { type SWRConfiguration } from 'swr';
 import { type ApiStatus, api } from './api';
 
@@ -56,4 +57,15 @@ export function useDemo() {
     ...BASE,
     refreshInterval: (data) => (data?.state.status === 'running' ? 2_000 : 10_000),
   });
+}
+
+/** Wall-clock time that re-renders every `intervalMs`, so ages and staleness keep moving even
+ * when the polled data has not changed (a silent probe returns the same readings every poll). */
+export function useNow(intervalMs = 30_000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
 }

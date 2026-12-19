@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { buildChartModel } from '@/lib/chart-model';
 import { alertsForNight, buildHero } from '@/lib/hero';
 import { pageState } from '@/lib/page-state';
-import { useAdvisories, useForecast, useStatus, useTonight } from '@/lib/hooks';
+import { useAdvisories, useForecast, useNow, useStatus, useTonight } from '@/lib/hooks';
 import { ageLabel, istClock, minutesBetween } from '@/lib/time';
 import { AlertPanel } from './alert-panel';
 import { ActionsCard, HeroCard } from './hero-card';
@@ -29,13 +29,14 @@ export function TonightView() {
     [status.data, readings.data, p, forecast.data],
   );
 
+  const now = useNow();
   const state = pageState({
     statusLoaded: status.data !== undefined,
     errors: [status.error, readings.error, prediction.error, alerts.error],
     readings: readings.data,
     prediction: p,
     health: health.data,
-    nowMs: Date.now(),
+    nowMs: now,
   });
 
   if (state.mode === 'unreachable') return <UnreachablePanel />;
@@ -68,7 +69,7 @@ export function TonightView() {
             <p className="text-2xl font-bold tabular">
               {latest.tempC.toFixed(1)} °C{' '}
               <span className="text-sm font-normal text-[var(--muted)]">
-                {istClock(latest.ts)} · {ageLabel(minutesBetween(latest.receivedAt, Date.now()), lang)}
+                {istClock(latest.ts)} · {ageLabel(minutesBetween(latest.receivedAt, now), lang)}
               </span>
             </p>
           ) : (
