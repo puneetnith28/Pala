@@ -26,6 +26,8 @@ field on npm.
 | @types/node | MIT | Node.js type definitions (development) |
 | @aws-sdk/client-dynamodb, @aws-sdk/lib-dynamodb | Apache-2.0 | DynamoDB access (local and AWS) |
 | suncalc | BSD-2-Clause (per its LICENSE file) | Sunrise and sunset times |
+| @strands-agents/sdk | Apache-2.0 | Alert-drafting agent (AWS open-source Strands Agents) |
+| @google/genai | Apache-2.0 | Gemini model client used by the Strands Gemini provider (optional) |
 | esbuild | MIT | Bundling the Lambda entry point (development) |
 | express, @types/express | MIT | Local development HTTP server (adapter around the Lambda-style handlers) |
 | amazon/dynamodb-local (Docker image) | Amazon DynamoDB Local licence | Local DynamoDB for development and tests |

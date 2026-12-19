@@ -38,7 +38,8 @@
     "backtest": "tsx scripts/backtest.ts",
     "evidence:report": "tsx scripts/evidence.ts",
     "evidence": "npm run backtest && npm run evidence:report",
-    "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.include=packages/core/src/** --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reportsDirectory=coverage"
+    "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.include=packages/core/src/** --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reportsDirectory=coverage",
+    "draft-alert": "tsx --env-file-if-exists=.env scripts/draft-alert.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
