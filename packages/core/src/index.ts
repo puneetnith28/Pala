@@ -20,3 +20,4 @@ export * from './data/quality';
 export * from './weather/forecast-source';
 export * from './attribution';
 export * from './model/thresholds';
+export * from './model/humidity';
