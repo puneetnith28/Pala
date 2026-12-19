@@ -40,7 +40,7 @@ export function TonightView() {
   });
 
   if (state.mode === 'unreachable') return <UnreachablePanel />;
-  if (state.mode === 'waiting') return <WaitingPanel />;
+  if (state.mode === 'waiting') return <WaitingPanel offerDemo={status.data !== undefined && status.data.badge !== 'LIVE SENSOR'} />;
 
   return (
     <div className="grid gap-4">

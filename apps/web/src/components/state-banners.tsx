@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useSWRConfig } from 'swr';
 import type { Banner } from '@/lib/page-state';
@@ -97,7 +98,8 @@ export function HeroSkeleton() {
   );
 }
 
-export function WaitingPanel() {
+/** `offerDemo` adds a way forward for a simulated or replayed source; a live probe gets no demo link. */
+export function WaitingPanel({ offerDemo }: { offerDemo: boolean }) {
   const { lang, tr } = useLang();
   return (
     <section className="card grid gap-2 p-5" aria-live="polite">
@@ -107,6 +109,13 @@ export function WaitingPanel() {
       <p lang={lang} className="text-[var(--muted)]">
         {tr('state.waitingHint')}
       </p>
+      {offerDemo ? (
+        <p lang={lang}>
+          <Link href="/demo" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+            {tr('state.waitingDemo')}
+          </Link>
+        </p>
+      ) : null}
     </section>
   );
 }

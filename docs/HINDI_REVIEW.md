@@ -77,6 +77,7 @@ Status: **pending human review** (no line approved yet, 19 December 2026).
 | `state.stale` | रीडिंग पुरानी है | Reading is old |  |  | pending |
 | `state.badResponse` | सर्वर से अनपेक्षित जवाब मिला | The server sent an unexpected response |  |  | pending |
 | `state.waitingHint` | सेंसर या सिम्युलेटर चालू करें; पहली रीडिंग आते ही अनुमान दिखेगा। | Start the probe or the simulator; the estimate appears with the first readings. |  |  | pending |
+| `state.waitingDemo` | डेमो नियंत्रण खोलें और कोई रात चलाएँ | Open the demo controls and play a night |  |  | pending |
 | `state.offline` | सेंसर से रीडिंग नहीं आ रही | The sensor is not reporting |  |  | pending |
 | `state.lastGood` | नीचे दिखाई गई जानकारी पुरानी हो सकती है। | The information below may be out of date. |  |  | pending |
 | `state.degraded` | आज का अनुमान कम भरोसेमंद है | Less reliable tonight |  |  | pending |
