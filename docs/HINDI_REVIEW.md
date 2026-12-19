@@ -64,6 +64,8 @@ Status: **pending human review** (no line approved yet, 19 December 2026).
 | `actions.kvk` | अपने नज़दीकी कृषि विज्ञान केंद्र (KVK) से सलाह लें। | Ask your nearest Krishi Vigyan Kendra (KVK) for advice. |  |  | pending |
 | `hero.title` | आज रात | Tonight |  |  | pending |
 | `hero.rising` | खतरा बढ़ सकता है; अगली जाँच में पुष्टि होगी | Risk may rise; confirming on the next run |  |  | pending |
+| `hero.provisional` | पहला अनुमान; अगली जाँच में पुष्टि होगी | First estimate; confirming on the next run |  |  | pending |
+| `chart.afterSunset` | आज रात की रीडिंग सूर्यास्त के बाद दिखेंगी | Tonight’s readings appear after sunset |  |  | pending |
 | `hero.unverified` | तापमान सीमाएँ अभी जाँची नहीं गई हैं | Thresholds not yet verified |  |  | pending |
 | `hero.why` | कारण | Why |  |  | pending |
 | `hero.updated` | अनुमान का समय | Estimate for |  |  | pending |

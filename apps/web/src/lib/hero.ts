@@ -21,6 +21,8 @@ export interface HeroModel {
   risk: Risk;
   /** The newest run points to a higher level than the confirmed one. */
   rising: boolean;
+  /** No level is confirmed yet tonight; `risk` is this run's first estimate. */
+  provisional: boolean;
   minC: number | null;
   lowC: number | null;
   highC: number | null;
@@ -49,6 +51,23 @@ export function alertForNight(alerts: readonly Alert[], p: Prediction | null | u
   return alerts.find((a) => a.evening === undefined || a.evening === evening);
 }
 
+/** An all-clear stays on screen this long into the morning, after the night has rolled over. */
+const ALL_CLEAR_VISIBLE_MS = 12 * 3_600_000;
+
+/**
+ * All alerts of the prediction's night, newest first. After sunrise the newest prediction belongs
+ * to the coming evening; the previous night's all-clear is then still shown for the morning.
+ */
+export function alertsForNight(alerts: readonly Alert[], p: Prediction | null | undefined): Alert[] {
+  if (!p) return [...alerts];
+  const evening = istEvening(p.inputs.sunsetTs);
+  const tonight = alerts.filter((a) => a.evening === undefined || a.evening === evening);
+  if (tonight.length > 0) return tonight;
+  const newest = alerts[0];
+  const recentAllClear = newest?.kind === 'all-clear' && Date.parse(p.predictedAtTs) - Date.parse(newest.ts) <= ALL_CLEAR_VISIBLE_MS;
+  return recentAllClear ? alerts.filter((a) => a.evening === newest.evening) : [];
+}
+
 export function buildHero(input: { prediction: Prediction | null | undefined; alerts: readonly Alert[]; advisories: readonly AdvisoryView[] }): HeroModel {
   const p = input.prediction;
   const alert = alertForNight(input.alerts, p);
@@ -60,13 +79,17 @@ export function buildHero(input: { prediction: Prediction | null | undefined; al
   });
 
   if (!p) {
-    return { risk: 'UNKNOWN', rising: false, minC: null, lowC: null, highC: null, minAtTs: null, forecastMinC: null, degraded: false, reasons: [], actions, alert, predictedAtTs: null };
+    return { risk: 'UNKNOWN', rising: false, provisional: false, minC: null, lowC: null, highC: null, minAtTs: null, forecastMinC: null, degraded: false, reasons: [], actions, alert, predictedAtTs: null };
   }
-  const risk = confirmedRisk(p);
+  const confirmed = confirmedRisk(p);
+  // The first run of a night has nothing confirmed yet: show its estimate, marked provisional.
+  const provisional = confirmed === 'UNKNOWN' && p.risk !== 'UNKNOWN';
+  const risk = provisional ? p.risk : confirmed;
   const b1 = p.details?.estimates.find((e) => e.modelId === 'B1')?.minC ?? null;
   return {
     risk,
-    rising: ORDER[p.risk] > ORDER[risk],
+    rising: !provisional && ORDER[p.risk] > ORDER[risk],
+    provisional,
     minC: p.predictedMinC,
     lowC: p.bandLowC,
     highC: p.bandHighC,

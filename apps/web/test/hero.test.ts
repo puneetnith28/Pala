@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { alertForNight, buildHero } from '../src/lib/hero';
 import { ADVISORIES, alert, prediction } from './fixtures';
 
-const details = (confirmedRisk: 'GREEN' | 'WATCH' | 'DANGER', b1: number | null = 4.1) => ({
+const details = (confirmedRisk: 'GREEN' | 'WATCH' | 'DANGER' | 'UNKNOWN', b1: number | null = 4.1) => ({
   estimates: [
     { modelId: 'M3', minC: 1.2 },
     { modelId: 'B1', minC: b1 },
@@ -55,5 +55,40 @@ describe('Tonight hero model', () => {
     expect(alertForNight([alert({ evening: '2026-12-17' })], prediction())).toBeUndefined();
     const h = buildHero({ prediction: prediction({ details: details('DANGER') }), alerts: [alert({ advisoryIds: ['missing'] })], advisories: ADVISORIES });
     expect(h.actions).toEqual([]);
+  });
+});
+
+describe('alerts for the night', () => {
+  it("keeps only the prediction's night, newest first", async () => {
+    const { alertsForNight } = await import('../src/lib/hero');
+    const list = [alert({ ts: '2026-12-18T17:00:00.000Z' }), alert({ ts: '2026-12-18T16:00:00.000Z' }), alert({ ts: '2026-12-17T16:00:00.000Z', evening: '2026-12-17' })];
+    expect(alertsForNight(list, prediction()).map((a) => a.ts)).toEqual(['2026-12-18T17:00:00.000Z', '2026-12-18T16:00:00.000Z']);
+  });
+});
+
+describe('morning after a warned night', () => {
+  it("still shows the previous night's all-clear when the newest prediction is for the coming evening", async () => {
+    const { alertsForNight } = await import('../src/lib/hero');
+    const morning = prediction({
+      predictedAtTs: '2026-12-19T03:00:00.000Z',
+      risk: 'UNKNOWN',
+      predictedMinC: null,
+      bandLowC: null,
+      bandHighC: null,
+      minAtTs: null,
+      inputs: { ...prediction().inputs, sunsetTs: '2026-12-19T11:51:00.000Z', sunriseTs: '2026-12-20T01:27:00.000Z' },
+    });
+    const list = [alert({ ts: '2026-12-19T01:30:00.000Z', kind: 'all-clear', severity: 'GREEN' }), alert({ ts: '2026-12-18T16:00:00.000Z' })];
+    expect(alertsForNight(list, morning).map((a) => a.kind)).toEqual(['all-clear', undefined]);
+    const muchLater = prediction({ ...morning, predictedAtTs: '2026-12-19T16:00:00.000Z' });
+    expect(alertsForNight(list, muchLater)).toEqual([]);
+  });
+});
+
+describe('first run of a night', () => {
+  it('shows the run estimate as provisional instead of UNKNOWN, and not as rising', () => {
+    const p = prediction({ risk: 'GREEN', predictedMinC: 9.5, bandLowC: 7.9, bandHighC: 11.1, details: { ...details('GREEN'), confirmedRisk: 'UNKNOWN' } });
+    const h = buildHero({ prediction: p, alerts: [], advisories: ADVISORIES });
+    expect(h).toMatchObject({ risk: 'GREEN', provisional: true, rising: false, minC: 9.5 });
   });
 });

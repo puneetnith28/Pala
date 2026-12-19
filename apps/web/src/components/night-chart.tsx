@@ -41,7 +41,7 @@ function LegendItem({ color, dashed, area, label }: { color: string; dashed?: bo
 
 /** The night's curve: readings, forecast, the predicted minimum with its band, thresholds, sun. */
 export function NightChart({ model, badge }: { model: ChartModel; badge: ApiStatus['badge'] }) {
-  const { lang } = useLang();
+  const { lang, tr } = useLang();
   const L = (k: keyof typeof LABELS) => LABELS[k][lang];
   const { markers, thresholds } = model;
 
@@ -100,6 +100,11 @@ export function NightChart({ model, badge }: { model: ChartModel; badge: ApiStat
         <LegendItem color="var(--predicted)" dashed label={L('predicted')} />
         <LegendItem color="var(--predicted)" area label={L('band')} />
       </ul>
+      {model.sensor.length === 0 && markers.sunsetT !== undefined && (
+        <p className="mt-1 text-sm text-[var(--muted)]" lang={lang}>
+          {tr('chart.afterSunset')} ({istClock(markers.sunsetT)})
+        </p>
+      )}
       {model.excludedCount > 0 && (
         <p className="mt-1 text-sm text-[var(--muted)]" lang={lang}>
           {model.excludedCount} {L('excluded')}

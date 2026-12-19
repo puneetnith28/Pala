@@ -1,0 +1,125 @@
+'use client';
+
+import { type Alert, audioUrl } from '@/lib/api';
+import { istClock } from '@/lib/time';
+import { useLang } from './lang';
+
+const DELIVERY: Record<Alert['delivery'], { label: string; color: string; mark: string }> = {
+  delivered: { label: 'Delivered on Telegram', color: 'var(--risk-green-ink)', mark: '✓' },
+  partial: { label: 'Partly delivered', color: 'var(--risk-watch-ink)', mark: '!' },
+  failed: { label: 'Delivery failed', color: 'var(--risk-danger-ink)', mark: '✕' },
+  'dry-run': { label: 'Dry run: not sent', color: 'var(--badge-replay)', mark: '○' },
+  pending: { label: 'Pending', color: 'var(--muted)', mark: '…' },
+};
+
+const CHANNEL: Record<string, { label: string; color: string }> = {
+  sent: { label: 'sent', color: 'var(--risk-green-ink)' },
+  'dry-run': { label: 'dry run', color: 'var(--badge-replay)' },
+  failed: { label: 'failed', color: 'var(--risk-danger-ink)' },
+  skipped: { label: 'skipped', color: 'var(--muted)' },
+};
+
+const KIND: Record<string, string> = {
+  alert: 'Alert',
+  escalation: 'Escalation',
+  update: 'Update',
+  'de-escalation': 'Easing',
+  'all-clear': 'All clear',
+};
+
+function Chip({ color, children }: { color: string; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold" style={{ borderColor: color, color }}>
+      {children}
+    </span>
+  );
+}
+
+/** The night's latest message: text in both languages, the voice note and its delivery status. */
+export function AlertPanel({ alert, history }: { alert: Alert | undefined; history: readonly Alert[] }) {
+  const { lang, tr } = useLang();
+  if (!alert) return null;
+  const d = DELIVERY[alert.delivery];
+
+  return (
+    <section aria-labelledby="alert-heading" className="card grid gap-3 p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 id="alert-heading" className="mr-auto text-lg font-bold">
+          {KIND[alert.kind ?? 'alert'] ?? 'Alert'} · {istClock(alert.ts)}
+        </h2>
+        <Chip color={d.color}>
+          <span aria-hidden>{d.mark}</span> {d.label}
+        </Chip>
+      </div>
+
+      <div>
+        <p lang="hi" className="text-lg font-semibold">
+          {alert.headlineHi}
+        </p>
+        <p lang="hi" className="mt-1 whitespace-pre-line">
+          {alert.bodyHi}
+        </p>
+        <details className="mt-2">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-[var(--accent)]">English</summary>
+          <p lang="en" className="font-semibold">
+            {alert.headlineEn}
+          </p>
+          <p lang="en" className="mt-1 whitespace-pre-line text-sm">
+            {alert.bodyEn}
+          </p>
+        </details>
+      </div>
+
+      {alert.audioRef && (
+        <div className="grid gap-2 rounded-[var(--radius)] bg-[var(--surface-2)] p-3">
+          <p className="text-sm font-semibold" lang={lang}>
+            {tr('voice.play')}
+          </p>
+          {/* No autoplay: browsers require a click, and so should a farmer's phone. */}
+          <audio controls preload="none" src={audioUrl(alert.audioRef)} className="w-full" aria-label="Voice alert in Hindi" />
+          {alert.placeholderAudio && (
+            <p className="text-sm" style={{ color: 'var(--risk-watch-ink)' }}>
+              Placeholder tone: speech synthesis was not configured when this alert was made. The transcript below is what would be spoken.
+            </p>
+          )}
+          {alert.transcriptHi && (
+            <p lang="hi" className="text-sm text-[var(--muted)]">
+              {alert.transcriptHi}
+            </p>
+          )}
+        </div>
+      )}
+
+      {alert.channels && (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
+          Telegram:
+          {(['text', 'voice'] as const).map((ch) => {
+            const s = CHANNEL[alert.channels![ch]] ?? { label: alert.channels![ch], color: 'var(--muted)' };
+            return (
+              <Chip key={ch} color={s.color}>
+                {ch} {s.label}
+              </Chip>
+            );
+          })}
+          {alert.attempts !== undefined && alert.attempts > 1 && <span>after {alert.attempts} attempts</span>}
+        </p>
+      )}
+
+      {history.length > 1 && (
+        <details>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-[var(--accent)]">Earlier messages tonight ({history.length - 1})</summary>
+          <ol className="grid gap-1 text-sm">
+            {history.slice(1).map((a) => (
+              <li key={a.ts} className="flex flex-wrap gap-x-2 border-t border-[var(--line)] py-1">
+                <span className="tabular">{istClock(a.ts)}</span>
+                <span>{KIND[a.kind ?? 'alert'] ?? 'Alert'}</span>
+                <span className="text-[var(--muted)]">{a.severity}</span>
+                <span style={{ color: DELIVERY[a.delivery].color }}>{DELIVERY[a.delivery].label}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </section>
+  );
+}

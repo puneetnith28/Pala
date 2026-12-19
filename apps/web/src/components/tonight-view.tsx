@@ -2,9 +2,10 @@
 
 import { useMemo } from 'react';
 import { buildChartModel } from '@/lib/chart-model';
-import { buildHero } from '@/lib/hero';
+import { alertsForNight, buildHero } from '@/lib/hero';
 import { useAdvisories, useForecast, useStatus, useTonight } from '@/lib/hooks';
 import { ageLabel, istClock, minutesBetween } from '@/lib/time';
+import { AlertPanel } from './alert-panel';
 import { ActionsCard, HeroCard } from './hero-card';
 import { useLang } from './lang';
 import { NightChart } from './night-chart';
@@ -20,6 +21,7 @@ export function TonightView() {
   const forecast = useForecast(window);
 
   const hero = useMemo(() => buildHero({ prediction: p, alerts: alerts.data ?? [], advisories: advisories.data ?? [] }), [p, alerts.data, advisories.data]);
+  const nightAlerts = useMemo(() => alertsForNight(alerts.data ?? [], p), [alerts.data, p]);
   const model = useMemo(
     () => (status.data ? buildChartModel({ readings: readings.data ?? [], prediction: p, forecast: forecast.data, thresholds: status.data.thresholds }) : undefined),
     [status.data, readings.data, p, forecast.data],
@@ -30,6 +32,7 @@ export function TonightView() {
       <div className="grid gap-4">
         <HeroCard hero={hero} thresholdsVerified={status.data?.thresholds.verified ?? false} />
         <ActionsCard hero={hero} />
+        <AlertPanel alert={nightAlerts[0]} history={nightAlerts} />
       </div>
       <div className="grid gap-4">
         <section aria-labelledby="latest-heading" className="card flex flex-wrap items-baseline gap-x-3 px-4 py-3">

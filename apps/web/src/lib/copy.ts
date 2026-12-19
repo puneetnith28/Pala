@@ -23,6 +23,8 @@ export const COPY = {
   'actions.kvk': { hi: 'अपने नज़दीकी कृषि विज्ञान केंद्र (KVK) से सलाह लें।', en: 'Ask your nearest Krishi Vigyan Kendra (KVK) for advice.' },
   'hero.title': { hi: 'आज रात', en: 'Tonight' },
   'hero.rising': { hi: 'खतरा बढ़ सकता है; अगली जाँच में पुष्टि होगी', en: 'Risk may rise; confirming on the next run' },
+  'hero.provisional': { hi: 'पहला अनुमान; अगली जाँच में पुष्टि होगी', en: 'First estimate; confirming on the next run' },
+  'chart.afterSunset': { hi: 'आज रात की रीडिंग सूर्यास्त के बाद दिखेंगी', en: 'Tonight’s readings appear after sunset' },
   'hero.unverified': { hi: 'तापमान सीमाएँ अभी जाँची नहीं गई हैं', en: 'Thresholds not yet verified' },
   'hero.why': { hi: 'कारण', en: 'Why' },
   'hero.updated': { hi: 'अनुमान का समय', en: 'Estimate for' },

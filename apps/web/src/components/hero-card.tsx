@@ -75,6 +75,11 @@ export function HeroCard({ hero, thresholdsVerified }: { hero: HeroModel; thresh
         </h1>
       </div>
 
+      {hero.provisional && (
+        <p className="mt-3 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm" lang={lang}>
+          {tr('hero.provisional')}
+        </p>
+      )}
       {hero.rising && (
         <p className="mt-3 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm" lang={lang}>
           ↑ {tr('hero.rising')}
