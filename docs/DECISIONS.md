@@ -47,3 +47,17 @@ Bill of materials and wiring: [HARDWARE.md](HARDWARE.md).
 - The future-timestamp guard (clock skew) applies only to `source=sensor`, because simulated
   and replayed timelines are allowed to run ahead of the wall clock.
 - Reading retention (TTL) is based on wall time at receipt (see DATA_MODEL.md).
+
+## Delivery channel: Telegram, not SMS (decided 2026-12-19)
+
+**Decision: Telegram text and voice notes, plus an in-dashboard audio player. No SMS.**
+
+- Telegram's Bot API can send both text and a playable Hindi voice note from a single bot token,
+  free of charge, which suits farmers who are more comfortable listening than reading.
+- SMS to Indian numbers can involve sender-ID and message-template registration with telecom
+  operators. **I did not investigate those rules in detail**, and they could not be completed
+  within a four-day event, so SMS is out of scope rather than "not allowed".
+- SMS also cannot carry the voice alert. An automated voice call would need a telephony provider
+  and the same registration questions.
+- WhatsApp is the most likely future channel for this audience. It is noted here and not built.
+- The dashboard's audio player is the fallback when Telegram is unavailable or blocked.
