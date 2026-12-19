@@ -81,6 +81,22 @@ not implemented locally.
   80-reading backlog causes one or two runs, not 80. Predictions record an `inputsHash`, so a
   re-run with unchanged inputs can be recognised and does not re-alert.
 
+## Rate, size and cost sanity
+
+Measured on one stored reading item (all attributes as JSON): about **278 bytes**.
+
+| Quantity | Value (one device) |
+|---|---|
+| Readings per day (one per minute) | 1,440 writes |
+| Reading storage per day | about 391 KB |
+| Reading storage at steady state (7-day TTL) | about 2.7 MB |
+| Prediction runs per night (every 30 min over a ~13.5 h night) | about 27 writes |
+| Read traffic | dashboard polling (2-5 s in demo mode, 30 s otherwise) of bounded queries |
+| LLM calls per night | only when the risk state changes (designed with the agent; target under five) |
+
+These volumes are tiny for DynamoDB on-demand, Lambda and API Gateway. Prices are not quoted
+here from memory: check the current AWS pricing pages and the free tier before deployment.
+
 ## Running locally
 
 ```bash
