@@ -8,12 +8,17 @@ import { type AlertingDeps, eveningOf, runAlerting } from './services/alerting';
 import type { TraceStore } from './services/agent-trace';
 import type { AudioCache } from '@pala/delivery/audio-cache';
 import { createAdvisoriesHandler, createForecastHandler, createStatusHandler } from './handlers/dashboard';
+import { createDemoAdminHandler, createGetDemoHandler } from './handlers/demo';
+import { type DemoController, createDemoController } from './services/demo';
+import type { HttpEvent } from './http/types';
 import type { Route } from './http/router';
 
 export interface LocalRuntime {
   app: Handler;
   /** Resolves when no prediction run is in progress (useful in tests and on shutdown). */
   idle(): Promise<void>;
+  /** Present when demo controls are enabled. */
+  demo?: DemoController;
   stop(): void;
 }
 
@@ -35,6 +40,11 @@ export function createLocalRuntime(opts: {
   intervalMin?: number;
   /** Alert drafting and delivery after each stored prediction run (optional). */
   alerting?: Omit<AlertingDeps, 'repo' | 'log' | 'now' | 'deviceId' | 'dataMode' | 'traceStore' | 'cache'> & { traceStore?: TraceStore; cache: AudioCache };
+  /**
+   * Demo controls (simulated or replay mode only). `clearStore` empties the repository; it is
+   * only offered for the in-memory store, so a demo reset can never wipe a real table.
+   */
+  demo?: { site: { lat: number; lon: number }; replayDir: string; replayIndexPath?: string; clearStore?: () => Promise<void> };
 }): LocalRuntime {
   const { config, repo, log, now } = opts;
   const deps: PredictionRunDeps = { ...opts.prediction, repo, fieldId: config.fieldId, deviceId: config.deviceId, log };
@@ -78,7 +88,52 @@ export function createLocalRuntime(opts: {
     llmProvider: config.llmProvider,
     serverTime: now().toISOString(),
   });
+  // Demo controller: posts readings through the same app (same validation, same scheduler).
+  let appRef: Handler | undefined;
+  const deviceKey = [...config.deviceKeys.entries()].find(([, id]) => id === config.deviceId)?.[0];
+  const demoDisabledReason = !opts.demo
+    ? 'demo controls are not configured'
+    : config.dataMode === 'live'
+      ? 'demo controls are disabled with a live sensor'
+      : !opts.demo.clearStore
+        ? 'demo reset needs the in-memory store (REPO=memory)'
+        : !deviceKey
+          ? `no device key configured for ${config.deviceId}`
+          : undefined;
+  const demo: DemoController | undefined =
+    opts.demo && !demoDisabledReason
+      ? createDemoController({
+          dataMode: config.dataMode,
+          deviceId: config.deviceId,
+          site: opts.demo.site,
+          replayDir: opts.demo.replayDir,
+          replayIndexPath: opts.demo.replayIndexPath,
+          now,
+          log,
+          ingest: async (payload) => {
+            const event: HttpEvent = {
+              rawPath: '/readings',
+              requestContext: { http: { method: 'POST', path: '/readings' } },
+              headers: { 'x-api-key': deviceKey!, 'content-type': 'application/json' },
+              body: JSON.stringify(payload),
+            };
+            return (await appRef!(event)).statusCode;
+          },
+          idle: runner.idle,
+          resetStore: async () => {
+            await opts.demo!.clearStore!();
+            alerting?.traceStore?.clear?.();
+            dataTime?.reset();
+          },
+        })
+      : undefined;
+  const demoAdmin = { adminApiKey: config.adminApiKey, demo, disabledReason: demoDisabledReason };
+
   const dashboardRoutes: Route[] = [
+    { method: 'GET', path: '/demo', handler: createGetDemoHandler(demo, demoDisabledReason) },
+    { method: 'POST', path: '/admin/demo/start', handler: createDemoAdminHandler(demoAdmin, 'start') },
+    { method: 'POST', path: '/admin/demo/stop', handler: createDemoAdminHandler(demoAdmin, 'stop') },
+    { method: 'POST', path: '/admin/demo/reset', handler: createDemoAdminHandler(demoAdmin, 'reset') },
     { method: 'GET', path: '/status', handler: createStatusHandler(status) },
     { method: 'GET', path: '/forecast', handler: createForecastHandler(opts.prediction.getForecast) },
     ...(alerting ? [{ method: 'GET' as const, path: '/advisories', handler: createAdvisoriesHandler(alerting.table) }] : []),
@@ -106,5 +161,15 @@ export function createLocalRuntime(opts: {
     },
   });
 
-  return { app, idle: runner.idle, stop: () => interval?.stop() };
+  appRef = app;
+
+  return {
+    app,
+    idle: runner.idle,
+    demo,
+    stop: () => {
+      interval?.stop();
+      void demo?.stop();
+    },
+  };
 }

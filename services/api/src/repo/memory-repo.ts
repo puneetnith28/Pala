@@ -6,7 +6,10 @@ import { type DeviceSeen, type Repo, type StoredReading, type StoredRiskState, c
  * Docker-free dev server and CI. Stored values are copied on the way in and out so callers
  * cannot mutate repository state.
  */
-export function createMemoryRepo(): Repo {
+/** The in-memory repository, plus a reset used only by the local demo controller. */
+export type MemoryRepo = Repo & { clear(): Promise<void> };
+
+export function createMemoryRepo(): MemoryRepo {
   const readings = new Map<string, Map<string, StoredReading>>();
   const devices = new Map<string, Device>();
   const predictions = new Map<string, Map<string, Prediction>>();
@@ -25,6 +28,10 @@ export function createMemoryRepo(): Repo {
   const copy = <T>(v: T): T => structuredClone(v);
 
   return {
+    async clear() {
+      for (const store of [readings, devices, predictions, alerts, riskStates]) store.clear();
+    },
+
     async putReadingIdempotent(reading) {
       const perDevice = bucket(readings, reading.deviceId);
       if (perDevice.has(reading.ts)) return false;

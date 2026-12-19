@@ -11,6 +11,8 @@ import type { Handler } from '../http/types';
 export interface TraceStore {
   put(trace: AgentTrace): void;
   latest(fieldId: string): AgentTrace | undefined;
+  /** Forgets all traces (demo reset). */
+  clear?(): void;
 }
 
 export function createMemoryTraceStore(): TraceStore {
@@ -18,6 +20,7 @@ export function createMemoryTraceStore(): TraceStore {
   return {
     put: (trace) => void byField.set(trace.fieldId, AgentTraceSchema.parse(trace)),
     latest: (fieldId) => byField.get(fieldId),
+    clear: () => byField.clear(),
   };
 }
 

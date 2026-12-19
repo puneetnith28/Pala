@@ -9,7 +9,7 @@ import { createLogger, findSite, loadConfig, parseSites, thresholdsFor } from '@
 import { createAudioCache, createDeadLetterLog, createDryRunSender, createSpeechSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
 import { createMemoryTraceStore } from './services/agent-trace';
 import { createExpressApp } from './http/express-adapter';
-import { createRepo } from './repo';
+import { createMemoryRepo, createRepo } from './repo';
 import { loadPredictionSetup } from './prediction-setup';
 import { createLocalRuntime } from './runtime';
 
@@ -33,9 +33,12 @@ const sender =
 const synth = createSpeechSynthesizer({ region: config.pollyRegion });
 log.info('delivery configured', { deliveryMode: sender.mode, llmProvider: config.llmProvider });
 
+// The demo controller may only reset the in-memory store, never a DynamoDB table.
+const memoryRepo = config.repo === 'memory' ? createMemoryRepo() : undefined;
+
 const runtime = createLocalRuntime({
   config,
-  repo: createRepo(config),
+  repo: memoryRepo ?? createRepo(config),
   log,
   now: () => new Date(),
   prediction: loadPredictionSetup(config),
@@ -49,6 +52,12 @@ const runtime = createLocalRuntime({
     cache: createAudioCache('var/audio'),
     deadLetter: createDeadLetterLog('var/dead-letter.ndjson'),
     traceStore: createMemoryTraceStore(),
+  },
+  demo: {
+    site: { lat: site.lat, lon: site.lon },
+    replayDir: `data/replays/${site.id}`,
+    replayIndexPath: 'docs/REPLAYS.md',
+    clearStore: memoryRepo ? () => memoryRepo.clear() : undefined,
   },
 });
 const server = createExpressApp(runtime.app).listen(config.port, () => {
