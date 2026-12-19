@@ -44,7 +44,8 @@
     "agent:evals": "tsx --env-file-if-exists=.env scripts/agent-evals.ts",
     "telegram:chat-id": "tsx --env-file-if-exists=.env scripts/telegram-chat-id.ts",
     "dev:web": "npm run dev -w @pala/web",
-    "build:web": "npm run build -w @pala/web"
+    "build:web": "npm run build -w @pala/web",
+    "hindi:sync": "tsx scripts/sync-hindi-review.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

@@ -47,25 +47,33 @@ Status: **pending human review** (no line approved yet, 19 December 2026).
 
 | Key | Hindi | English | Reviewer | Date | Status |
 |---|---|---|---|---|---|
-| `nav.tonight` | आज रात | Tonight | | | pending |
-| `nav.why` | अनुमान कैसे बना | Why | | | pending |
-| `nav.evidence` | जाँच के नतीजे | Evidence | | | pending |
-| `risk.GREEN` | खतरा नहीं | No risk | | | pending |
-| `risk.WATCH` | सतर्क रहें | Watch | | | pending |
-| `risk.DANGER` | पाले का खतरा | Frost danger | | | pending |
-| `risk.UNKNOWN` | अनुमान उपलब्ध नहीं | Not available | | | pending |
-| `hero.lowest` | सबसे कम तापमान का अनुमान | Lowest temperature expected | | | pending |
-| `hero.range` | संभावित दायरा | Likely range | | | pending |
-| `hero.at` | लगभग इस समय | At about | | | pending |
-| `hero.forecast` | मौसम पूर्वानुमान के अनुसार | Forecast says | | | pending |
-| `actions.title` | अभी क्या करें | What to do | | | pending |
-| `voice.play` | आवाज़ में सुनें | Play voice alert | | | pending |
-| `age.lastReading` | आख़िरी रीडिंग | Last reading | | | pending |
-| `state.waiting` | पहली रीडिंग का इंतज़ार है | Waiting for the first reading | | | pending |
-| `state.apiDown` | Pala सर्वर से संपर्क नहीं हो पा रहा | Cannot reach the Pala server | | | pending |
-| `state.retry` | फिर से कोशिश करें | Retry | | | pending |
-| `state.stale` | रीडिंग पुरानी है | Reading is old | | | pending |
-| `state.degraded` | आज का अनुमान कम भरोसेमंद है | Less reliable tonight | | | pending |
+| `nav.tonight` | आज रात | Tonight |  |  | pending |
+| `nav.why` | अनुमान कैसे बना | Why |  |  | pending |
+| `nav.evidence` | जाँच के नतीजे | Evidence |  |  | pending |
+| `risk.GREEN` | खतरा नहीं | No risk |  |  | pending |
+| `risk.WATCH` | सतर्क रहें | Watch |  |  | pending |
+| `risk.DANGER` | पाले का खतरा | Frost danger |  |  | pending |
+| `risk.UNKNOWN` | अनुमान उपलब्ध नहीं | Not available |  |  | pending |
+| `hero.lowest` | सबसे कम तापमान का अनुमान | Lowest temperature expected |  |  | pending |
+| `hero.range` | संभावित दायरा | Likely range |  |  | pending |
+| `hero.at` | लगभग इस समय | At about |  |  | pending |
+| `hero.forecast` | मौसम पूर्वानुमान के अनुसार | Forecast says |  |  | pending |
+| `actions.title` | अभी क्या करें | What to do |  |  | pending |
+| `actions.none` | आज रात कोई विशेष उपाय ज़रूरी नहीं। | No special action is needed tonight. |  |  | pending |
+| `actions.source` | स्रोत | Source |  |  | pending |
+| `actions.kvk` | अपने नज़दीकी कृषि विज्ञान केंद्र (KVK) से सलाह लें। | Ask your nearest Krishi Vigyan Kendra (KVK) for advice. |  |  | pending |
+| `hero.title` | आज रात | Tonight |  |  | pending |
+| `hero.rising` | खतरा बढ़ सकता है; अगली जाँच में पुष्टि होगी | Risk may rise; confirming on the next run |  |  | pending |
+| `hero.unverified` | तापमान सीमाएँ अभी जाँची नहीं गई हैं | Thresholds not yet verified |  |  | pending |
+| `hero.why` | कारण | Why |  |  | pending |
+| `hero.updated` | अनुमान का समय | Estimate for |  |  | pending |
+| `voice.play` | आवाज़ में सुनें | Play voice alert |  |  | pending |
+| `age.lastReading` | आख़िरी रीडिंग | Last reading |  |  | pending |
+| `state.waiting` | पहली रीडिंग का इंतज़ार है | Waiting for the first reading |  |  | pending |
+| `state.apiDown` | Pala सर्वर से संपर्क नहीं हो पा रहा | Cannot reach the Pala server |  |  | pending |
+| `state.retry` | फिर से कोशिश करें | Retry |  |  | pending |
+| `state.stale` | रीडिंग पुरानी है | Reading is old |  |  | pending |
+| `state.degraded` | आज का अनुमान कम भरोसेमंद है | Less reliable tonight |  |  | pending |
 
 ## Numbers and speech
 Display text uses Western digits ("1.5°C"), which are clearer on phones. For the voice note,

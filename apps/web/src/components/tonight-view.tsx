@@ -2,45 +2,53 @@
 
 import { useMemo } from 'react';
 import { buildChartModel } from '@/lib/chart-model';
-import { useForecast, useStatus, useTonight } from '@/lib/hooks';
+import { buildHero } from '@/lib/hero';
+import { useAdvisories, useForecast, useStatus, useTonight } from '@/lib/hooks';
 import { ageLabel, istClock, minutesBetween } from '@/lib/time';
+import { ActionsCard, HeroCard } from './hero-card';
 import { useLang } from './lang';
 import { NightChart } from './night-chart';
 
 export function TonightView() {
   const { lang, tr } = useLang();
   const status = useStatus();
-  const { readings, prediction } = useTonight(status.data);
+  const { readings, prediction, alerts } = useTonight(status.data);
+  const advisories = useAdvisories();
   const latest = readings.data?.at(-1);
   const p = prediction.data;
   const window = p ? { from: p.inputs.sunsetTs, to: p.inputs.sunriseTs } : undefined;
   const forecast = useForecast(window);
 
+  const hero = useMemo(() => buildHero({ prediction: p, alerts: alerts.data ?? [], advisories: advisories.data ?? [] }), [p, alerts.data, advisories.data]);
   const model = useMemo(
     () => (status.data ? buildChartModel({ readings: readings.data ?? [], prediction: p, forecast: forecast.data, thresholds: status.data.thresholds }) : undefined),
     [status.data, readings.data, p, forecast.data],
   );
 
   return (
-    <div className="grid gap-4">
-      <section aria-labelledby="latest-heading" className="card p-4">
-        <h1 id="latest-heading" className="text-sm font-semibold text-[var(--muted)]" lang={lang}>
-          {tr('age.lastReading')}
-        </h1>
-        {latest ? (
-          <p className="mt-1 text-4xl font-bold tabular">
-            {latest.tempC.toFixed(1)} °C{' '}
-            <span className="text-base font-normal text-[var(--muted)]">
-              {istClock(latest.ts)} · {ageLabel(minutesBetween(latest.receivedAt, Date.now()), lang)}
-            </span>
-          </p>
-        ) : (
-          <p className="mt-1" lang={lang}>
-            {tr('state.waiting')}
-          </p>
-        )}
-      </section>
-      {model && status.data && <NightChart model={model} badge={status.data.badge} />}
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+      <div className="grid gap-4">
+        <HeroCard hero={hero} thresholdsVerified={status.data?.thresholds.verified ?? false} />
+        <ActionsCard hero={hero} />
+      </div>
+      <div className="grid gap-4">
+        <section aria-labelledby="latest-heading" className="card flex flex-wrap items-baseline gap-x-3 px-4 py-3">
+          <h2 id="latest-heading" className="text-sm font-semibold text-[var(--muted)]" lang={lang}>
+            {tr('age.lastReading')}
+          </h2>
+          {latest ? (
+            <p className="text-2xl font-bold tabular">
+              {latest.tempC.toFixed(1)} °C{' '}
+              <span className="text-sm font-normal text-[var(--muted)]">
+                {istClock(latest.ts)} · {ageLabel(minutesBetween(latest.receivedAt, Date.now()), lang)}
+              </span>
+            </p>
+          ) : (
+            <p lang={lang}>{tr('state.waiting')}</p>
+          )}
+        </section>
+        {model && status.data && <NightChart model={model} badge={status.data.badge} />}
+      </div>
     </div>
   );
 }
