@@ -118,6 +118,14 @@ export function repoContract(name: string, makeRepo: () => Promise<Repo>): void 
       expect((await repo.listAlerts('field-a', 2)).map((a) => a.ts)).toEqual(['2026-12-19T16:00:00.000Z', '2026-12-19T15:00:00.000Z']);
     });
 
+    it('stores and replaces the risk tracker state per field', async () => {
+      const repo = await makeRepo();
+      expect(await repo.getRiskState('field-r')).toBeUndefined();
+      await repo.putRiskState('field-r', { confirmed: 'WATCH', pending: 'DANGER', pendingCount: 1, evening: '2017-01-11', updatedTs: '2017-01-11T16:00:00.000Z' });
+      await repo.putRiskState('field-r', { confirmed: 'DANGER', pendingCount: 0, evening: '2017-01-11', updatedTs: '2017-01-11T16:30:00.000Z' });
+      expect(await repo.getRiskState('field-r')).toEqual({ confirmed: 'DANGER', pendingCount: 0, evening: '2017-01-11', updatedTs: '2017-01-11T16:30:00.000Z' });
+    });
+
     it('does not let callers mutate stored state through returned objects', async () => {
       const repo = await makeRepo();
       await repo.putReadingIdempotent(reading('dev-f', '2026-12-19T13:00:00.000Z', 5));

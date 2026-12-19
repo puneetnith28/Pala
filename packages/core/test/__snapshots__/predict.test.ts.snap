@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`predict on a real replayed night (ERA5 stand-in for the probe, archived forecast) > golden values stay stable across runs 1`] = `
+[
+  {
+    "bandHighC": 5.86,
+    "bandLowC": 2.55,
+    "h": 2,
+    "modelId": "M3",
+    "predictedMinC": 4.3,
+    "risk": "GREEN",
+  },
+  {
+    "bandHighC": 5.83,
+    "bandLowC": 2.73,
+    "h": 6,
+    "modelId": "M3",
+    "predictedMinC": 4.18,
+    "risk": "GREEN",
+  },
+  {
+    "bandHighC": 4.81,
+    "bandLowC": 2.5,
+    "h": 10,
+    "modelId": "M3",
+    "predictedMinC": 3.7,
+    "risk": "WATCH",
+  },
+]
+`;

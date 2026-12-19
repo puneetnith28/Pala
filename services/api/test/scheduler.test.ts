@@ -7,9 +7,7 @@ import {
   createIntervalScheduler,
   createSerialRunner,
 } from '../src/scheduler/scheduler';
-import { createMemoryRepo } from '../src/repo/memory-repo';
-import { runPrediction } from '../src/services/prediction-run';
-import { httpEvent, silentLog } from './helpers';
+import { httpEvent } from './helpers';
 
 function fakeTimers() {
   const fns: { fn: () => void; ms: number }[] = [];
@@ -88,14 +86,14 @@ describe('POST /admin/run-prediction', () => {
     now: () => new Date('2026-12-19T15:00:00Z'),
     run: async (nowTs) => {
       runs.push(nowTs);
-      return runPrediction({ repo: createMemoryRepo(), fieldId: 'field-1', log: silentLog }, { nowTs, reason: 'manual' });
+      return { fieldId: 'field-1', nowTs, reason: 'manual', status: 'stored' };
     },
   });
 
-  it('runs the prediction stub with the admin key', async () => {
+  it('triggers a prediction run with the admin key', async () => {
     const res = await handler(httpEvent('POST', '/admin/run-prediction', { headers: { 'x-admin-key': 'admin-secret' } }));
     expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).result).toEqual({ fieldId: 'field-1', nowTs: '2026-12-19T15:00:00.000Z', reason: 'manual', status: 'no-op' });
+    expect(JSON.parse(res.body).result).toEqual({ fieldId: 'field-1', nowTs: '2026-12-19T15:00:00.000Z', reason: 'manual', status: 'stored' });
   });
 
   it('accepts an explicit data-time instant for replays', async () => {

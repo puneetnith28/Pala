@@ -51,6 +51,13 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...base, FORECAST_SOURCE: 'fixture', FORECAST_FIXTURE: 'data/fixtures/x.json' }).forecastFixture).toBe('data/fixtures/x.json');
   });
 
+  it('chooses the predicted device by data mode unless DEVICE_ID is set', () => {
+    expect(loadConfig({ ...base, DATA_MODE: 'live' }).deviceId).toBe('pala-dev-1');
+    expect(loadConfig({ ...base, DATA_MODE: 'simulated' }).deviceId).toBe('sim-farrukhabad');
+    expect(loadConfig({ ...base, DATA_MODE: 'replay' }).deviceId).toBe('replay-farrukhabad');
+    expect(loadConfig({ ...base, DEVICE_ID: 'probe-7' }).deviceId).toBe('probe-7');
+  });
+
   it('returns a frozen object', () => {
     expect(Object.isFrozen(loadConfig(base))).toBe(true);
   });

@@ -35,3 +35,5 @@ export * from './model/train-blend';
 export * from './model/gate';
 export * from './model/risk-tracker';
 export * from './model/offset';
+export * from './model/predict';
+export * from './model/load-models';

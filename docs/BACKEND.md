@@ -127,6 +127,12 @@ Notes:
 - `template.yaml` also describes the table and the IAM policy for a later deployment. Running
   it locally deploys nothing.
 
+## Prediction runs
+`runPrediction` calls the pure prediction engine (see MODEL.md) for the field's device
+(`DEVICE_ID`, by default `pala-dev-1`, `sim-<site>` or `replay-<site>` depending on
+`DATA_MODE`), stores the prediction and the confirmed risk state (`STATE#RISK`, reset each
+night), and skips the write when the inputs are unchanged.
+
 ## Planned
 - `createAlertDraft` (the advisory agent) and alert delivery are added with the agent and
   delivery packages.

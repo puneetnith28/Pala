@@ -8,6 +8,7 @@ import { createLogger, loadConfig } from '@pala/core';
 import { generateNight, httpSink, runEmissions } from '@pala/sim';
 import { createExpressApp } from '../services/api/src/http/express-adapter';
 import { createMemoryRepo } from '../services/api/src/repo/memory-repo';
+import { loadPredictionSetup } from '../services/api/src/prediction-setup';
 import { createLocalRuntime } from '../services/api/src/runtime';
 
 const START = '2026-12-18T12:00:00.000Z';
@@ -22,7 +23,7 @@ function check(condition: boolean, message: string): void {
 
 async function main(): Promise<void> {
   const config = loadConfig({ DATA_MODE: 'simulated', DEVICE_API_KEYS: `sim-farrukhabad:${KEY}`, LOG_LEVEL: 'warn' });
-  const runtime = createLocalRuntime({ config, repo: createMemoryRepo(), log: createLogger({ component: 'api', level: 'warn' }), now: () => new Date() });
+  const runtime = createLocalRuntime({ config, repo: createMemoryRepo(), log: createLogger({ component: 'api', level: 'warn' }), now: () => new Date(), prediction: { ...loadPredictionSetup(config), getForecast: async () => undefined } });
   const server = createExpressApp(runtime.app).listen(0);
   await new Promise<void>((resolve) => server.once('listening', () => resolve()));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

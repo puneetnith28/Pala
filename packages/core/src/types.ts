@@ -101,6 +101,18 @@ export const PredictionSchema = z
       sunsetTs: UtcTimestampSchema,
       sunriseTs: UtcTimestampSchema,
     }),
+    /** Explanation data for the "why" view; optional so older stored predictions stay valid. */
+    details: z
+      .object({
+        estimates: z.array(z.object({ modelId: z.string(), minC: z.number().finite().nullable() })),
+        weightM2: z.number().min(0).max(1),
+        gate: z.string(),
+        observedMinC: z.number().finite().nullable(),
+        hoursToMin: z.number().nonnegative().nullable(),
+        confirmedRisk: z.enum(RISK_LEVELS).optional(),
+        thresholdsVerified: z.boolean(),
+      })
+      .optional(),
   })
   .superRefine((p, ctx) => {
     const nums = [p.predictedMinC, p.bandLowC, p.bandHighC];

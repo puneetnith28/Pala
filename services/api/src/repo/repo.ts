@@ -1,4 +1,7 @@
-import type { Alert, Device, Prediction, Reading } from '@pala/core';
+import type { Alert, Device, Prediction, Reading, RiskTrackerState } from '@pala/core';
+
+/** Risk hysteresis state for one field, scoped to one night (IST evening date). */
+export type StoredRiskState = RiskTrackerState & { evening: string; updatedTs: string };
 
 /** A reading as stored: the validated payload plus the wall-clock time the API received it. */
 export type StoredReading = Reading & { receivedAt: string };
@@ -39,6 +42,8 @@ export interface Repo {
   putAlert(alert: Alert): Promise<void>;
   /** Alerts newest first, at most `limit`. */
   listAlerts(fieldId: string, limit: number): Promise<Alert[]>;
+  getRiskState(fieldId: string): Promise<StoredRiskState | undefined>;
+  putRiskState(fieldId: string, state: StoredRiskState): Promise<void>;
 }
 
 export function clampLimit(limit: number): number {

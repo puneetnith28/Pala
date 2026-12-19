@@ -39,6 +39,7 @@ const EnvSchema = z
     ADMIN_API_KEY: optionalString,
     SITE_ID: z.string().trim().min(1).default('farrukhabad'),
     FIELD_ID: z.string().trim().min(1).default('field-1'),
+    DEVICE_ID: optionalString,
     FORECAST_SOURCE: z.enum(['live', 'fixture']).default('live'),
     FORECAST_FIXTURE: optionalString,
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -72,6 +73,8 @@ export interface Config {
   readonly adminApiKey?: string;
   readonly siteId: string;
   readonly fieldId: string;
+  /** The device whose readings feed the field's predictions. */
+  readonly deviceId: string;
   /** `live` (with disk cache and stale fallback) or a recorded `fixture` for offline demos. */
   readonly forecastSource: 'live' | 'fixture';
   readonly forecastFixture?: string;
@@ -123,11 +126,18 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     adminApiKey: e.ADMIN_API_KEY,
     siteId: e.SITE_ID,
     fieldId: e.FIELD_ID,
+    deviceId: e.DEVICE_ID ?? defaultDeviceId(e.DATA_MODE, e.SITE_ID),
     forecastSource: e.FORECAST_SOURCE,
     forecastFixture: e.FORECAST_FIXTURE,
     port: e.PORT,
     logLevel: e.LOG_LEVEL,
   });
+}
+
+/** Device naming convention per data source: the probe, the simulator, or the replay engine. */
+export function defaultDeviceId(mode: DataMode, siteId: string): string {
+  if (mode === 'live') return 'pala-dev-1';
+  return mode === 'simulated' ? `sim-${siteId}` : `replay-${siteId}`;
 }
 
 /** The badge the UI must always show for the active data source (see docs/PROVENANCE.md). */

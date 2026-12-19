@@ -6,6 +6,7 @@
 import { createLogger, loadConfig } from '@pala/core';
 import { createExpressApp } from './http/express-adapter';
 import { createRepo } from './repo';
+import { loadPredictionSetup } from './prediction-setup';
 import { createLocalRuntime } from './runtime';
 
 const config = loadConfig();
@@ -18,7 +19,7 @@ if (!config.adminApiKey) {
   log.warn('ADMIN_API_KEY is empty: admin routes such as /admin/run-prediction are disabled');
 }
 
-const runtime = createLocalRuntime({ config, repo: createRepo(config), log, now: () => new Date() });
+const runtime = createLocalRuntime({ config, repo: createRepo(config), log, now: () => new Date(), prediction: loadPredictionSetup(config) });
 const server = createExpressApp(runtime.app).listen(config.port, () => {
   log.info('api listening', { port: config.port, repo: config.repo, dataMode: config.dataMode, devices: config.deviceKeys.size });
 });

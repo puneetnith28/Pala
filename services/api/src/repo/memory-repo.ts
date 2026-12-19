@@ -1,5 +1,5 @@
 import type { Alert, Device, Prediction } from '@pala/core';
-import { type DeviceSeen, type Repo, type StoredReading, clampLimit } from './repo';
+import { type DeviceSeen, type Repo, type StoredReading, type StoredRiskState, clampLimit } from './repo';
 
 /**
  * In-memory repository with the same semantics as the DynamoDB one. Used for tests, the
@@ -11,6 +11,7 @@ export function createMemoryRepo(): Repo {
   const devices = new Map<string, Device>();
   const predictions = new Map<string, Map<string, Prediction>>();
   const alerts = new Map<string, Map<string, Alert>>();
+  const riskStates = new Map<string, StoredRiskState>();
 
   const bucket = <T>(store: Map<string, Map<string, T>>, key: string): Map<string, T> => {
     const existing = store.get(key);
@@ -80,6 +81,15 @@ export function createMemoryRepo(): Repo {
 
     async listAlerts(fieldId, limit) {
       return sortedValues(alerts.get(fieldId)).reverse().slice(0, clampLimit(limit)).map(copy);
+    },
+
+    async getRiskState(fieldId) {
+      const s = riskStates.get(fieldId);
+      return s ? copy(s) : undefined;
+    },
+
+    async putRiskState(fieldId, state) {
+      riskStates.set(fieldId, copy(state));
     },
   };
 }

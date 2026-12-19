@@ -5,6 +5,7 @@ import { createMemoryRepo } from '../src/repo/memory-repo';
 import type { StoredReading } from '../src/repo/repo';
 import { createDataTimeScheduler } from '../src/scheduler/scheduler';
 import { createLocalRuntime } from '../src/runtime';
+import { testPrediction } from './helpers';
 import { httpEvent } from './helpers';
 
 const START = '2026-12-18T12:00:00.000Z';
@@ -17,13 +18,14 @@ function setup() {
     repo: createMemoryRepo(),
     log: createLogger({ component: 't', sink: (l) => lines.push(l) }),
     now: () => new Date('2026-12-19T10:00:00Z'),
+    prediction: testPrediction(),
   });
   const post = (payload: ReadingInput) => runtime.app(httpEvent('POST', '/readings', { body: payload, headers: { 'x-api-key': 'k' } }));
   const query = async () => {
     const res = await runtime.app(httpEvent('GET', '/readings', { query: { deviceId: 'sim-farrukhabad', from: START, to: '2026-12-19T03:00:00Z', limit: '2000' } }));
     return JSON.parse(res.body) as { count: number; items: StoredReading[] };
   };
-  const runs = () => lines.map((l) => JSON.parse(l)).filter((e) => e.msg === 'prediction run');
+  const runs = () => lines.map((l) => JSON.parse(l)).filter((e) => (e.msg === 'prediction stored' || e.msg === 'prediction unchanged'));
   return { runtime, post, query, runs };
 }
 

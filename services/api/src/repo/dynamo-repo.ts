@@ -9,7 +9,16 @@ import {
 } from '@aws-sdk/lib-dynamodb';
 import { AlertSchema, DeviceSchema, PredictionSchema, ReadingSchema, type Config, awsClientConfig } from '@pala/core';
 import { z } from 'zod';
-import { type DeviceSeen, type Repo, type StoredReading, clampLimit } from './repo';
+import { type DeviceSeen, type Repo, type StoredReading, type StoredRiskState, clampLimit } from './repo';
+
+const RISK_STATE_SK = 'STATE#RISK';
+const StoredRiskStateSchema = z.object({
+  confirmed: z.enum(['GREEN', 'WATCH', 'DANGER', 'UNKNOWN']),
+  pending: z.enum(['GREEN', 'WATCH', 'DANGER', 'UNKNOWN']).optional(),
+  pendingCount: z.number().int().nonnegative(),
+  evening: z.string(),
+  updatedTs: z.string(),
+});
 
 /** Readings expire this long after the API RECEIVED them (never based on data time). */
 export const READING_TTL_SECONDS = 7 * 24 * 3600;
@@ -168,6 +177,15 @@ export function createDynamoRepo(doc: DynamoDBDocumentClient, table: string): Re
         clampLimit(limit),
       );
       return items.map((i) => AlertSchema.parse(stripKeys(i)));
+    },
+
+    async getRiskState(fieldId) {
+      const res = await doc.send(new GetCommand({ TableName: table, Key: { PK: fieldPk(fieldId), SK: RISK_STATE_SK } }));
+      return res.Item ? (StoredRiskStateSchema.parse(stripKeys(res.Item)) as StoredRiskState) : undefined;
+    },
+
+    async putRiskState(fieldId, state) {
+      await doc.send(new PutCommand({ TableName: table, Item: { PK: fieldPk(fieldId), SK: RISK_STATE_SK, ...state } }));
     },
   };
 }
