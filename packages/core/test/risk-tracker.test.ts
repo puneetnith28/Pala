@@ -32,6 +32,18 @@ describe('updateRiskTracker', () => {
     expect(run([['WATCH', 3.0], ['WATCH', 3.1]], danger)).toEqual(['DANGER', 'WATCH']);
   });
 
+  it('fall: needs a clear improvement above the WATCH threshold to clear a warning', () => {
+    const watch: RiskTrackerState = { confirmed: 'WATCH', pendingCount: 0 };
+    // A minimum hovering just above 4 C (as on the coldest ERA5 replay night) keeps WATCH.
+    expect(run([['GREEN', 4.3], ['GREEN', 4.37], ['GREEN', 4.2]], watch)).toEqual(['WATCH', 'WATCH', 'WATCH']);
+    expect(run([['GREEN', 4.6], ['GREEN', 5.2]], watch)).toEqual(['WATCH', 'GREEN']);
+  });
+
+  it('a minimum hovering around the WATCH line warns once, not on every crossing', () => {
+    const levels = run([['WATCH', 3.15], ['WATCH', 3.2], ['GREEN', 4.3], ['GREEN', 4.3], ['WATCH', 3.71], ['WATCH', 3.7], ['GREEN', 4.37], ['GREEN', 4.37]]);
+    expect(levels.slice(1)).toEqual(['WATCH', 'WATCH', 'WATCH', 'WATCH', 'WATCH', 'WATCH', 'WATCH']);
+  });
+
   it('flapping inputs never confirm and cause no alert spam', () => {
     const levels = run([['GREEN', 6], ['GREEN', 6], ['WATCH', 3.9], ['GREEN', 4.1], ['WATCH', 3.9], ['GREEN', 4.1], ['WATCH', 3.9]]);
     expect(levels.slice(1)).toEqual(['GREEN', 'GREEN', 'GREEN', 'GREEN', 'GREEN', 'GREEN']);

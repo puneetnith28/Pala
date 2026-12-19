@@ -80,7 +80,8 @@ export function createTelegramClient(opts: TelegramClientOptions) {
     const form = new FormData();
     form.append('chat_id', chatId);
     form.append('caption', caption.slice(0, 1024));
-    form.append(field, new Blob([audio], { type: mime }), filename);
+    // Copied into a fresh ArrayBuffer: a Blob part may not be backed by a SharedArrayBuffer.
+    form.append(field, new Blob([Uint8Array.from(audio)], { type: mime }), filename);
     return form;
   };
 

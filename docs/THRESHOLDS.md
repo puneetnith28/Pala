@@ -34,10 +34,18 @@ band" rule lets a wide, uncertain forecast raise WATCH without crying DANGER.
 
 ## Confirmation over runs (hysteresis)
 A level becomes the **confirmed** level only after two consecutive prediction runs agree. A
-downgrade from DANGER also needs a clear improvement (the predicted minimum more than 0.5 °C above
-the DANGER threshold). Hysteresis is applied **once**, in the prediction engine's risk tracker.
+downgrade from a warning also needs a clear improvement: the predicted minimum more than 0.5 °C
+above the threshold being left (above DANGER + 0.5 °C to leave DANGER, above WATCH + 0.5 °C to
+clear to GREEN). On the coldest ERA5 replay night the predicted minimum swings between 3.1 and
+4.4 °C; without the WATCH margin it confirmed WATCH, GREEN, WATCH, GREEN, WATCH and sent five
+messages in one night. With it, the night gets one WATCH alert and the morning all-clear. Hysteresis is applied **once**, in the prediction engine's risk tracker.
 Alert delivery consumes the confirmed level and must not add a second confirmation layer, which
 would delay alerts by another hour at a 30-minute run interval.
+
+Within a confirmed level, the notification policy sends an **update** only for worse news: a
+predicted minimum more than 1 °C colder than the coldest one already announced at that level
+that night (and not within 45 minutes of the last message). A warmer minimum at the same level
+changes no action; better news arrives as a de-escalation once the tracker confirms it.
 
 ## Radiation-frost gate
 FAO describes radiation frost as occurring on clear, calm nights with low dew points. When the

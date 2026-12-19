@@ -100,7 +100,7 @@ describe('delivery harness: simulated frost night through the full pipeline', ()
     await playFrostNight(runtime);
     // The last run of the night falls after sunrise and sends exactly one all-clear.
     const latest = (await repo.listAlerts('field-1', 1))[0]!;
-    expect(latest).toMatchObject({ kind: 'all-clear', delivery: 'dry-run', severity: 'GREEN', channels: { text: 'dry-run', voice: 'dry-run' } });
+    expect(latest).toMatchObject({ kind: 'all-clear', delivery: 'dry-run', severity: 'GREEN', predictedMinC: null, channels: { text: 'dry-run', voice: 'dry-run' } });
     expect(latest.placeholderAudio).toBe(true);
     // A later run in the morning sends nothing more: no repeated all-clear.
     const before = sender.records.length;

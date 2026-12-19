@@ -4,9 +4,11 @@ import { HOUR_MS } from './types';
 
 /**
  * Confirms risk levels across prediction runs (the ONLY hysteresis layer; delivery consumes the
- * confirmed level as-is). A new level is confirmed after `confirmRuns` consecutive runs agree;
- * a downgrade from DANGER additionally needs the predicted minimum to be clearly above the
- * DANGER threshold. Alternating (flapping) inputs never confirm.
+ * confirmed level as-is). A new level is confirmed after `confirmRuns` consecutive runs agree.
+ * A downgrade from a warning additionally needs the predicted minimum to be clearly above the
+ * threshold being left behind: above dangerC + margin to leave DANGER, above watchC + margin to
+ * clear to GREEN. So a minimum hovering just above a line keeps the warning instead of sending
+ * "stand down" and "watch" again on every crossing. Alternating (flapping) inputs never confirm.
  */
 
 export interface RiskTrackerState {
@@ -17,7 +19,7 @@ export interface RiskTrackerState {
 
 export interface RiskTrackerOptions {
   confirmRuns: number;
-  /** A DANGER downgrade needs predictedMin > dangerC + this margin (C). */
+  /** A downgrade needs predictedMin above the threshold being left (dangerC or watchC) plus this margin (C). */
   downgradeMarginC: number;
 }
 
@@ -38,13 +40,24 @@ export function updateRiskTracker(
   const current = state ?? INITIAL_RISK_STATE;
   if (obs.risk === current.confirmed) return { state: { confirmed: current.confirmed, pendingCount: 0 }, changed: false };
 
-  const leavingDanger = current.confirmed === 'DANGER' && obs.risk !== 'UNKNOWN';
-  const clearlyBetter = obs.predictedMinC !== null && obs.predictedMinC > t.dangerC + opts.downgradeMarginC;
-  if (leavingDanger && !clearlyBetter) return { state: { confirmed: 'DANGER', pendingCount: 0 }, changed: false };
+  if (isDowngradeFromWarning(current.confirmed, obs.risk)) {
+    const lineLeft = obs.risk === 'GREEN' ? t.watchC : t.dangerC;
+    const clearlyBetter = obs.predictedMinC !== null && obs.predictedMinC > lineLeft + opts.downgradeMarginC;
+    if (!clearlyBetter) return { state: { confirmed: current.confirmed, pendingCount: 0 }, changed: false };
+  }
 
   const count = current.pending === obs.risk ? current.pendingCount + 1 : 1;
   if (count >= opts.confirmRuns) return { state: { confirmed: obs.risk, pendingCount: 0 }, changed: true };
   return { state: { confirmed: current.confirmed, pending: obs.risk, pendingCount: count }, changed: false };
+}
+
+const WARNING_RANK: Partial<Record<RiskLevel, number>> = { GREEN: 0, WATCH: 1, DANGER: 2 };
+
+/** True when a confirmed WATCH or DANGER would move down to a lower known level. */
+function isDowngradeFromWarning(confirmed: RiskLevel, observed: RiskLevel): boolean {
+  const from = WARNING_RANK[confirmed];
+  const to = WARNING_RANK[observed];
+  return from !== undefined && to !== undefined && from > 0 && to < from;
 }
 
 /** Hours from now until the expected minimum (never negative), for "about N hours from now". */

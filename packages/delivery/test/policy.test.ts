@@ -32,6 +32,18 @@ describe('decideNotification', () => {
     expect(decideNotification(input({ confirmedRisk: 'DANGER', predictedMinC: 0.2, nowTs: at('15:30'), last: sent('DANGER', at('14:30'), 1.5) }))).toMatchObject({ send: true, kind: 'update' });
   });
 
+  it('sends updates for worse news only: a warmer minimum at the same level is not news', () => {
+    // A minimum swinging 3.15 -> 4.3 -> 3.13 -> 4.21 C at WATCH (the coldest ERA5 replay night).
+    expect(decideNotification(input({ confirmedRisk: 'WATCH', predictedMinC: 4.3, nowTs: at('15:30'), last: sent('WATCH', at('14:00'), 3.15), coldestAnnouncedC: 3.15 })).send).toBe(false);
+    expect(decideNotification(input({ confirmedRisk: 'WATCH', predictedMinC: 3.13, nowTs: at('17:00'), last: sent('WATCH', at('14:00'), 3.15), coldestAnnouncedC: 3.15 })).send).toBe(false);
+  });
+
+  it('measures colder news against the coldest minimum already announced at this level', () => {
+    // The last message quoted 3.9 C, but 2.4 C was announced earlier: 2.6 C is no worse than that.
+    expect(decideNotification(input({ confirmedRisk: 'WATCH', predictedMinC: 2.6, nowTs: at('17:00'), last: sent('WATCH', at('15:00'), 3.9, 'update'), coldestAnnouncedC: 2.4 })).send).toBe(false);
+    expect(decideNotification(input({ confirmedRisk: 'WATCH', predictedMinC: 2.2, nowTs: at('17:00'), last: sent('WATCH', at('15:00'), 3.4, 'update'), coldestAnnouncedC: 3.4 }))).toMatchObject({ send: true, kind: 'update' });
+  });
+
   it('de-escalates only outside the cooldown', () => {
     expect(decideNotification(input({ confirmedRisk: 'WATCH', predictedMinC: 3, nowTs: at('15:00'), last: sent('DANGER', at('14:40'), 1.5) })).send).toBe(false);
     expect(decideNotification(input({ confirmedRisk: 'WATCH', predictedMinC: 3, nowTs: at('15:30'), last: sent('DANGER', at('14:40'), 1.5) }))).toMatchObject({ send: true, kind: 'de-escalation' });

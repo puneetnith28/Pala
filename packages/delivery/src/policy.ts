@@ -8,7 +8,10 @@ import type { RiskLevel } from '@pala/core';
  * States per field and night: IDLE -> WATCH -> DANGER -> RESOLVED.
  * - first alert when the confirmed level becomes WATCH or DANGER;
  * - escalation (WATCH -> DANGER) is sent immediately, even inside the cooldown;
- * - an update when the predicted minimum moves by more than `updateDeltaC` (outside the cooldown);
+ * - an update when the predicted minimum is more than `updateDeltaC` colder than the coldest
+ *   minimum already announced at this level tonight (outside the cooldown). Worse news only: a
+ *   warmer minimum at the same level changes no action, and better news arrives as a
+ *   de-escalation once the risk tracker confirms a lower level;
  * - a de-escalation message (DANGER -> WATCH, or a warning -> GREEN) outside the cooldown;
  * - an all-clear after sunrise if any warning was sent that night;
  * - never the same message twice (same night, kind, level and rounded minimum).
@@ -39,6 +42,11 @@ export interface PolicyInput {
   predictedMinC: number | null;
   /** Last message sent for this field (any night), from the alert history. */
   last?: LastMessage;
+  /**
+   * Coldest predicted minimum already announced tonight at the current level; defaults to the
+   * last message's minimum.
+   */
+  coldestAnnouncedC?: number | null;
   /** Whether any WATCH/DANGER message was sent this night. */
   warnedTonight: boolean;
 }
@@ -71,8 +79,9 @@ export function decideNotification(i: PolicyInput, cfg: PolicyConfig = DEFAULT_P
     return { send: true, kind: 'de-escalation', reason: `de-escalated ${last!.severity} -> ${i.confirmedRisk}` };
   }
   if (!isWarning(i.confirmedRisk)) return { send: false, reason: 'no warning: no message' };
-  const moved = last && i.predictedMinC !== null && last.predictedMinC !== null && Math.abs(i.predictedMinC - last.predictedMinC) > cfg.updateDeltaC;
-  if (moved && !inCooldown) return { send: true, kind: 'update', reason: `minimum moved by more than ${cfg.updateDeltaC} C` };
-  if (moved) return { send: false, reason: 'update held: inside cooldown' };
+  const reference = i.coldestAnnouncedC ?? last?.predictedMinC ?? null;
+  const colder = last !== undefined && i.predictedMinC !== null && reference !== null && reference - i.predictedMinC > cfg.updateDeltaC;
+  if (colder && !inCooldown) return { send: true, kind: 'update', reason: `minimum more than ${cfg.updateDeltaC} C colder than announced` };
+  if (colder) return { send: false, reason: 'update held: inside cooldown' };
   return { send: false, reason: 'unchanged: no repeat message' };
 }

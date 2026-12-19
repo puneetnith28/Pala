@@ -69,6 +69,7 @@ export async function runAlerting(deps: AlertingDeps, input: AlertingInput): Pro
     sunriseTs: p.inputs.sunriseTs,
     confirmedRisk: input.confirmedRisk,
     predictedMinC: p.predictedMinC,
+    coldestAnnouncedC: coldestAnnounced(history, input.evening, input.confirmedRisk),
     warnedTonight: history.some((a) => a.evening === input.evening && (a.severity === 'WATCH' || a.severity === 'DANGER')),
     last: lastAlert?.evening
       ? { evening: lastAlert.evening, kind: (lastAlert.kind ?? 'alert') as MessageKind, severity: lastAlert.severity, predictedMinC: lastAlert.predictedMinC ?? null, sentTs: lastAlert.ts }
@@ -79,6 +80,15 @@ export async function runAlerting(deps: AlertingDeps, input: AlertingInput): Pro
     return { sent: false, reason: decision.reason };
   }
   return sendAndRecord(deps, { kind: decision.kind, evening: input.evening, sunriseTs: p.inputs.sunriseTs, prediction: p, snapshotRisk: decision.kind === 'all-clear' ? 'GREEN' : input.confirmedRisk });
+}
+
+/** Coldest minimum quoted by tonight's messages at this level (updates are for worse news only). */
+function coldestAnnounced(history: readonly Alert[], evening: string, level: Prediction['risk']): number | null {
+  const quoted = history
+    .filter((a) => a.evening === evening && a.severity === level && a.kind !== 'all-clear')
+    .map((a) => a.predictedMinC)
+    .filter((c): c is number => typeof c === 'number');
+  return quoted.length ? Math.min(...quoted) : null;
 }
 
 async function sendAndRecord(
@@ -129,7 +139,8 @@ async function sendAndRecord(
     kind: decision.kind,
     evening: m.evening,
     sunriseTs: m.sunriseTs,
-    predictedMinC: p.predictedMinC,
+    // An all-clear is not a forecast; after sunrise p already belongs to the coming night.
+    predictedMinC: m.kind === 'all-clear' ? null : p.predictedMinC,
     transcriptHi: result.transcriptHi,
     voice: result.voice,
     placeholderAudio: result.placeholderAudio,
