@@ -6,6 +6,14 @@ source for that section. Add a row whenever an AI tool contributes to the projec
 | Date | Tool | Used for |
 |---|---|---|
 | 2026-12-19 | Claude (Anthropic), via Claude Code | Research and planning; scaffolding and implementation of the monorepo, configuration, data contracts, tests and documentation, reviewed and committed by the author |
+| 2026-12-19 | Claude (Anthropic), via Claude Code | Data pipeline, model training and backtest scripts, evidence generation; the alert-drafting agent and its evals; delivery (Polly, Telegram, retries) |
+| 2026-12-19 | Claude (Anthropic), via Claude Code | The Next.js dashboard: screens, states, accessibility and the read-only proxy; browser checks with Chrome DevTools (Lighthouse, screenshots) |
+| 2026-12-20 | Claude (Anthropic), via Claude Code | End-to-end, failure-injection and soak scripts and the fixes they led to; README, architecture and writeup drafts |
+| 2026-12-20 | Claude (Anthropic), via Claude Code reviewer agents | An independent code review and a security review of the delivery and dashboard work; findings and their dispositions are in [SECURITY.md](SECURITY.md) |
+
+Inside the product, alert drafting can use an LLM (Gemini or Amazon Bedrock through the Strands
+Agents SDK). It is off by default: the cited template drafts every alert unless a provider is
+configured, and no live provider has been run yet.
 
 ## Reminder
 Update this file and [THIRD_PARTY.md](../THIRD_PARTY.md) at the end of every working session.

@@ -53,3 +53,30 @@ describe('claim register matches the evidence', () => {
     expect(claims).toContain(`revision \`${summary.gitRevision}\``);
   });
 });
+
+describe('public documents quote only registered figures', () => {
+  /** Figures with a unit (°C or %) in a passage, for example "1.16 °C" or "61%". */
+  const figures = (text: string) => [...text.matchAll(/\d+(?:\.\d+)?\s?(?:°C|%)/g)].map((m) => m[0].replace(/\s/, ' '));
+  const section = (doc: string, heading: string) => {
+    const start = doc.indexOf(`## ${heading}`);
+    if (start < 0) throw new Error(`missing section ${heading}`);
+    const end = doc.indexOf('\n## ', start + 3);
+    return doc.slice(start, end < 0 ? undefined : end);
+  };
+
+  it('every performance figure in the writeup evidence section is in the claim register', () => {
+    const evidence = section(readFileSync(root('docs/WRITEUP.md'), 'utf8'), 'Evidence');
+    const quoted = figures(evidence);
+    expect(quoted.length).toBeGreaterThan(3);
+    for (const f of quoted) expect(claims, f).toContain(f);
+  });
+
+  it('every performance figure in the README problem section is in the claim register', () => {
+    const readme = section(readFileSync(root('README.md'), 'utf8'), 'The problem');
+    // Only the bullet list quotes performance; the paragraph above it describes the problem.
+    const bullets = readme.split('\n').filter((l) => l.startsWith('- ')).join('\n');
+    const quoted = figures(bullets);
+    expect(quoted.length).toBeGreaterThan(3);
+    for (const f of quoted) expect(claims, f).toContain(f);
+  });
+});
