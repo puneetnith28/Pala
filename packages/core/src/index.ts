@@ -16,3 +16,4 @@ export * from './weather/hourly-csv';
 export * from './data/nights';
 export * from './weather/historical-forecast';
 export * from './data/forecast-gap';
+export * from './data/quality';

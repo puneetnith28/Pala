@@ -31,7 +31,8 @@
     "data:fetch": "tsx scripts/data-fetch.ts",
     "data:nights": "tsx scripts/build-nights.ts",
     "data:replays": "tsx scripts/build-replays.ts",
-    "data:forecast-gap": "tsx scripts/forecast-gap.ts"
+    "data:forecast-gap": "tsx scripts/forecast-gap.ts",
+    "data:check": "tsx scripts/check-data.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
