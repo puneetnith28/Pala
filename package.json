@@ -33,7 +33,8 @@
     "data:replays": "tsx scripts/build-replays.ts",
     "data:forecast-gap": "tsx scripts/forecast-gap.ts",
     "data:check": "tsx scripts/check-data.ts",
-    "data:forecast-fixtures": "tsx scripts/build-forecast-fixtures.ts"
+    "data:forecast-fixtures": "tsx scripts/build-forecast-fixtures.ts",
+    "train": "tsx scripts/train.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

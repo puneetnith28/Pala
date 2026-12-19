@@ -21,3 +21,7 @@ export * from './weather/forecast-source';
 export * from './attribution';
 export * from './model/thresholds';
 export * from './model/humidity';
+export * from './model/types';
+export * from './model/split';
+export * from './model/series';
+export * from './model/baselines';
