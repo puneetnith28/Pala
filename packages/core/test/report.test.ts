@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NightRow } from '../src/data/nights';
-import { ablationTable, calibrationTable, dewPointAblation, modelTable, pairedSkill } from '../src/backtest/report';
+import { ablationTable, calibrationTable, dewPointAblation, eventTable, modelTable, pairedSkill } from '../src/backtest/report';
 import type { BacktestModel, BacktestRecord } from '../src/backtest/run';
 
 const rec = (evening: string, cutoffH: number, model: BacktestModel, predC: number | null, actualC = 4): BacktestRecord => ({
@@ -34,6 +34,14 @@ describe('ablationTable', () => {
     expect(a!.full.maeC).toBe(1);
     expect(a!.withoutCoolingCurve.maeC).toBe(2); // |6-4|, |2-4|
     expect(a!.withoutBlend.maeC).toBe(1.25); // M2 missing on d1 -> M1 6 (err 2); d2 M2 3.5 (err 0.5)
+  });
+});
+
+describe('eventTable', () => {
+  it('counts threshold events per cutoff for one model', () => {
+    const rows = [rec('a', 2, 'PALA', 3, 3.5), rec('b', 2, 'PALA', 5, 3), rec('c', 2, 'PALA', 3, 6)];
+    const [e] = eventTable(rows, 'prev-day1', 'PALA', 4);
+    expect(e).toMatchObject({ cutoffH: 2, events: 2, hits: 1, misses: 1, falseAlarms: 1, pod: 0.5 });
   });
 });
 

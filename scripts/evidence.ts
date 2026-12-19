@@ -1,11 +1,13 @@
 /**
  * Generates the evidence pack from the raw backtest files. No number is typed by hand.
  *   npm run evidence            (runs the backtest first; see package.json)
- * Output: docs/evidence/backtest.md (and further files added by later sections).
+ * Output: docs/evidence/{backtest,errors,calibration}.md, charts/*.svg, summary.json, README.md
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
   BACKTEST_MODELS,
+  EVENT_THRESHOLDS_C,
+  eventTable,
   type BacktestProduct,
   type PointErrors,
   ablationTable,
@@ -20,6 +22,7 @@ import {
   parseRecordsCsv,
   splitOf,
 } from '@pala/core';
+import { lineChartSvg } from './lib/svg-chart';
 
 const meta = JSON.parse(readFileSync('docs/evidence/raw/backtest-meta.json', 'utf8'));
 const records = parseRecordsCsv(readFileSync('docs/evidence/raw/backtest-test.csv', 'utf8'));
@@ -126,7 +129,41 @@ const doc = [
   `| Full | ${dew.featuresFull.join(', ')} | ${f(dew.test.full.maeC)} | ${f(dew.test.full.biasC)} |`,
   `| Without dew point | ${dew.featuresWithoutDew.join(', ')} | ${f(dew.test.withoutDew.maeC)} | ${f(dew.test.withoutDew.biasC)} |`,
   '',
+  ...eventSection(),
 ];
+
+function eventSection(): string[] {
+  const out = [
+    '## 4. Threshold events (fixed in advance: ≤ 4, ≤ 2, ≤ 0 °C)',
+    '',
+    'Day-ahead forecast inputs. Counts are always shown; rates are n/a when there is nothing to divide by.',
+    '',
+  ];
+  for (const t of EVENT_THRESHOLDS_C) {
+    const pala = eventTable(records, 'prev-day1', 'PALA', t);
+    const b1 = eventTable(records, 'prev-day1', 'B1', t);
+    const events = pala[0]?.events ?? 0;
+    out.push(`### Night minimum ≤ ${t} °C`, '');
+    if (events === 0) {
+      out.push(`**0 events in the held-out winters (ERA5 minimum never at or below ${t} °C at this site).** No detection rate can be computed; see NIGHTS.md.`, '');
+      out.push('False alarms (Pala predicted ≤ threshold on a night that was not):', '');
+      out.push('| Hours after sunset | Nights | Pala false alarms | Forecast-min false alarms |', '|---|---|---|---|');
+      out.push(...pala.map((p, i) => `| ${p.cutoffH} | ${p.nonEvents} | ${p.falseAlarms} | ${b1[i]?.falseAlarms ?? 'n/a'} |`), '');
+      continue;
+    }
+    out.push('| Hours after sunset | Events / non-events | Pala hits / misses / false alarms | Pala POD / FAR | Forecast-min hits / misses / false alarms | Forecast-min POD / FAR |', '|---|---|---|---|---|---|');
+    out.push(
+      ...pala.map((p, i) => {
+        const b = b1[i]!;
+        return `| ${p.cutoffH} | ${p.events} / ${p.nonEvents} | ${p.hits} / ${p.misses} / ${p.falseAlarms} | ${f(p.pod)} / ${f(p.far)} | ${b.hits} / ${b.misses} / ${b.falseAlarms} | ${f(b.pod)} / ${f(b.far)} |`;
+      }),
+      '',
+      `With only ${events} event${events === 1 ? "" : "s"}, these rates are anecdotal and are not quoted as a detection rate.`,
+      '',
+    );
+  }
+  return out;
+}
 
 writeFileSync('docs/evidence/backtest.md', `${doc.join('\n')}\n`);
 process.stdout.write('docs/evidence/backtest.md written\n');
@@ -230,3 +267,87 @@ const calibrationDoc = [
 ];
 writeFileSync('docs/evidence/calibration.md', `${calibrationDoc.join('\n')}\n`);
 process.stdout.write('docs/evidence/calibration.md written\n');
+
+// ---------- Charts, machine-readable summary and index ----------
+const headlineTable = modelTable(records, 'prev-day1');
+const chartModels = [
+  { model: 'PALA', color: '#0969da' },
+  { model: 'B1', color: '#cf222e', dash: '10 6' },
+  { model: 'M1', color: '#8250df', dash: '4 4' },
+  { model: 'M2', color: '#1a7f37', dash: '14 4 4 4' },
+  { model: 'B0', color: '#9a6700', dash: '2 4' },
+] as const;
+mkdirSync('docs/evidence/charts', { recursive: true });
+writeFileSync(
+  'docs/evidence/charts/mae-by-hour.svg',
+  lineChartSvg({
+    title: 'Error vs hours after sunset (held-out winters, day-ahead forecast)',
+    xLabel: 'Hours after sunset',
+    yLabel: 'Mean absolute error vs ERA5 minimum (°C)',
+    yMin: 0,
+    series: chartModels.map((c) => ({
+      label: MODEL_LABEL[c.model]!,
+      color: c.color,
+      dash: 'dash' in c ? c.dash : undefined,
+      points: headlineTable.map((r) => ({ x: r.cutoffH, y: r.byModel[c.model].maeC })),
+    })),
+  }),
+);
+writeFileSync(
+  'docs/evidence/charts/band-coverage.svg',
+  lineChartSvg({
+    title: 'Share of nights inside the 80% band (held-out winters)',
+    xLabel: 'Hours after sunset',
+    yLabel: 'Coverage (%)',
+    yMin: 50,
+    yMax: 100,
+    reference: { y: 80, label: 'nominal 80%' },
+    series: [
+      { label: 'Day-ahead forecast', color: '#0969da', points: headline.map((c) => ({ x: c.cutoffH, y: c.rate === null ? null : c.rate * 100 })) },
+      { label: 'Stitched forecast', color: '#9a6700', dash: '10 6', points: calibrationTable(records, 'hist').map((c) => ({ x: c.cutoffH, y: c.rate === null ? null : c.rate * 100 })) },
+    ],
+  }),
+);
+
+const summary = {
+  generatedAt: meta.generatedAt,
+  gitRevision: meta.gitRevision,
+  modelsVersion: meta.modelsVersion,
+  site: meta.site,
+  testWinters: meta.winters,
+  testNights: meta.nights,
+  truth: meta.truth,
+  caveat: 'Evaluated against the ERA5 reanalysis minimum, not field sensors.',
+  skillVsForecastDayAhead: pairedSkill(records, 'prev-day1', 'PALA', 'B1'),
+  skillVsForecastStitched: pairedSkill(records, 'hist', 'PALA', 'B1'),
+  maeByHour: headlineTable.map((r) => ({ cutoffH: r.cutoffH, ...Object.fromEntries(BACKTEST_MODELS.map((m) => [m, r.byModel[m].maeC])) })),
+  coverageByHour: headline,
+  eventsAtOrBelow: Object.fromEntries(EVENT_THRESHOLDS_C.map((t) => [String(t), eventTable(records, 'prev-day1', 'PALA', t)[0]?.events ?? 0])),
+};
+writeFileSync('docs/evidence/summary.json', `${JSON.stringify(summary, null, 2)}\n`);
+
+writeFileSync(
+  'docs/evidence/README.md',
+  [
+    '# Evidence pack',
+    '',
+    `Regenerate everything with \`npm run evidence\` (backtest, then reports). Revision ${meta.gitRevision}, generated ${meta.generatedAt}.`,
+    '',
+    '> Evaluated against the ERA5 reanalysis minimum, not field sensors. Only these files may be quoted.',
+    '',
+    '| File | Contents |',
+    '|---|---|',
+    '| [backtest.md](backtest.md) | Pala vs forecast minimum (paired skill), every model at every cutoff, ablations, threshold events |',
+    '| [errors.md](errors.md) | Worst nights per model and error by cloud, wind and temperature |',
+    '| [calibration.md](calibration.md) | Uncertainty band coverage on held-out winters |',
+    '| [forecast-gap.md](forecast-gap.md) | Forecast night minimum vs ERA5 night minimum |',
+    '| [METRICS.md](METRICS.md) | Metric definitions, fixed before results |',
+    '| [SPLIT.md](SPLIT.md) | Time split and automated leakage audit |',
+    '| [charts/mae-by-hour.svg](charts/mae-by-hour.svg) | Error vs hours after sunset |',
+    '| [charts/band-coverage.svg](charts/band-coverage.svg) | Band coverage vs hours after sunset |',
+    '| [summary.json](summary.json) | Machine-readable summary for the dashboard evidence view |',
+    '| [raw/](raw/) | Every backtest prediction (CSV) and run metadata |',
+    '',
+  ].join('\n'),
+);
+process.stdout.write('charts, summary.json and README.md written\n');

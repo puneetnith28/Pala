@@ -1,7 +1,7 @@
 import type { NightRow } from '../data/nights';
 import { fitOls, predictLinear } from '../model/ols';
 import { assertTrainOnly } from '../model/split';
-import { type PointErrors, pointErrors } from './metrics';
+import { type EventScores, type PointErrors, eventScores, pointErrors } from './metrics';
 import { BACKTEST_MODELS, type BacktestModel, type BacktestProduct, type BacktestRecord } from './run';
 
 /**
@@ -84,6 +84,12 @@ export function ablationTable(records: readonly BacktestRecord[], product: Backt
     });
     return { cutoffH, full: pointErrors(pairsOf(m3)), withoutCoolingCurve: pointErrors(noCurve), withoutBlend: pointErrors(noBlend) };
   });
+}
+
+/** Event-detection contingency per cutoff for one model, product and threshold. */
+export function eventTable(records: readonly BacktestRecord[], product: BacktestProduct, model: BacktestModel, thresholdC: number): (EventScores & { cutoffH: number })[] {
+  const rows = records.filter((r) => r.product === product && r.model === model);
+  return cutoffsOf(rows).map((cutoffH) => ({ cutoffH, ...eventScores(pairsOf(rows.filter((r) => r.cutoffH === cutoffH)), thresholdC) }));
 }
 
 export interface CalibrationRow {
