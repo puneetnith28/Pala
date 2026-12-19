@@ -1,0 +1,80 @@
+# Data model (DynamoDB single table)
+
+One table, `pala`, with string keys `PK` and `SK`. Every query below is a key lookup or a
+range query on one partition: no scans, no secondary indexes. An in-memory repository
+implements the same access patterns, so the app runs without Docker or AWS.
+
+Timestamps in sort keys are canonical UTC ISO-8601 strings
+(`2026-12-19T18:30:00.000Z`, see `packages/core/src/types.ts`). They sort
+lexicographically, so a time window is a `BETWEEN` on `SK`.
+
+## Item types
+
+| Item | PK | SK | Attributes |
+|---|---|---|---|
+| Reading | `DEV#<deviceId>` | `R#<ts>` | v, seq, tempC, rhPct?, heightCm, fwVersion, source, quality[], note?, receivedAt, ttl |
+| Device metadata | `DEV#<deviceId>` | `META` | fieldId, heightCm, calibrationOffsetC, fwVersion?, lastSeenTs?, lastReceivedAt? |
+| Field metadata | `FIELD#<fieldId>` | `META` | siteId, crop, sowingStage?, lat, lon |
+| Prediction | `FIELD#<fieldId>` | `P#<predictedAtTs>` | predictedMinC, bandLowC, bandHighC, minAtTs, modelId, risk, reasons[], degraded, inputsHash, inputs |
+| Alert | `FIELD#<fieldId>` | `A#<ts>` | severity, headline/body (hi, en), advisoryIds[], uncertaintyNote?, predictionInputsHash, audioRef?, delivery |
+| Risk tracker state | `FIELD#<fieldId>` | `STATE#RISK` | confirmed level, pending level, pending count, updatedTs |
+
+Example reading item:
+
+```json
+{ "PK": "DEV#pala-dev-1", "SK": "R#2026-12-19T18:30:00.000Z", "v": 1, "seq": 1042,
+  "tempC": 7.31, "rhPct": 78.2, "heightCm": 50, "fwVersion": "0.3.0", "source": "sensor",
+  "quality": [], "receivedAt": "2026-12-19T18:30:02.114Z", "ttl": 1798309802 }
+```
+
+Example prediction item:
+
+```json
+{ "PK": "FIELD#field-1", "SK": "P#2026-12-19T15:30:00.000Z", "predictedMinC": 0.5,
+  "bandLowC": -0.8, "bandHighC": 1.7, "minAtTs": "2026-12-20T00:10:00.000Z", "modelId": "M3",
+  "risk": "DANGER", "reasons": ["clear sky and calm wind forecast"], "degraded": false,
+  "inputsHash": "a1b2c3d4e5f60718" }
+```
+
+## Access patterns
+
+| # | Need | Query |
+|---|---|---|
+| 1 | Latest N readings of a device | `PK = DEV#id AND begins_with(SK, 'R#')`, descending, `Limit N` |
+| 2 | Readings in a time window | `PK = DEV#id AND SK BETWEEN 'R#<from>' AND 'R#<to>'`, ascending, limit capped |
+| 3 | Device health (last seen) | `GetItem PK = DEV#id, SK = META` |
+| 4 | Latest prediction for a field | `PK = FIELD#id AND begins_with(SK, 'P#')`, descending, `Limit 1` |
+| 5 | Alert history for a field | `PK = FIELD#id AND begins_with(SK, 'A#')`, descending, limit capped |
+| 6 | Risk hysteresis state | `GetItem PK = FIELD#id, SK = STATE#RISK` |
+
+## Screen to query map
+
+| Screen element | Access pattern |
+|---|---|
+| Live temperature chart (tonight since sunset) | 2 |
+| "Last reading 2 min ago" and sensor-offline banner | 3 |
+| Tonight hero card (risk, minimum, band, time) | 4 |
+| Alert and audio panel | 5 |
+| Prediction run (needs tonight's readings) | 2 |
+
+## Writes
+
+- **Idempotent reading write.** `PutItem` with `ConditionExpression attribute_not_exists(PK)`.
+  The condition is evaluated against the item with the same `PK` and `SK`, so a retried POST
+  of the same `deviceId#ts` is reported as a duplicate and stores nothing.
+- **Device metadata update.** `lastSeenTs` only moves forward (a late buffered reading does
+  not move it back). `lastReceivedAt` is the wall-clock time of the latest request.
+
+## Retention (TTL)
+
+- Readings carry `ttl` in epoch seconds: **receive time + 7 days**.
+- TTL is computed from when the API received the reading, **not** from the reading's own
+  timestamp. Replayed historic nights (for example January 2023) carry old timestamps; basing
+  TTL on them would make DynamoDB delete replay data right after ingest.
+- Predictions, alerts and metadata have no TTL.
+- DynamoDB Local does not enforce TTL the same way, so tests never rely on expiry.
+
+## Volume
+
+One device at one reading per minute writes 1,440 readings a day, a few hundred bytes each.
+A prediction every 30 minutes adds a few dozen items a night.
