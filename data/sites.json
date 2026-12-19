@@ -1,0 +1,24 @@
+{
+  "sites": [
+    {
+      "id": "farrukhabad",
+      "name": "Farrukhabad, Uttar Pradesh",
+      "role": "primary",
+      "crop": "potato",
+      "lat": 27.39,
+      "lon": 79.58,
+      "tz": "Asia/Kolkata",
+      "fieldId": "field-1"
+    },
+    {
+      "id": "agra",
+      "name": "Agra, Uttar Pradesh",
+      "role": "secondary",
+      "crop": "potato",
+      "lat": 27.18,
+      "lon": 78.01,
+      "tz": "Asia/Kolkata",
+      "fieldId": "field-agra"
+    }
+  ]
+}
