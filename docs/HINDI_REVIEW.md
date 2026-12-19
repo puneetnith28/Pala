@@ -42,6 +42,8 @@ Status: **pending human review** (no line approved yet, 19 December 2026).
 | `vegetables-mulch-light-irrigation` | कोमल सब्ज़ियों में मल्चिंग (पलवार) करें, यह पाले से बचाव करती है; हल्की सिंचाई करें और खेत में पाले पर नज़र रखें। | | | pending |
 
 ## Numbers and speech
-Display text uses Western digits ("1.5°C"), which are clearer on phones. Whether Polly reads
-"0.5" naturally in Hindi, or needs words such as "शून्य दशमलव पाँच", is tested with the voice
-step; the outcome is recorded here.
+Display text uses Western digits ("1.5°C"), which are clearer on phones. For the voice note,
+`packages/delivery/src/speech.ts` turns numbers, temperatures and times into Hindi words before
+synthesis ("1.2°C" -> "एक दशमलव दो डिग्री", "सुबह 6:10" -> "सुबह छह बजकर दस मिनट",
+"3-4 जगह" -> "तीन से चार जगह"; negatives use "माइनस"). Listening review of three sample clips
+by a Hindi speaker: **pending** (needs Polly credentials to produce real clips).
