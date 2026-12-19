@@ -1,0 +1,13 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`delivery harness: simulated frost night through the full pipeline > dry-run records the same messages without contacting Telegram, and sends the all-clear after sunrise 1`] = `
+"आज रात पाले की आशंका, सतर्क रहें
+खेत में सबसे कम तापमान लगभग 3.1°C रहने का अनुमान है (संभावित दायरा 1.7 से 4.9°C), सुबह 6:56 के आसपास। क्या करें: 1. कोहरे और पाले से बचाव के लिए आलू के खेत के चारों ओर 3-4 जगह धुआँ करें और आलू की फसल में हल्की सिंचाई करें। चेतावनी की सीमाएँ अभी जाँची जा रही हैं।
+कुछ जानकारी उपलब्ध नहीं है, इसलिए अनुमान कम भरोसेमंद है।
+
+Possible frost tonight, stay alert
+The lowest temperature in your field is expected to be about 3.1°C (likely 1.7 to 4.9°C), around 6:56 AM. What to do: 1. Make smoke at 3-4 places around the potato field and give the potato crop a light irrigation to protect it from fog and frost. Warning thresholds are still being verified.
+Some data is missing, so this estimate is less reliable.
+
+स्रोत: / Source: ICAR-CRIDA and India Meteorological Department, National Agromet Advisory Service (NAAS) Bulletin, 20 January 2023 (Western Uttar Pradesh)"
+`;

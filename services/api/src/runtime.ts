@@ -3,7 +3,10 @@ import { createApp } from './app';
 import type { Handler } from './http/types';
 import type { Repo } from './repo/repo';
 import { createDataTimeScheduler, createIntervalScheduler, createSerialRunner, type RunRequest } from './scheduler/scheduler';
-import { type PredictionRunDeps, runPrediction } from './services/prediction-run';
+import { type PredictionRunDeps, type PredictionRunResult, runPrediction } from './services/prediction-run';
+import { type AlertingDeps, eveningOf, runAlerting } from './services/alerting';
+import type { TraceStore } from './services/agent-trace';
+import type { AudioCache } from '@pala/delivery/audio-cache';
 
 export interface LocalRuntime {
   app: Handler;
@@ -28,10 +31,26 @@ export function createLocalRuntime(opts: {
   now: () => Date;
   prediction: PredictionSetup;
   intervalMin?: number;
+  /** Alert drafting and delivery after each stored prediction run (optional). */
+  alerting?: Omit<AlertingDeps, 'repo' | 'log' | 'now' | 'deviceId' | 'dataMode' | 'traceStore' | 'cache'> & { traceStore?: TraceStore; cache: AudioCache };
 }): LocalRuntime {
   const { config, repo, log, now } = opts;
   const deps: PredictionRunDeps = { ...opts.prediction, repo, fieldId: config.fieldId, deviceId: config.deviceId, log };
-  const runOnce = (req: RunRequest) => runPrediction(deps, req);
+  const alerting = opts.alerting;
+  const runOnce = async (req: RunRequest): Promise<PredictionRunResult> => {
+    const result = await runPrediction(deps, req);
+    if (alerting && result.status === 'stored') {
+      try {
+        await runAlerting(
+          { ...alerting, repo, log, now, deviceId: config.deviceId, dataMode: config.dataMode },
+          { prediction: result.prediction, confirmedRisk: result.confirmedRisk, evening: eveningOf(result.prediction.inputs.sunsetTs) },
+        );
+      } catch (err) {
+        log.error('alerting failed; prediction kept', { nowTs: req.nowTs, err });
+      }
+    }
+    return result;
+  };
   const runner = createSerialRunner(
     async (req) => void (await runOnce(req)),
     (err, req) => log.error('prediction run failed', { nowTs: req.nowTs, reason: req.reason, err }),
@@ -48,6 +67,8 @@ export function createLocalRuntime(opts: {
     adminApiKey: config.adminApiKey,
     now,
     log,
+    traceStore: alerting?.traceStore,
+    audioCache: alerting?.cache,
     // Only the device that feeds this field drives its prediction runs.
     onStored: dataTime
       ? (reading) => {

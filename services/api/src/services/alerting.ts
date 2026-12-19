@@ -1,0 +1,138 @@
+import {
+  type AgentSnapshot,
+  type Advisory,
+  COPY,
+  buildAgentTrace,
+  createAlertDrafter,
+} from '@pala/agent';
+import { type Alert, type CropThreshold, type DataMode, type Logger, type Prediction, dataModeBadge, deviceHealth, istDate } from '@pala/core';
+import { type AudioCache, type MessageKind, type Sender, type SpeechSynthesizer, decideNotification, deliverOnce } from '@pala/delivery';
+import type { Repo } from '../repo/repo';
+import type { TraceStore } from './agent-trace';
+
+/**
+ * After a stored prediction run: decide (policy), draft (agent with template fallback), deliver
+ * (text and Hindi voice), and record the alert with per-channel status, transcript, audio key and
+ * the agent trace. Delivery never blocks or breaks the prediction run; failures are recorded.
+ */
+
+export interface AlertingDeps {
+  repo: Repo;
+  log: Logger;
+  field: { fieldId: string; siteName: string; crop: string; advisoryRegion: string };
+  dataMode: DataMode;
+  deviceId: string;
+  thresholds: CropThreshold;
+  table: readonly Advisory[];
+  drafter: ReturnType<typeof createAlertDrafter>;
+  sender: Sender;
+  synth: SpeechSynthesizer;
+  cache: AudioCache;
+  traceStore?: TraceStore;
+  /** Wall clock, for device staleness only. */
+  now: () => Date;
+}
+
+export interface AlertingInput {
+  prediction: Prediction;
+  confirmedRisk: Prediction['risk'];
+  evening: string;
+}
+
+export type AlertingResult = { sent: false; reason: string } | { sent: true; kind: MessageKind; alert: Alert };
+
+const sourceLine = (a: Advisory) => `${COPY.sourcePrefix.hi} / ${COPY.sourcePrefix.en} ${a.source.publisher}, ${a.source.title} (${a.source.section})`;
+
+export async function runAlerting(deps: AlertingDeps, input: AlertingInput): Promise<AlertingResult> {
+  const p = input.prediction;
+  const history = await deps.repo.listAlerts(deps.field.fieldId, 50);
+  const lastAlert = history[0];
+
+  // After sunrise, runs belong to the coming night; the warned night still gets its all-clear.
+  const previousNight = lastAlert?.evening && lastAlert.evening !== input.evening ? lastAlert.evening : undefined;
+  const previousWarned = previousNight !== undefined && history.some((a) => a.evening === previousNight && (a.severity === 'WATCH' || a.severity === 'DANGER'));
+  if (previousNight && previousWarned && lastAlert?.kind !== 'all-clear' && lastAlert?.sunriseTs && p.predictedAtTs >= lastAlert.sunriseTs) {
+    return sendAndRecord(deps, { kind: 'all-clear', evening: previousNight, sunriseTs: lastAlert.sunriseTs, prediction: p, snapshotRisk: 'GREEN' });
+  }
+
+  const decision = decideNotification({
+    evening: input.evening,
+    nowTs: p.predictedAtTs,
+    sunriseTs: p.inputs.sunriseTs,
+    confirmedRisk: input.confirmedRisk,
+    predictedMinC: p.predictedMinC,
+    warnedTonight: history.some((a) => a.evening === input.evening && (a.severity === 'WATCH' || a.severity === 'DANGER')),
+    last: lastAlert?.evening
+      ? { evening: lastAlert.evening, kind: (lastAlert.kind ?? 'alert') as MessageKind, severity: lastAlert.severity, predictedMinC: lastAlert.predictedMinC ?? null, sentTs: lastAlert.ts }
+      : undefined,
+  });
+  if (!decision.send) {
+    deps.log.debug('no alert', { fieldId: deps.field.fieldId, reason: decision.reason });
+    return { sent: false, reason: decision.reason };
+  }
+  return sendAndRecord(deps, { kind: decision.kind, evening: input.evening, sunriseTs: p.inputs.sunriseTs, prediction: p, snapshotRisk: decision.kind === 'all-clear' ? 'GREEN' : input.confirmedRisk });
+}
+
+async function sendAndRecord(
+  deps: AlertingDeps,
+  m: { kind: MessageKind; evening: string; sunriseTs: string; prediction: Prediction; snapshotRisk: Prediction['risk'] },
+): Promise<AlertingResult> {
+  const p = m.prediction;
+  const decision = { kind: m.kind };
+
+  const device = await deps.repo.getDevice(deps.deviceId);
+  const health = deviceHealth(device ?? {}, deps.now().toISOString());
+  const snapshot: AgentSnapshot = {
+    field: deps.field,
+    dataSource: dataModeBadge(deps.dataMode),
+    device: { status: health.status, lastSeenTs: health.lastSeenTs },
+    prediction: p,
+    confirmedRisk: m.snapshotRisk,
+    thresholds: { watchC: deps.thresholds.watchC, dangerC: deps.thresholds.dangerC, verified: deps.thresholds.verified },
+  };
+
+  const outcome = decision.kind === 'all-clear' ? null : await deps.drafter.draft(snapshot);
+  const draft = outcome?.draft ?? {
+    severity: 'GREEN' as const,
+    headlineHi: COPY.allClearHeadline.hi,
+    bodyHi: COPY.allClearBody.hi,
+    headlineEn: COPY.allClearHeadline.en,
+    bodyEn: COPY.allClearBody.en,
+    advisoryIds: [] as string[],
+    askKvk: false,
+    uncertaintyNoteEn: undefined as string | undefined,
+  };
+  const cited = deps.table.filter((a) => draft.advisoryIds.includes(a.id));
+  const result = await deliverOnce({ message: { ...draft, sources: cited.map(sourceLine) }, sender: deps.sender, synth: deps.synth, cache: deps.cache });
+
+  const alert: Alert = {
+    fieldId: deps.field.fieldId,
+    ts: p.predictedAtTs,
+    severity: draft.severity,
+    headlineHi: draft.headlineHi,
+    bodyHi: draft.bodyHi,
+    headlineEn: draft.headlineEn,
+    bodyEn: draft.bodyEn,
+    advisoryIds: draft.advisoryIds,
+    uncertaintyNote: draft.uncertaintyNoteEn,
+    predictionInputsHash: p.inputsHash,
+    audioRef: result.audioRef,
+    delivery: result.status,
+    kind: decision.kind,
+    evening: m.evening,
+    sunriseTs: m.sunriseTs,
+    predictedMinC: p.predictedMinC,
+    transcriptHi: result.transcriptHi,
+    voice: result.voice,
+    placeholderAudio: result.placeholderAudio,
+    channels: result.channels,
+    attempts: 1,
+    ...(result.errors.length ? { lastError: result.errors.join('; ').slice(0, 500) } : {}),
+  };
+  await deps.repo.putAlert(alert);
+  if (outcome && deps.traceStore) deps.traceStore.put(buildAgentTrace(outcome, snapshot, p.predictedAtTs));
+  deps.log.info('alert processed', { fieldId: alert.fieldId, kind: decision.kind, severity: alert.severity, delivery: alert.delivery, source: outcome?.source ?? 'all-clear' });
+  return { sent: true, kind: decision.kind, alert };
+}
+
+export const eveningOf = (sunsetTs: string) => istDate(sunsetTs);

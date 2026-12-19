@@ -4,3 +4,4 @@ export * from './polly';
 export * from './speech';
 export * from './voice';
 export * from './audio-cache';
+export * from './deliver';

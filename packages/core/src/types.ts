@@ -147,8 +147,9 @@ export const AlertSchema = z.object({
   delivery: z.enum(DELIVERY_STATUSES).default('pending'),
   /** Notification kind (alert, escalation, update, de-escalation, all-clear). */
   kind: z.string().optional(),
-  /** IST date of the night the alert belongs to. */
+  /** IST date of the night the alert belongs to, and that night's sunrise (for the all-clear). */
   evening: z.string().optional(),
+  sunriseTs: UtcTimestampSchema.optional(),
   predictedMinC: z.number().finite().nullable().optional(),
   /** The exact Hindi text that was spoken (shown next to the audio player). */
   transcriptHi: z.string().optional(),

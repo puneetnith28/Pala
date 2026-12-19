@@ -30,6 +30,8 @@ export const COPY = {
   sensorOffline: { hi: 'खेत का सेंसर अभी जानकारी नहीं भेज रहा; अनुमान मौसम पूर्वानुमान पर आधारित है।', en: 'The field sensor is not reporting; this estimate relies on the weather forecast.' },
   thresholdsUnverified: { hi: 'चेतावनी की सीमाएँ अभी जाँची जा रही हैं।', en: 'Warning thresholds are still being verified.' },
   sourcePrefix: { hi: 'स्रोत:', en: 'Source:' },
+  allClearHeadline: { hi: 'पाले का खतरा टल गया', en: 'All clear' },
+  allClearBody: { hi: 'सुबह हो गई है। आज रात के पाले का खतरा अब नहीं है।', en: 'Morning has come. The frost risk for last night has passed.' },
 } as const;
 
 /** Temperature for display: one decimal, Western digits (clearer on phones), never "-0.0". */

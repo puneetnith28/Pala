@@ -3,7 +3,11 @@
  * with the prediction scheduler attached.
  *   npm run dev
  */
-import { createLogger, loadConfig } from '@pala/core';
+import { readFileSync } from 'node:fs';
+import { SYSTEM_PROMPT, createAlertDrafter, createModel, loadAdvisories } from '@pala/agent';
+import { createLogger, findSite, loadConfig, parseSites, thresholdsFor } from '@pala/core';
+import { createAudioCache, createDryRunSender, createSpeechSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
+import { createMemoryTraceStore } from './services/agent-trace';
 import { createExpressApp } from './http/express-adapter';
 import { createRepo } from './repo';
 import { loadPredictionSetup } from './prediction-setup';
@@ -19,7 +23,33 @@ if (!config.adminApiKey) {
   log.warn('ADMIN_API_KEY is empty: admin routes such as /admin/run-prediction are disabled');
 }
 
-const runtime = createLocalRuntime({ config, repo: createRepo(config), log, now: () => new Date(), prediction: loadPredictionSetup(config) });
+const site = findSite(parseSites(JSON.parse(readFileSync('data/sites.json', 'utf8'))), config.siteId);
+const table = loadAdvisories();
+const llm = config.llmProvider === 'template' ? undefined : () => createModel({ provider: config.llmProvider as 'gemini' | 'bedrock', geminiApiKey: config.geminiApiKey, bedrockRegion: config.awsRegion });
+const sender =
+  config.deliveryMode === 'live' && config.telegramBotToken && config.telegramChatId
+    ? createTelegramSender(createTelegramClient({ token: config.telegramBotToken }), config.telegramChatId)
+    : createDryRunSender();
+const synth = createSpeechSynthesizer({ region: config.pollyRegion });
+log.info('delivery configured', { deliveryMode: sender.mode, llmProvider: config.llmProvider });
+
+const runtime = createLocalRuntime({
+  config,
+  repo: createRepo(config),
+  log,
+  now: () => new Date(),
+  prediction: loadPredictionSetup(config),
+  alerting: {
+    field: { fieldId: config.fieldId, siteName: site.name, crop: site.crop, advisoryRegion: site.advisoryRegion },
+    thresholds: thresholdsFor(site.crop),
+    table,
+    drafter: createAlertDrafter({ table, systemPrompt: SYSTEM_PROMPT, model: llm }),
+    sender,
+    synth,
+    cache: createAudioCache('var/audio'),
+    traceStore: createMemoryTraceStore(),
+  },
+});
 const server = createExpressApp(runtime.app).listen(config.port, () => {
   log.info('api listening', { port: config.port, repo: config.repo, dataMode: config.dataMode, devices: config.deviceKeys.size });
 });

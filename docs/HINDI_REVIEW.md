@@ -31,6 +31,8 @@ Status: **pending human review** (no line approved yet, 19 December 2026).
 | `sensorOffline` | खेत का सेंसर अभी जानकारी नहीं भेज रहा; अनुमान मौसम पूर्वानुमान पर आधारित है। | The field sensor is not reporting; this estimate relies on the weather forecast. | | | pending |
 | `thresholdsUnverified` | चेतावनी की सीमाएँ अभी जाँची जा रही हैं। | Warning thresholds are still being verified. | | | pending |
 | `sourcePrefix` | स्रोत: | Source: | | | pending |
+| `allClearHeadline` | पाले का खतरा टल गया | All clear | | | pending |
+| `allClearBody` | सुबह हो गई है। आज रात के पाले का खतरा अब नहीं है। | Morning has come. The frost risk for last night has passed. | | | pending |
 
 ## Advisory actions (`packages/agent/data/advisories.json`)
 
