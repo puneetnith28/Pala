@@ -7,3 +7,4 @@ export * from './agent';
 export * from './template';
 export * from './validate';
 export * from './draft';
+export * from './prompt';

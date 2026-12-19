@@ -7,10 +7,9 @@
  */
 import { parseArgs } from 'node:util';
 import { loadConfig } from '@pala/core';
-import { ScriptedModel, createModel, loadAdvisories, lookupAdvisories, runStrandsDraft } from '../packages/agent/src/index';
+import { SYSTEM_PROMPT, ScriptedModel, createModel, loadAdvisories, lookupAdvisories, runStrandsDraft } from '../packages/agent/src/index';
 import { exampleSnapshot } from './lib/example-snapshot';
 
-const PROMPT_PLACEHOLDER = 'You draft short, accurate frost alerts in Hindi and English using only the numbers and advisories your tools return.';
 
 async function main(): Promise<void> {
   const { values } = parseArgs({
@@ -40,7 +39,7 @@ async function main(): Promise<void> {
     throw new Error('--provider must be scripted, gemini or bedrock');
   }
 
-  const result = await runStrandsDraft({ model, snapshot, table, systemPrompt: PROMPT_PLACEHOLDER });
+  const result = await runStrandsDraft({ model, snapshot, table, systemPrompt: SYSTEM_PROMPT });
   process.stdout.write(`${JSON.stringify({ provider, prediction: { predictedMinC: snapshot.prediction.predictedMinC, risk: snapshot.confirmedRisk }, trace: result.trace.map((t) => t.tool), draft: result.draft }, null, 2)}\n`);
 }
 
