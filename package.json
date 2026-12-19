@@ -23,10 +23,12 @@
     "db:create-table": "tsx --env-file-if-exists=.env scripts/create-table.ts",
     "test:ddb": "PALA_TEST_DDB_ENDPOINT=http://localhost:8000 vitest run",
     "dev": "tsx watch --env-file-if-exists=.env services/api/src/server.ts",
-    "start:api": "tsx --env-file-if-exists=.env services/api/src/server.ts"
+    "start:api": "tsx --env-file-if-exists=.env services/api/src/server.ts",
+    "build:lambda": "node scripts/build-lambda.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vitest": "5.1.2"

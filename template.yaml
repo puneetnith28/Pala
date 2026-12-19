@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Pala API: API Gateway HTTP API + one Lambda function wrapping the same router as the local
+  Express server. Used with `sam local start-api` for local emulation. Deployment is a separate,
+  later step and is not configured by this template's defaults.
+
+Parameters:
+  DeviceApiKeys:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Comma-separated deviceId:key pairs (never commit real keys).
+  DdbEndpoint:
+    Type: String
+    Default: ''
+    Description: Override endpoint for DynamoDB Local; leave empty for real DynamoDB.
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [x86_64]
+    Timeout: 15
+    MemorySize: 256
+
+Resources:
+  PalaTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: pala
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+
+  ApiFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: services/api/dist/
+      Handler: lambda.handler
+      Environment:
+        Variables:
+          REPO: ddb
+          DDB_TABLE: pala
+          AWS_ENDPOINT_URL: !Ref DdbEndpoint
+          DEVICE_API_KEYS: !Ref DeviceApiKeys
+          DATA_MODE: simulated
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PalaTable
+      Events:
+        Proxy:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: '/{proxy+}', Method: ANY }
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'

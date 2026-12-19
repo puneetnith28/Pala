@@ -41,7 +41,11 @@ export function createRouter(routes: readonly Route[], log: Logger, allowedOrigi
     headers: { ...result.headers, ...corsHeaders(event.headers.origin, allowedOrigins) },
   });
 
-  return async (event) => {
+  return async (incoming) => {
+    // API Gateway lower-cases header names, but other front ends (for example `sam local`,
+    // which runs on Flask) do not. Normalise once so every handler sees the same shape.
+    const headers = Object.fromEntries(Object.entries(incoming.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+    const event: HttpEvent = { ...incoming, headers };
     const method = event.requestContext.http.method.toUpperCase();
     const path = event.rawPath.length > 1 ? event.rawPath.replace(/\/+$/, '') : event.rawPath;
     const matches = compiled

@@ -68,6 +68,36 @@ Every error body is `{ "error": string | object }` with these status codes:
 Throttling and abuse protection (429) are a deployment-time concern for API Gateway and are
 not implemented locally.
 
+## Running locally
+
+```bash
+# 1. Express dev server with the in-memory repository (no Docker needed)
+DEVICE_API_KEYS=sim-farrukhabad:dev-key npm run dev
+
+# 2. Optional: DynamoDB Local
+docker network create pala-net
+docker run -d --rm --name pala-dynamodb-local --network pala-net -p 8000:8000 \
+  amazon/dynamodb-local -jar DynamoDBLocal.jar -inMemory -sharedDb
+AWS_ENDPOINT_URL=http://localhost:8000 npm run db:create-table
+REPO=ddb AWS_ENDPOINT_URL=http://localhost:8000 DEVICE_API_KEYS=sim-farrukhabad:dev-key npm run dev
+
+# 3. Optional: API Gateway + Lambda emulation with AWS SAM CLI (needs Docker)
+npm run build:lambda
+echo '{"ApiFn":{"DEVICE_API_KEYS":"sim-farrukhabad:dev-key","AWS_ENDPOINT_URL":"http://pala-dynamodb-local:8000"}}' > /tmp/sam-env.json
+sam local start-api --port 3001 --docker-network pala-net --env-vars /tmp/sam-env.json
+```
+
+Verified on 19 December 2026 with SAM CLI 1.175.0 and the `nodejs22.x` runtime image:
+through `sam local start-api`, POST /readings returned 202, then 200 for the duplicate and 401
+for a wrong key, and the readings and health queries returned the stored data from DynamoDB
+Local. `sam validate --lint` passes.
+
+Notes:
+- `sam local` runs the HTTP layer on Flask, which keeps header names in mixed case. The router
+  lower-cases header names so `x-api-key` is found under every front end.
+- `template.yaml` also describes the table and the IAM policy for a later deployment. Running
+  it locally deploys nothing.
+
 ## Planned
 - `createAlertDraft` (the advisory agent) and alert delivery are added with the agent and
   delivery packages.

@@ -94,6 +94,14 @@ describe('query endpoints', () => {
     expect((await get('/health/')).statusCode).toBe(200);
   });
 
+  it('normalises header names so mixed-case front ends (sam local) authenticate correctly', async () => {
+    const keyed = createApp({ repo, deviceKeys: new Map([['k1', 'sim-farrukhabad']]), defaultFieldId: 'field-1', now: clock.now, log: silentLog });
+    const body = { v: 1, deviceId: 'sim-farrukhabad', ts: '2026-12-18T13:00:00Z', seq: 1, tempC: 5, heightCm: 50, fwVersion: 'sim-1', source: 'simulator' };
+    const res = await keyed(httpEvent('POST', '/readings', { body, headers: { 'X-Api-Key': 'k1', Origin: 'http://localhost:3001' } }));
+    expect(res.statusCode).toBe(202);
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:3001');
+  });
+
   it('turns a thrown error into a 500 without internals', async () => {
     const broken = createApp({
       repo: { ...repo, latestReadings: async () => { throw new Error('db exploded: secret detail'); } },
