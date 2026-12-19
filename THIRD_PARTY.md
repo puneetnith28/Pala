@@ -22,6 +22,8 @@ field on npm.
 | vitest | MIT | Test runner (development) |
 | tsx | MIT | Running TypeScript scripts (development) |
 | @types/node | MIT | Node.js type definitions (development) |
+| @aws-sdk/client-dynamodb, @aws-sdk/lib-dynamodb | Apache-2.0 | DynamoDB access (local and AWS) |
+| amazon/dynamodb-local (Docker image) | Amazon DynamoDB Local licence | Local DynamoDB for development and tests |
 
 ## Starter templates
 None. The repository was started from an empty initial commit.

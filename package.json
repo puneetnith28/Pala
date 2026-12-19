@@ -19,7 +19,9 @@
     "hello": "tsx scripts/hello.ts",
     "doctor": "tsx scripts/doctor.ts",
     "sim": "tsx --env-file-if-exists=.env packages/sim/src/cli.ts",
-    "replay": "tsx --env-file-if-exists=.env packages/sim/src/replay-cli.ts"
+    "replay": "tsx --env-file-if-exists=.env packages/sim/src/replay-cli.ts",
+    "db:create-table": "tsx --env-file-if-exists=.env scripts/create-table.ts",
+    "test:ddb": "PALA_TEST_DDB_ENDPOINT=http://localhost:8000 vitest run"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
