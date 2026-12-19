@@ -35,7 +35,9 @@
     "data:check": "tsx scripts/check-data.ts",
     "data:forecast-fixtures": "tsx scripts/build-forecast-fixtures.ts",
     "train": "tsx scripts/train.ts",
-    "backtest": "tsx scripts/backtest.ts"
+    "backtest": "tsx scripts/backtest.ts",
+    "evidence:report": "tsx scripts/evidence.ts",
+    "evidence": "npm run backtest && npm run evidence:report"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
