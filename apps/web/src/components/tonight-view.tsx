@@ -3,17 +3,19 @@
 import { useMemo } from 'react';
 import { buildChartModel } from '@/lib/chart-model';
 import { alertsForNight, buildHero } from '@/lib/hero';
+import { pageState } from '@/lib/page-state';
 import { useAdvisories, useForecast, useStatus, useTonight } from '@/lib/hooks';
 import { ageLabel, istClock, minutesBetween } from '@/lib/time';
 import { AlertPanel } from './alert-panel';
 import { ActionsCard, HeroCard } from './hero-card';
 import { useLang } from './lang';
+import { HeroSkeleton, StateBanners, UnreachablePanel, WaitingPanel } from './state-banners';
 import { ChartSkeleton, LazyNightChart } from './night-chart-lazy';
 
 export function TonightView() {
   const { lang, tr } = useLang();
   const status = useStatus();
-  const { readings, prediction, alerts } = useTonight(status.data);
+  const { readings, prediction, alerts, health } = useTonight(status.data);
   const advisories = useAdvisories();
   const latest = readings.data?.at(-1);
   const p = prediction.data;
@@ -27,12 +29,32 @@ export function TonightView() {
     [status.data, readings.data, p, forecast.data],
   );
 
+  const state = pageState({
+    statusLoaded: status.data !== undefined,
+    errors: [status.error, readings.error, prediction.error, alerts.error],
+    readings: readings.data,
+    prediction: p,
+    health: health.data,
+    nowMs: Date.now(),
+  });
+
+  if (state.mode === 'unreachable') return <UnreachablePanel />;
+  if (state.mode === 'waiting') return <WaitingPanel />;
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+    <div className="grid gap-4">
+      <StateBanners banners={state.banners} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
       <div className="grid gap-4">
-        <HeroCard hero={hero} thresholdsVerified={status.data?.thresholds.verified ?? false} />
-        <ActionsCard hero={hero} />
-        <AlertPanel alert={nightAlerts[0]} history={nightAlerts} />
+        {state.mode === 'loading' ? (
+          <HeroSkeleton />
+        ) : (
+          <>
+            <HeroCard hero={hero} thresholdsVerified={status.data?.thresholds.verified ?? false} />
+            <ActionsCard hero={hero} />
+            <AlertPanel alert={nightAlerts[0]} history={nightAlerts} />
+          </>
+        )}
       </div>
       <div className="grid gap-4">
         <section aria-labelledby="latest-heading" className="card flex flex-wrap items-baseline gap-x-3 px-4 py-3">
@@ -50,7 +72,8 @@ export function TonightView() {
             <p lang={lang}>{tr('state.waiting')}</p>
           )}
         </section>
-        {model && status.data ? <LazyNightChart model={model} badge={status.data.badge} /> : <ChartSkeleton />}
+        {model && status.data && state.mode === 'ready' ? <LazyNightChart model={model} badge={status.data.badge} /> : <ChartSkeleton />}
+      </div>
       </div>
     </div>
   );

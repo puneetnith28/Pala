@@ -34,6 +34,10 @@ export const COPY = {
   'state.apiDown': { hi: 'Pala सर्वर से संपर्क नहीं हो पा रहा', en: 'Cannot reach the Pala server' },
   'state.retry': { hi: 'फिर से कोशिश करें', en: 'Retry' },
   'state.stale': { hi: 'रीडिंग पुरानी है', en: 'Reading is old' },
+  'state.badResponse': { hi: 'सर्वर से अनपेक्षित जवाब मिला', en: 'The server sent an unexpected response' },
+  'state.waitingHint': { hi: 'सेंसर या सिम्युलेटर चालू करें; पहली रीडिंग आते ही अनुमान दिखेगा।', en: 'Start the probe or the simulator; the estimate appears with the first readings.' },
+  'state.offline': { hi: 'सेंसर से रीडिंग नहीं आ रही', en: 'The sensor is not reporting' },
+  'state.lastGood': { hi: 'नीचे दिखाई गई जानकारी पुरानी हो सकती है।', en: 'The information below may be out of date.' },
   'state.degraded': { hi: 'आज का अनुमान कम भरोसेमंद है', en: 'Less reliable tonight' },
 } as const satisfies Record<string, Record<Lang, string>>;
 

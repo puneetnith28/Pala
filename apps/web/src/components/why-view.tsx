@@ -4,6 +4,8 @@ import { DATA_ATTRIBUTION } from '@pala/core/attribution';
 import type { AdvisoryView, AgentTrace, ApiStatus, Prediction } from '@/lib/api';
 import { useAdvisories, useStatus, useTonight, useTrace } from '@/lib/hooks';
 import { istClock } from '@/lib/time';
+import { ApiError } from '@/lib/api';
+import { StateBanners } from './state-banners';
 
 const MODEL_NAMES: Record<string, string> = {
   M1: 'Regression on evening conditions (M1)',
@@ -180,9 +182,11 @@ export function WhyView() {
   const { prediction } = useTonight(status.data);
   const trace = useTrace(status.data);
   const advisories = useAdvisories();
+  const down = [status.error, prediction.error, trace.error].some((e) => e instanceof ApiError && e.isUnreachable);
   return (
     <div className="grid gap-4" lang="en">
       <h1 className="text-2xl font-bold">Why Pala says what it says</h1>
+      {down && <StateBanners banners={[{ kind: 'api-down' }]} />}
       {prediction.data ? <Estimate p={prediction.data} /> : <p className="card p-4 text-[var(--muted)]">No estimate yet tonight.</p>}
       <Trace trace={trace.data} />
       <Sources status={status.data} advisories={advisories.data ?? []} />
