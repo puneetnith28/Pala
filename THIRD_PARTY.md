@@ -17,6 +17,11 @@ field on npm.
 
 | Package | Licence | Use |
 |---|---|---|
+| zod | MIT | Runtime validation of payloads, configuration and API responses |
+| typescript | Apache-2.0 | Type checking (development) |
+| vitest | MIT | Test runner (development) |
+| tsx | MIT | Running TypeScript scripts (development) |
+| @types/node | MIT | Node.js type definitions (development) |
 
 ## Starter templates
 None. The repository was started from an empty initial commit.
