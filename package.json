@@ -30,6 +30,7 @@
     "e2e:full": "tsx scripts/e2e.ts",
     "e2e": "npm run e2e:ingest && npm run e2e:full",
     "failures": "tsx scripts/failures.ts",
+    "soak": "node --expose-gc --import tsx scripts/soak.ts",
     "forecast": "tsx scripts/forecast.ts",
     "data:fetch": "tsx scripts/data-fetch.ts",
     "data:nights": "tsx scripts/build-nights.ts",

@@ -10,6 +10,7 @@
   ],
   "exclude": [
     "scripts/e2e.ts",
-    "scripts/failures.ts"
+    "scripts/failures.ts",
+    "scripts/soak.ts"
   ]
 }
