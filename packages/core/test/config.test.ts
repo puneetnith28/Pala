@@ -2,6 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { ConfigError, awsClientConfig, dataModeBadge, loadConfig } from '../src/config';
 
 const base = { DEVICE_API_KEYS: 'pala-dev-1:secret-one' };
+const strongLive = { DEVICE_API_KEYS: 'pala-dev-1:a-long-random-device-key-1' };
+
+describe('key strength', () => {
+  it('refuses the placeholder keys from .env.example in every mode', () => {
+    expect(() => loadConfig({ DEVICE_API_KEYS: 'pala-dev-1:replace-with-a-long-random-key' })).toThrow(/placeholder/);
+    expect(() => loadConfig({ ...base, ADMIN_API_KEY: 'replace-with-something' })).toThrow(/placeholder/);
+  });
+
+  it('requires keys of at least 16 characters with a live sensor', () => {
+    expect(() => loadConfig({ DEVICE_API_KEYS: 'pala-dev-1:short-key', DATA_MODE: 'live' })).toThrow(/at least 16/);
+    expect(() => loadConfig({ ...strongLive, DATA_MODE: 'live', ADMIN_API_KEY: 'admin' })).toThrow(/at least 16/);
+    expect(loadConfig({ ...strongLive, DATA_MODE: 'live', ADMIN_API_KEY: 'a-long-random-admin-key' }).dataMode).toBe('live');
+  });
+
+  it('still accepts short local keys for simulated and replay demos', () => {
+    expect(loadConfig({ DEVICE_API_KEYS: 'sim-farrukhabad:k', ADMIN_API_KEY: 'adm' }).deviceKeys.size).toBe(1);
+  });
+});
 
 describe('loadConfig', () => {
   it('applies safe defaults so the demo runs with zero external keys', () => {
@@ -52,7 +70,7 @@ describe('loadConfig', () => {
   });
 
   it('chooses the predicted device by data mode unless DEVICE_ID is set', () => {
-    expect(loadConfig({ ...base, DATA_MODE: 'live' }).deviceId).toBe('pala-dev-1');
+    expect(loadConfig({ ...strongLive, DATA_MODE: 'live' }).deviceId).toBe('pala-dev-1');
     expect(loadConfig({ ...base, DATA_MODE: 'simulated' }).deviceId).toBe('sim-farrukhabad');
     expect(loadConfig({ ...base, DATA_MODE: 'replay' }).deviceId).toBe('replay-farrukhabad');
     expect(loadConfig({ ...base, DEVICE_ID: 'probe-7' }).deviceId).toBe('probe-7');
@@ -72,7 +90,7 @@ describe('loadConfig', () => {
 
 describe('dataModeBadge', () => {
   it('changes the on-screen provenance badge with DATA_MODE', () => {
-    expect(dataModeBadge(loadConfig({ ...base, DATA_MODE: 'live' }).dataMode)).toBe('LIVE SENSOR');
+    expect(dataModeBadge(loadConfig({ ...strongLive, DATA_MODE: 'live' }).dataMode)).toBe('LIVE SENSOR');
     expect(dataModeBadge(loadConfig({ ...base, DATA_MODE: 'simulated' }).dataMode)).toBe('SIMULATED');
     expect(dataModeBadge(loadConfig({ ...base, DATA_MODE: 'replay' }).dataMode)).toBe('REPLAY');
   });

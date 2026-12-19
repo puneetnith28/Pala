@@ -7,15 +7,15 @@ import { currentEvening } from '../src/services/demo';
 import { httpEvent, testPrediction } from './helpers';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const ADMIN = { 'x-admin-key': 'admin-secret' };
+const ADMIN = { 'x-admin-key': 'admin-secret-for-tests' };
 
 function setup(mode: 'simulated' | 'replay' | 'live', opts: { memory?: boolean; deviceKey?: boolean } = {}) {
   const deviceId = mode === 'replay' ? 'replay-farrukhabad' : 'sim-farrukhabad';
   const config = loadConfig({
     DATA_MODE: mode,
-    DEVICE_API_KEYS: opts.deviceKey === false ? '' : `${deviceId}:device-secret`,
+    DEVICE_API_KEYS: opts.deviceKey === false ? '' : `${deviceId}:device-secret-for-tests`,
     DEVICE_ID: mode === 'live' ? 'esp32-1' : deviceId,
-    ADMIN_API_KEY: 'admin-secret',
+    ADMIN_API_KEY: 'admin-secret-for-tests',
   });
   const repo = createMemoryRepo();
   const runtime = createLocalRuntime({

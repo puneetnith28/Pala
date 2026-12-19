@@ -91,6 +91,26 @@ export interface Config {
 }
 
 /** Parses `deviceId:key,deviceId:key` into key -> deviceId. Error messages never include keys. */
+/** Keys guarding a live sensor and the admin routes must resist guessing (the API has no lockout). */
+export const MIN_LIVE_KEY_LENGTH = 16;
+const PLACEHOLDER = /replace-with/i;
+
+/**
+ * Refuses the placeholder keys shipped in .env.example in every mode, and short keys with a live
+ * sensor. Simulated and replay demos may use short local keys. Messages never include a key.
+ */
+function checkKeyStrength(deviceKeys: Map<string, string>, adminKey: string | undefined, mode: DataMode): Map<string, string> {
+  for (const [key, deviceId] of deviceKeys) {
+    if (PLACEHOLDER.test(key)) throw new ConfigError(`DEVICE_API_KEYS: the key for ${deviceId} is still the .env.example placeholder`);
+    if (mode === 'live' && key.length < MIN_LIVE_KEY_LENGTH) throw new ConfigError(`DEVICE_API_KEYS: the key for ${deviceId} must be at least ${MIN_LIVE_KEY_LENGTH} characters with a live sensor`);
+  }
+  if (adminKey !== undefined) {
+    if (PLACEHOLDER.test(adminKey)) throw new ConfigError('ADMIN_API_KEY is still a placeholder');
+    if (mode === 'live' && adminKey.length < MIN_LIVE_KEY_LENGTH) throw new ConfigError(`ADMIN_API_KEY must be at least ${MIN_LIVE_KEY_LENGTH} characters with a live sensor`);
+  }
+  return deviceKeys;
+}
+
 function parseDeviceKeys(raw: string): Map<string, string> {
   const entries = raw
     .split(',')
@@ -132,7 +152,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     telegramBotToken: e.TELEGRAM_BOT_TOKEN,
     telegramChatId: e.TELEGRAM_CHAT_ID,
     deliveryMode: e.DELIVERY_MODE,
-    deviceKeys: parseDeviceKeys(e.DEVICE_API_KEYS),
+    deviceKeys: checkKeyStrength(parseDeviceKeys(e.DEVICE_API_KEYS), e.ADMIN_API_KEY, e.DATA_MODE),
     adminApiKey: e.ADMIN_API_KEY,
     siteId: e.SITE_ID,
     fieldId: e.FIELD_ID,

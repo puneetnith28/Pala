@@ -41,6 +41,12 @@ Resources:
 
   Api:
     Type: AWS::Serverless::HttpApi
+    Properties:
+      # The handlers have no lockout of their own: throttle at the edge to blunt key guessing.
+      # One probe posts once a minute; a few dashboards poll every 30 s.
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
 
   ApiFn:
     Type: AWS::Serverless::Function
