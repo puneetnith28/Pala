@@ -34,6 +34,8 @@ function startFlakyTelegram() {
 }
 
 const TOKEN = '123456:ABCdefGHIjklMNOpqrSTUvwxYZ_0123';
+/** Prediction runs in the 810-minute test night (one per 30 min of data time). */
+const RUNS_PER_TEST_NIGHT = 28;
 
 function setup(url: string) {
   const config = loadConfig({ DATA_MODE: 'simulated', DEVICE_API_KEYS: 'sim-farrukhabad:k', ADMIN_API_KEY: 'adm' });
@@ -110,10 +112,31 @@ describe('delivery failure handling through the full pipeline', () => {
     expect(alerts.length).toBeGreaterThan(0);
     expect(alerts.every((a) => a.delivery === 'failed')).toBe(true);
     expect(alerts.every((a) => (a.attempts ?? 1) <= MAX_DELIVERY_ATTEMPTS)).toBe(true);
-    expect(alerts.some((a) => a.attempts === MAX_DELIVERY_ATTEMPTS)).toBe(true);
+    // Only the newest message of the night is ever re-sent, so each run adds at most one attempt.
+    const reSends = alerts.reduce((n, a) => n + (a.attempts ?? 1) - 1, 0);
+    expect(reSends).toBeGreaterThan(0);
+    expect(reSends).toBeLessThanOrEqual(RUNS_PER_TEST_NIGHT);
     // Each attempt of each alert leaves one dead letter per channel, and no more.
     const totalAttempts = alerts.reduce((n, a) => n + (a.attempts ?? 1), 0);
     expect(deadLetter.entries).toHaveLength(totalAttempts * 2);
+    runtime.stop();
+  });
+
+  it('re-sends only the newest message of the night, never one a later message replaced', async () => {
+    tg = await startFlakyTelegram();
+    const { runtime, repo } = setup(tg.url);
+    const state = tg.state;
+    // Telegram stays down until the night has escalated to DANGER, then comes back.
+    await playNight(runtime, async () => {
+      if (state.down && (await repo.listAlerts('field-1', 1))[0]?.kind === 'escalation') state.down = false;
+    });
+    const alerts = (await repo.listAlerts('field-1', 50)).reverse();
+    const escalation = alerts.findIndex((a) => a.kind === 'escalation');
+    expect(escalation).toBeGreaterThan(0);
+    // The stale WATCH messages from the outage stay failed: the farmer never gets them late.
+    expect(alerts.slice(0, escalation).every((a) => a.delivery === 'failed')).toBe(true);
+    // The DANGER escalation, still current when Telegram returned, was recovered.
+    expect(alerts[escalation]).toMatchObject({ delivery: 'delivered', severity: 'DANGER' });
     runtime.stop();
   });
 });

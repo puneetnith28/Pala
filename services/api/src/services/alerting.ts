@@ -35,8 +35,12 @@ export interface AlertingDeps {
   retry?: RetryOptions;
 }
 
-/** A failed or partial alert is re-sent on later runs, at most this many attempts in total. */
-export const MAX_DELIVERY_ATTEMPTS = 3;
+/**
+ * A failed or partial alert is re-sent on later runs, at most this many attempts in total: about
+ * six hours of 30-minute runs, matching the recovery window. Only the newest message of a night
+ * is ever re-sent, so a dead channel costs at most one re-send per run.
+ */
+export const MAX_DELIVERY_ATTEMPTS = 12;
 /** Only alerts this recent (data time) are recovered; older ones are stale news. */
 const RECOVERY_WINDOW_MS = 6 * 3_600_000;
 
@@ -169,9 +173,24 @@ function recordDeadLetters(deps: AlertingDeps, alert: Alert, channels: { text: C
   }
 }
 
-/** Re-sends the failed channels of recent failed or partial alerts, from the stored alert and cached audio. */
+/** The newest message of each night: anything older was replaced and is stale news. */
+function newestPerNight(history: readonly Alert[]): Alert[] {
+  const seen = new Set<string>();
+  return history.filter((a) => {
+    const night = a.evening ?? a.ts;
+    if (seen.has(night)) return false;
+    seen.add(night);
+    return true;
+  });
+}
+
+/**
+ * Re-sends the failed channels of a recent failed or partial alert, from the stored alert and
+ * cached audio. Only the newest message of its night qualifies: a DANGER warning that a later
+ * de-escalation or all-clear replaced is never delivered late.
+ */
 export async function recoverFailedDeliveries(deps: AlertingDeps, nowTs: string): Promise<number> {
-  const pending = (await deps.repo.listAlerts(deps.field.fieldId, 20)).filter(
+  const pending = newestPerNight(await deps.repo.listAlerts(deps.field.fieldId, 20)).filter(
     (a) =>
       (a.delivery === 'failed' || a.delivery === 'partial') &&
       (a.attempts ?? 1) < MAX_DELIVERY_ATTEMPTS &&
