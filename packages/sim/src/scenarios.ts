@@ -11,6 +11,7 @@ export const SCENARIO_IDS = [
   'windy-no-frost',
   'sensor-glitch',
   'wifi-dropout',
+  'sensor-offline',
 ] as const;
 export type ScenarioId = (typeof SCENARIO_IDS)[number];
 
@@ -34,6 +35,8 @@ export interface FaultPlan {
   spikeAt?: ReadonlyArray<{ minute: number; deltaC: number }>;
   /** A Wi-Fi outage: readings taken in this window are buffered and sent when it ends. */
   dropout?: { fromMinute: number; durationMin: number };
+  /** The device stops reporting after this minute (power loss or probe failure). */
+  stopAfterMinute?: number;
 }
 
 export interface Scenario {
@@ -79,9 +82,15 @@ export const SCENARIOS: Readonly<Record<ScenarioId, Scenario>> = Object.freeze({
   },
   'wifi-dropout': {
     id: 'wifi-dropout',
-    description: '90-minute Wi-Fi gap, then the buffered readings arrive late in one batch',
+    description: '90-minute Wi-Fi gap; on reconnect the live reading is sent first, then the buffered backlog arrives late',
     shape: FROST_SHAPE,
     faults: { dropout: { fromMinute: 180, durationMin: 90 } },
+  },
+  'sensor-offline': {
+    id: 'sensor-offline',
+    description: 'Frost night where the device stops reporting after four hours',
+    shape: FROST_SHAPE,
+    faults: { stopAfterMinute: 240 },
   },
 });
 

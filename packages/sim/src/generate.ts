@@ -47,7 +47,9 @@ export function generateNight(opts: GenerateOptions): Emission[] {
     const tempC =
       glitch ?? round2(trueTemperature(scenario.shape, hours) + noise + (spikes.get(minute) ?? 0));
     const inDropout = dropout !== undefined && minute >= dropout.fromMinute && minute < dropout.fromMinute + dropout.durationMin;
-    const emitMinute = inDropout ? dropout.fromMinute + dropout.durationMin : minute;
+    // On reconnect the live reading goes first and the backlog follows one minute later, so the
+    // API sees genuinely out-of-order (late) data.
+    const emitMinute = inDropout ? dropout.fromMinute + dropout.durationMin + 1 : minute;
     return {
       emitMinute,
       payload: {
@@ -65,6 +67,8 @@ export function generateNight(opts: GenerateOptions): Emission[] {
     };
   });
 
+  const stopAfter = scenario.faults.stopAfterMinute;
+  const reported = stopAfter === undefined ? emissions : emissions.filter((e) => (e.payload.seq as number) <= stopAfter);
   // Stable sort by emission minute keeps buffered readings in their original order.
-  return [...emissions].sort((a, b) => a.emitMinute - b.emitMinute);
+  return [...reported].sort((a, b) => a.emitMinute - b.emitMinute);
 }

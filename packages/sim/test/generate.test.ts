@@ -61,13 +61,47 @@ describe('generateNight', () => {
     expect((e[300]!.payload.tempC as number) - (calm[300]!.payload.tempC as number)).toBeCloseTo(6, 1);
   });
 
-  it('wifi-dropout delays a 90-minute block and sends it in original order after the gap', () => {
+  it('wifi-dropout sends the live reading first, then the 90-minute backlog in original order', () => {
     const e = night('wifi-dropout');
-    const delayed = e.filter((x) => x.emitMinute === 270 && (x.payload.seq as number) < 270);
+    const delayed = e.filter((x) => x.emitMinute === 271 && (x.payload.seq as number) < 270);
     expect(delayed).toHaveLength(90);
     expect(delayed.map((x) => x.payload.seq)).toEqual(Array.from({ length: 90 }, (_, i) => 180 + i));
+    const seqOrder = e.map((x) => x.payload.seq as number);
+    expect(seqOrder.indexOf(270)).toBeLessThan(seqOrder.indexOf(180));
     const emitOrder = e.map((x) => x.emitMinute);
     expect(emitOrder).toEqual([...emitOrder].sort((a, b) => a - b));
+  });
+});
+
+describe('failure-mode scenarios', () => {
+  it('sensor-offline stops reporting after minute 240', () => {
+    const e = night('sensor-offline');
+    expect(e).toHaveLength(241);
+    expect(e.at(-1)!.payload.seq).toBe(240);
+  });
+
+  it('sensor-glitch spike and wifi-dropout lateness are detected by the core health rules', async () => {
+    const { deriveQualityFlags } = await import('@pala/core');
+    const glitch = night('sensor-glitch');
+    const spikeFlags = deriveQualityFlags({
+      existing: [],
+      reading: { ts: glitch[300]!.payload.ts as string, tempC: glitch[300]!.payload.tempC as number },
+      previous: { ts: glitch[299]!.payload.ts as string, tempC: glitch[299]!.payload.tempC as number },
+    });
+    expect(spikeFlags).toContain('spike');
+
+    // Replay the emission order through the data-time lateness rule, as the API will.
+    const dropout = night('wifi-dropout');
+    let newest: string | undefined;
+    const lateSeqs: number[] = [];
+    for (const { payload } of dropout) {
+      const ts = payload.ts as string;
+      const flags = deriveQualityFlags({ existing: [], reading: { ts, tempC: payload.tempC as number }, newestSeenTs: newest });
+      if (flags.includes('lateArrival')) lateSeqs.push(payload.seq as number);
+      if (!newest || ts > newest) newest = ts;
+    }
+    // Backlog readings more than 10 minutes older than the live reading (seq 270) are late.
+    expect(lateSeqs).toEqual(Array.from({ length: 80 }, (_, i) => 180 + i));
   });
 });
 
