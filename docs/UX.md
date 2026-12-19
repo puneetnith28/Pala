@@ -35,8 +35,9 @@ is checked on the dashboard server; the admin key never reaches the browser.
 ## Layout
 
 - **Phone first** (360-430 px): one column in the order above.
-- **Desktop** (1280 px and wider, screenshot target 1920x1080): hero card and actions on the left
-  third, chart on the right two thirds; voice alert under the hero.
+- **Desktop** (1280 px and wider, screenshot target 1920x1080): hero card and actions on the left,
+  latest reading, chart and voice alert on the right (the alert moves under the chart so both
+  columns stay balanced).
 - Navigation: Tonight, Why, Evidence; language toggle हिन्दी / EN (Hindi first by default);
   provenance badge in the header.
 

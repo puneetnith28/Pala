@@ -52,7 +52,10 @@ export function TonightView() {
           <>
             <HeroCard hero={hero} thresholdsVerified={status.data?.thresholds.verified ?? false} />
             <ActionsCard hero={hero} />
-            <AlertPanel alert={nightAlerts[0]} history={nightAlerts} />
+            {/* Phones: the voice alert follows the actions. Desktop: it sits under the chart. */}
+            <div className="lg:hidden">
+              <AlertPanel alert={nightAlerts[0]} history={nightAlerts} />
+            </div>
           </>
         )}
       </div>
@@ -73,6 +76,11 @@ export function TonightView() {
           )}
         </section>
         {model && status.data && state.mode === 'ready' ? <LazyNightChart model={model} badge={status.data.badge} /> : <ChartSkeleton />}
+        {state.mode === 'ready' && (
+          <div className="hidden lg:block">
+            <AlertPanel alert={nightAlerts[0]} history={nightAlerts} />
+          </div>
+        )}
       </div>
       </div>
     </div>

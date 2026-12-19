@@ -73,8 +73,8 @@ export function NightChart({ model, badge }: { model: ChartModel; badge: ApiStat
               width={44}
             />
             {model.yDomain[0] < 0 && <ReferenceLine y={0} stroke="var(--muted)" strokeOpacity={0.6} />}
-            <ReferenceLine y={thresholds.watchC} stroke="var(--risk-watch)" strokeDasharray="2 4" label={{ value: `${L('watch')} ${thresholds.watchC}°`, fill: 'var(--risk-watch-ink)', fontSize: labelSize, position: 'insideTopLeft' }} />
-            <ReferenceLine y={thresholds.dangerC} stroke="var(--risk-danger)" strokeDasharray="2 4" label={{ value: `${L('danger')} ${thresholds.dangerC}°`, fill: 'var(--risk-danger-ink)', fontSize: labelSize, position: 'insideBottomLeft' }} />
+            <ReferenceLine y={thresholds.watchC} stroke="var(--risk-watch)" strokeDasharray="2 4" label={{ value: `${L('watch')} ${thresholds.watchC}°`, fill: 'var(--risk-watch-ink)', fontSize: labelSize, position: 'insideBottomLeft' }} />
+            <ReferenceLine y={thresholds.dangerC} stroke="var(--risk-danger)" strokeDasharray="2 4" label={{ value: `${L('danger')} ${thresholds.dangerC}°`, fill: 'var(--risk-danger-ink)', fontSize: labelSize, position: 'insideTopLeft' }} />
             {markers.sunsetT !== undefined && (
               <ReferenceLine x={markers.sunsetT} stroke="var(--line)" label={{ value: L('sunset'), fill: 'var(--muted)', fontSize: labelSize, position: 'top' }} />
             )}

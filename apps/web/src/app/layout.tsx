@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <LangProvider>
           <SiteHeader />
-          <main id="main" className="mx-auto max-w-6xl px-4 pt-4">
+          <main id="main" className="mx-auto max-w-[90rem] px-4 pt-4">
             {children}
           </main>
           <SiteFooter />
