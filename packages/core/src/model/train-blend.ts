@@ -33,7 +33,7 @@ export interface BlendTraining {
   params: BlendParams;
   bands: Bands;
   trainMaeC: number;
-  maeByHour: { hour: number; m1: number; m2: number; m3: number; n: number }[];
+  maeByHour: { hour: number; m1: number | null; m2: number | null; m3: number | null; n: number }[];
   cases: number;
 }
 
@@ -85,7 +85,7 @@ export function trainBlend(nights: readonly TrainNight[], m1Params: M1Params, cu
         const p = e(c);
         return p === null ? [] : [Math.abs(p - c.actual)];
       });
-      return v.length ? round3(mean(v)) : Number.NaN;
+      return v.length ? round3(mean(v)) : null; // null (not NaN) so files and memory agree
     };
     return {
       hour,
