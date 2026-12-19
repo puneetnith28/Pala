@@ -1,0 +1,13 @@
+{
+  "name": "@pala/sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic sensor simulator and historic-night replay engine.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@pala/core": "0.1.0"
+  }
+}

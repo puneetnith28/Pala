@@ -1,0 +1,13 @@
+{
+  "name": "@pala/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lambda-style HTTP handlers with a local Express adapter.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@pala/core": "0.1.0"
+  }
+}

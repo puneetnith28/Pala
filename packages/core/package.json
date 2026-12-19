@@ -1,0 +1,11 @@
+{
+  "name": "@pala/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared types, configuration, weather clients and the prediction engine.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures/*": "./fixtures/*"
+  }
+}
