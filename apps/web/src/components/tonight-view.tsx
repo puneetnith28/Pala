@@ -8,7 +8,7 @@ import { ageLabel, istClock, minutesBetween } from '@/lib/time';
 import { AlertPanel } from './alert-panel';
 import { ActionsCard, HeroCard } from './hero-card';
 import { useLang } from './lang';
-import { NightChart } from './night-chart';
+import { ChartSkeleton, LazyNightChart } from './night-chart-lazy';
 
 export function TonightView() {
   const { lang, tr } = useLang();
@@ -50,7 +50,7 @@ export function TonightView() {
             <p lang={lang}>{tr('state.waiting')}</p>
           )}
         </section>
-        {model && status.data && <NightChart model={model} badge={status.data.badge} />}
+        {model && status.data ? <LazyNightChart model={model} badge={status.data.badge} /> : <ChartSkeleton />}
       </div>
     </div>
   );

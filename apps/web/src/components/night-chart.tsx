@@ -44,13 +44,15 @@ export function NightChart({ model, badge }: { model: ChartModel; badge: ApiStat
   const { lang, tr } = useLang();
   const L = (k: keyof typeof LABELS) => LABELS[k][lang];
   const { markers, thresholds } = model;
+  // In-chart labels are supplementary (the chart has a text summary); Devanagari gets 14 px.
+  const labelSize = lang === 'hi' ? 14 : 11;
 
   return (
     <figure className="card p-3 sm:p-4">
       <figcaption className="sr-only">{model.summary}</figcaption>
       <div className="h-72 w-full sm:h-96" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart margin={{ top: 22, right: 12, bottom: 4, left: -12 }}>
+          <ComposedChart accessibilityLayer={false} margin={{ top: 22, right: 12, bottom: 4, left: -12 }}>
             <XAxis
               dataKey="t"
               type="number"
@@ -71,16 +73,16 @@ export function NightChart({ model, badge }: { model: ChartModel; badge: ApiStat
               width={44}
             />
             {model.yDomain[0] < 0 && <ReferenceLine y={0} stroke="var(--muted)" strokeOpacity={0.6} />}
-            <ReferenceLine y={thresholds.watchC} stroke="var(--risk-watch)" strokeDasharray="2 4" label={{ value: `${L('watch')} ${thresholds.watchC}°`, fill: 'var(--risk-watch-ink)', fontSize: 11, position: 'insideTopLeft' }} />
-            <ReferenceLine y={thresholds.dangerC} stroke="var(--risk-danger)" strokeDasharray="2 4" label={{ value: `${L('danger')} ${thresholds.dangerC}°`, fill: 'var(--risk-danger-ink)', fontSize: 11, position: 'insideBottomLeft' }} />
+            <ReferenceLine y={thresholds.watchC} stroke="var(--risk-watch)" strokeDasharray="2 4" label={{ value: `${L('watch')} ${thresholds.watchC}°`, fill: 'var(--risk-watch-ink)', fontSize: labelSize, position: 'insideTopLeft' }} />
+            <ReferenceLine y={thresholds.dangerC} stroke="var(--risk-danger)" strokeDasharray="2 4" label={{ value: `${L('danger')} ${thresholds.dangerC}°`, fill: 'var(--risk-danger-ink)', fontSize: labelSize, position: 'insideBottomLeft' }} />
             {markers.sunsetT !== undefined && (
-              <ReferenceLine x={markers.sunsetT} stroke="var(--line)" label={{ value: L('sunset'), fill: 'var(--muted)', fontSize: 11, position: 'top' }} />
+              <ReferenceLine x={markers.sunsetT} stroke="var(--line)" label={{ value: L('sunset'), fill: 'var(--muted)', fontSize: labelSize, position: 'top' }} />
             )}
             {markers.sunriseT !== undefined && (
-              <ReferenceLine x={markers.sunriseT} stroke="var(--line)" label={{ value: L('sunrise'), fill: 'var(--muted)', fontSize: 11, position: 'top' }} />
+              <ReferenceLine x={markers.sunriseT} stroke="var(--line)" label={{ value: L('sunrise'), fill: 'var(--muted)', fontSize: labelSize, position: 'top' }} />
             )}
             {markers.nowT !== undefined && (
-              <ReferenceLine x={markers.nowT} stroke="var(--accent)" strokeDasharray="3 3" label={{ value: L('now'), fill: 'var(--accent)', fontSize: 11, position: 'top' }} />
+              <ReferenceLine x={markers.nowT} stroke="var(--accent)" strokeDasharray="3 3" label={{ value: L('now'), fill: 'var(--accent)', fontSize: labelSize, position: 'top' }} />
             )}
             <Area data={model.band} dataKey="band" type="linear" stroke="none" fill="var(--predicted)" fillOpacity={0.28} isAnimationActive={false} />
             <Line data={model.forecast} dataKey="tempC" type="monotone" stroke="var(--forecast)" strokeWidth={2} strokeDasharray="1 5" strokeLinecap="round" dot={false} isAnimationActive={false} name={L('forecast')} />

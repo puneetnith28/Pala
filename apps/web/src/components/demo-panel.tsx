@@ -77,7 +77,7 @@ export function DemoPanel() {
   const button = 'min-h-11 rounded-[var(--radius)] px-4 font-semibold disabled:opacity-50';
 
   return (
-    <div className="mx-auto grid max-w-2xl gap-4">
+    <div className="mx-auto grid max-w-2xl gap-4" lang="en">
       <h1 className="text-2xl font-bold">Demo controls</h1>
       <p className="text-sm text-[var(--muted)]">
         Data mode: <strong>{status.data?.badge ?? '…'}</strong>. Simulated scenarios and historic replays are always labelled as such on every page. Press{' '}

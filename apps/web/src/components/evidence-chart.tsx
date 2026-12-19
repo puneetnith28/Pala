@@ -8,7 +8,7 @@ export default function EvidenceChart({ rows }: { rows: EvidenceRow[] }) {
   return (
     <div className="h-72 w-full" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 18, left: -8 }}>
+        <LineChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 12, bottom: 18, left: -8 }}>
           <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" />
           <XAxis dataKey="cutoffH" stroke="var(--muted)" tick={{ fill: 'var(--muted)', fontSize: 12 }} label={{ value: 'Hours after sunset', position: 'insideBottom', offset: -10, fill: 'var(--muted)', fontSize: 12 }} />
           <YAxis stroke="var(--muted)" tick={{ fill: 'var(--muted)', fontSize: 12 }} tickFormatter={(v: number) => `${v.toFixed(1)}°`} width={48} />

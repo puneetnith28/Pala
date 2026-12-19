@@ -42,7 +42,7 @@ export function AlertPanel({ alert, history }: { alert: Alert | undefined; histo
   const d = DELIVERY[alert.delivery];
 
   return (
-    <section aria-labelledby="alert-heading" className="card grid gap-3 p-4">
+    <section aria-labelledby="alert-heading" className="card grid gap-3 p-4" lang="en">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="alert-heading" className="mr-auto text-lg font-bold">
           {KIND[alert.kind ?? 'alert'] ?? 'Alert'} · {istClock(alert.ts)}

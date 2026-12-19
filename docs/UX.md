@@ -93,7 +93,9 @@ are pending native-speaker review.
 - Text contrast at least 4.5:1 on both the dark and light surfaces.
 - Hindi text at least 16 px with line height 1.6 (Devanagari matras need the room), using Noto
   Sans Devanagari (SIL Open Font License) self-hosted through `next/font`.
-- The chart has a text summary for screen readers (lowest value, time, threshold).
+- The chart has a text summary for screen readers (lowest value, time, threshold). Its in-chart
+  marker labels (sunset, sunrise, now, thresholds) are the one exception to the 16 px rule: they
+  are 14 px in Hindi, because the same words are in the legend and the summary.
 - No images beyond the logo; the evidence page loads its chart code lazily.
 
 ## Review against the judging criteria

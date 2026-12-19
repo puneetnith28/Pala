@@ -1,5 +1,4 @@
 import '@fontsource/noto-sans-devanagari/400.css';
-import '@fontsource/noto-sans-devanagari/600.css';
 import '@fontsource/noto-sans-devanagari/700.css';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';

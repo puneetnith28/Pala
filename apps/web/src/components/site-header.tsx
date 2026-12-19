@@ -23,7 +23,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-        <Link href="/" className="flex min-h-11 items-center gap-2 font-bold" aria-label="Pala home">
+        <Link href="/" className="flex min-h-11 items-center gap-2 font-bold">
           <svg aria-hidden viewBox="0 0 32 32" className="h-7 w-7">
             <circle cx="16" cy="16" r="15" fill="var(--surface-2)" stroke="var(--accent)" strokeWidth="2" />
             <path d="M16 6v20M7.3 11l17.4 10M7.3 21l17.4-10" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />
