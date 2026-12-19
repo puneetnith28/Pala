@@ -39,10 +39,15 @@ const EnvSchema = z
     ADMIN_API_KEY: optionalString,
     SITE_ID: z.string().trim().min(1).default('farrukhabad'),
     FIELD_ID: z.string().trim().min(1).default('field-1'),
+    FORECAST_SOURCE: z.enum(['live', 'fixture']).default('live'),
+    FORECAST_FIXTURE: optionalString,
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   })
   .superRefine((env, ctx) => {
+    if (env.FORECAST_SOURCE === 'fixture' && !env.FORECAST_FIXTURE) {
+      ctx.addIssue({ code: 'custom', path: ['FORECAST_FIXTURE'], message: 'is required when FORECAST_SOURCE=fixture' });
+    }
     if (env.LLM_PROVIDER === 'gemini' && !env.GEMINI_API_KEY) {
       ctx.addIssue({
         code: 'custom',
@@ -67,6 +72,9 @@ export interface Config {
   readonly adminApiKey?: string;
   readonly siteId: string;
   readonly fieldId: string;
+  /** `live` (with disk cache and stale fallback) or a recorded `fixture` for offline demos. */
+  readonly forecastSource: 'live' | 'fixture';
+  readonly forecastFixture?: string;
   readonly port: number;
   readonly logLevel: 'debug' | 'info' | 'warn' | 'error';
 }
@@ -115,6 +123,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     adminApiKey: e.ADMIN_API_KEY,
     siteId: e.SITE_ID,
     fieldId: e.FIELD_ID,
+    forecastSource: e.FORECAST_SOURCE,
+    forecastFixture: e.FORECAST_FIXTURE,
     port: e.PORT,
     logLevel: e.LOG_LEVEL,
   });

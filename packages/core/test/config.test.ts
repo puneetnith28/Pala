@@ -45,6 +45,12 @@ describe('loadConfig', () => {
     }
   });
 
+  it('defaults to the live forecast and requires a fixture path in fixture mode', () => {
+    expect(loadConfig(base).forecastSource).toBe('live');
+    expect(() => loadConfig({ ...base, FORECAST_SOURCE: 'fixture' })).toThrow(/FORECAST_FIXTURE/);
+    expect(loadConfig({ ...base, FORECAST_SOURCE: 'fixture', FORECAST_FIXTURE: 'data/fixtures/x.json' }).forecastFixture).toBe('data/fixtures/x.json');
+  });
+
   it('returns a frozen object', () => {
     expect(Object.isFrozen(loadConfig(base))).toBe(true);
   });
