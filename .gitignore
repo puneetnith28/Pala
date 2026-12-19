@@ -1,0 +1,26 @@
+# Private planning notes (kept out of the public repository)
+/Pala_Winter_Hacks_Plan
+
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+firmware/**/secrets.h
+
+# Runtime state (caches, audio, local databases)
+var/
+
+# Editor and OS noise
+.DS_Store
+.vscode/
+.idea/
+*.log
+.aws-sam/
