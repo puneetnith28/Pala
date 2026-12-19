@@ -11,6 +11,8 @@ advisories then tells the farmer what to do, hours before the frost.
 - [Specification](docs/SPEC.md): scope, non-goals and cut order
 - [Provenance and honesty policy](docs/PROVENANCE.md): what is real, simulated or replayed
 - [Data model](docs/DATA_MODEL.md): DynamoDB single-table design
+- [Evidence pack](docs/evidence/README.md): held-out backtest, error analysis, band calibration
+- [Claim register](docs/CLAIMS.md): what may and may not be said about performance
 
 ## Development
 
