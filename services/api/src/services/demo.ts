@@ -12,6 +12,9 @@ import { type Emission, SCENARIO_IDS, SCENARIOS, buildReplay, generateNight, isS
 
 export const DEMO_SPEEDS = [60, 600, 'max'] as const;
 export type DemoSpeed = (typeof DEMO_SPEEDS)[number];
+/** A take can stop itself once this level has been announced (for capturing a warning on screen). */
+export const DEMO_UNTIL = ['WATCH', 'DANGER'] as const;
+export type DemoUntil = (typeof DEMO_UNTIL)[number];
 
 export interface DemoSource {
   id: string;
@@ -25,6 +28,7 @@ export interface DemoState {
   status: DemoStatus;
   source?: string;
   speed?: DemoSpeed;
+  until?: DemoUntil;
   sent: number;
   total: number;
   startedAt?: string;
@@ -46,6 +50,8 @@ export interface DemoDeps {
   ingest: (payload: ReadingInput) => Promise<number>;
   /** Resolves when no prediction run is pending (keeps runs in step with data time). */
   idle: () => Promise<void>;
+  /** The newest alert, for takes that stop once a level is announced. */
+  latestAlert?: () => Promise<{ ts: string; kind?: string; severity: string } | undefined>;
   /** Clears readings, predictions, alerts, risk state, traces and scheduler state. */
   resetStore: () => Promise<void>;
   now: () => Date;
@@ -64,6 +70,8 @@ export class DemoError extends Error {
 }
 
 class StoppedError extends Error {}
+
+const UNTIL_RANK: Record<string, number> = { WATCH: 1, DANGER: 2 };
 
 const NIGHT_FILE = /^(\d{4}-\d{2}-\d{2})\.csv$/;
 
@@ -134,8 +142,18 @@ export function createDemoController(deps: DemoDeps) {
     throw new DemoError(409, 'demo controls are disabled with a live sensor');
   }
 
-  async function play(emissions: Emission[], speed: DemoSpeed): Promise<void> {
+  const alertIdentity = (a: { ts: string; kind?: string; severity: string } | undefined) => (a ? `${a.ts}|${a.kind}|${a.severity}` : '');
+
+  /** True once an alert newer than `baseline` reaches the level. Takes without a reset fail safe: they play on. */
+  async function levelAnnounced(until: DemoUntil, baseline: string): Promise<boolean> {
+    const newest = await deps.latestAlert?.();
+    if (!newest || alertIdentity(newest) === baseline) return false;
+    return (UNTIL_RANK[newest.severity] ?? 0) >= UNTIL_RANK[until]!;
+  }
+
+  async function play(emissions: Emission[], speed: DemoSpeed, until?: DemoUntil): Promise<void> {
     try {
+      const baseline = until ? alertIdentity(await deps.latestAlert?.()) : '';
       await runEmissions(emissions, {
         speed: speed === 'max' ? Number.POSITIVE_INFINITY : speed,
         sleep: async (ms) => {
@@ -148,6 +166,7 @@ export function createDemoController(deps: DemoDeps) {
           const status = await deps.ingest(payload);
           await deps.idle();
           state = { ...state, sent: state.sent + 1 };
+          if (until && (await levelAnnounced(until, baseline))) throw new StoppedError();
           return status;
         },
       });
@@ -156,6 +175,7 @@ export function createDemoController(deps: DemoDeps) {
     } catch (err) {
       if (err instanceof StoppedError) {
         state = { ...state, status: 'stopped' };
+        deps.log.info('demo stopped', { source: state.source, sent: state.sent, until: state.until });
         return;
       }
       state = { ...state, status: 'failed', error: err instanceof Error ? err.message : 'demo run failed' };
@@ -177,7 +197,7 @@ export function createDemoController(deps: DemoDeps) {
     sources,
     state: (): DemoState => ({ ...state }),
 
-    start(sourceId: string, speed: DemoSpeed): DemoState {
+    start(sourceId: string, speed: DemoSpeed, until?: DemoUntil): DemoState {
       if (!enabled) throw new DemoError(409, 'demo controls are disabled with a live sensor');
       if (state.status === 'running') throw new DemoError(409, 'a demo run is already in progress; stop or reset it first');
       const emissions = emissionsFor(sourceId);
@@ -186,6 +206,7 @@ export function createDemoController(deps: DemoDeps) {
         status: 'running',
         source: sourceId,
         speed,
+        ...(until ? { until } : {}),
         sent: 0,
         total: emissions.length,
         startedAt: deps.now().toISOString(),
@@ -193,7 +214,7 @@ export function createDemoController(deps: DemoDeps) {
         dataToTs: emissions.at(-1)!.payload.ts,
       };
       deps.log.info('demo started', { source: sourceId, speed: String(speed), readings: emissions.length });
-      running = play(emissions, speed);
+      running = play(emissions, speed, until);
       return { ...state };
     },
 

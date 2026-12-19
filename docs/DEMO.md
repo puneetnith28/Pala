@@ -22,9 +22,14 @@ npm run demo:seed                               # reset, then play the golden fr
 npm run demo:seed -- --speed 60                 # the same night at 60x (about 14 minutes)
 npm run demo:seed -- --runs 5                   # five takes, checked for identical key moments
 npm run demo:seed -- --source 2017-01-11        # a replay night (the API must run with DATA_MODE=replay)
+npm run demo:seed -- --until danger             # stop right after the DANGER escalation, so it stays on screen
 ```
 
 The dashboard's hidden `/demo` page does the same through its guarded route.
+
+With `--until watch` or `--until danger`, the API stops the take itself right after the first
+message at that level, even at max speed. Without it, a night plays through sunrise, and the
+Tonight page moves on to the coming evening. The states to capture are listed in [CAPTURE.md](CAPTURE.md).
 
 ## Golden scenarios and their key moments
 

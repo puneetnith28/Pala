@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { secretMatches } from '@pala/core';
 import { errorResult, json, parseJsonBody } from '../http/responses';
 import type { Handler } from '../http/types';
-import { DEMO_SPEEDS, type DemoController, DemoError } from '../services/demo';
+import { DEMO_SPEEDS, DEMO_UNTIL, type DemoController, DemoError } from '../services/demo';
 
 /**
  * Demo routes. GET /demo is public and read-only (what can be played and the current progress);
@@ -24,6 +24,7 @@ const StartBody = z
   .object({
     source: z.string().min(1).max(64),
     speed: z.union([z.literal(60), z.literal(600), z.literal('max')]).default(60),
+    until: z.enum(DEMO_UNTIL).optional(),
   })
   .strict();
 
@@ -44,7 +45,7 @@ export function createDemoAdminHandler(deps: { adminApiKey?: string; demo: DemoC
       if (!body.ok) return body.result;
       const parsed = StartBody.safeParse(body.value);
       if (!parsed.success) return errorResult(400, z.flattenError(parsed.error));
-      return json(202, { state: demo.start(parsed.data.source, parsed.data.speed) });
+      return json(202, { state: demo.start(parsed.data.source, parsed.data.speed, parsed.data.until) });
     } catch (err) {
       if (err instanceof DemoError) return errorResult(err.statusCode, err.message);
       throw err;

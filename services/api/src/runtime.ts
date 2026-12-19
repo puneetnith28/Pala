@@ -120,6 +120,7 @@ export function createLocalRuntime(opts: {
             return (await appRef!(event)).statusCode;
           },
           idle: runner.idle,
+          latestAlert: async () => (await repo.listAlerts(config.fieldId, 1))[0],
           resetStore: async () => {
             await opts.demo!.clearStore!();
             alerting?.traceStore?.clear?.();

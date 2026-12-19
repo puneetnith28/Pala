@@ -7,6 +7,7 @@
  *   npm run demo:seed                                    # reset, then play the golden frost night
  *   npm run demo:seed -- --source 2017-01-11             # a replay night (DATA_MODE=replay)
  *   npm run demo:seed -- --runs 5                        # five takes, compared for identical key moments
+ *   npm run demo:seed -- --until danger                  # stop the night once DANGER is announced (for capture)
  *
  * Reads PALA_API_URL (default http://localhost:3000) and ADMIN_API_KEY from the environment or .env.
  */
@@ -15,6 +16,8 @@ import { parseArgs } from 'node:util';
 const GOLDEN_SOURCE = 'calm-clear-frost';
 const POLL_MS = 250;
 const SPEEDS = new Set(['60', '600', 'max']);
+const UNTIL = ['watch', 'danger'] as const;
+type Until = (typeof UNTIL)[number];
 
 interface DemoState {
   status: string;
@@ -75,16 +78,22 @@ async function reset(): Promise<void> {
   if (status !== 200) throw new DemoError(`reset failed (${status}): ${errorOf(body)}`);
 }
 
-async function play(source: string, speed: string): Promise<DemoState> {
-  const { status, body } = await call('/admin/demo/start', { method: 'POST', body: JSON.stringify({ source, speed: speed === 'max' ? 'max' : Number(speed) }) });
+/**
+ * Plays a night to the end. With `until`, the API stops the take itself right after the first
+ * message at that level, so the warning stays on screen even at max speed.
+ */
+async function play(source: string, speed: string, until?: Until): Promise<DemoState> {
+  const request = { source, speed: speed === 'max' ? 'max' : Number(speed), ...(until ? { until: until.toUpperCase() } : {}) };
+  const { status, body } = await call('/admin/demo/start', { method: 'POST', body: JSON.stringify(request) });
   if (status !== 202) throw new DemoError(`start failed (${status}): ${errorOf(body)}`);
   for (;;) {
     await new Promise((r) => setTimeout(r, POLL_MS));
     const info = await call('/demo');
     const state = (info.body as { state: DemoState }).state;
     if (state.status === 'running') continue;
-    if (state.status !== 'finished') throw new DemoError(`demo ${state.status}${state.error ? `: ${state.error}` : ''}`);
-    return state;
+    if (state.status === 'finished' && until) throw new DemoError(`the night ended without a ${until.toUpperCase()} message`);
+    if (state.status === 'finished' || (state.status === 'stopped' && until)) return state;
+    throw new DemoError(`demo ${state.status}${state.error ? `: ${state.error}` : ''}`);
   }
 }
 
@@ -111,15 +120,15 @@ async function keyMoments(state: DemoState): Promise<KeyMoment[]> {
 /** What must match across takes: everything except the calendar date. */
 const signature = (moments: readonly KeyMoment[], readings: number) => JSON.stringify({ readings, moments: moments.map(({ afterStart, message, predictedMinC }) => ({ afterStart, message, predictedMinC })) });
 
-async function seed(source: string, speed: string, runs: number): Promise<void> {
+async function seed(source: string, speed: string, runs: number, until?: Until): Promise<void> {
   const signatures: string[] = [];
   for (let run = 1; run <= runs; run++) {
     await reset();
-    const state = await play(source, speed);
+    const state = await play(source, speed, until);
     const moments = await keyMoments(state);
     signatures.push(signature(moments, state.total));
     if (run === 1) {
-      console.log(`Played ${source} at ${speed}: ${state.total} readings from ${istClock(state.dataFromTs!)} IST.`);
+      console.log(`Played ${source} at ${speed}: ${state.sent} of ${state.total} readings from ${istClock(state.dataFromTs!)} IST${until ? `, stopped once ${until.toUpperCase()} was announced` : ''}.`);
       console.log('Key moments:');
       for (const m of moments) console.log(`  +${m.afterStart}  ${m.istClock} IST  ${m.message.padEnd(18)} min ${m.predictedMinC ?? '-'} °C  (${m.delivery})`);
     }
@@ -135,7 +144,7 @@ async function main(): Promise<void> {
   const command = process.argv[2];
   const { values } = parseArgs({
     args: process.argv.slice(3),
-    options: { source: { type: 'string', default: GOLDEN_SOURCE }, speed: { type: 'string', default: 'max' }, runs: { type: 'string', default: '1' } },
+    options: { source: { type: 'string', default: GOLDEN_SOURCE }, speed: { type: 'string', default: 'max' }, runs: { type: 'string', default: '1' }, until: { type: 'string' } },
   });
   if (command === 'reset') {
     await reset();
@@ -147,10 +156,13 @@ async function main(): Promise<void> {
     if (!SPEEDS.has(values.speed!)) throw new DemoError('--speed must be 60, 600 or max');
     const runs = Number(values.runs);
     if (!Number.isInteger(runs) || runs < 1 || runs > 10) throw new DemoError('--runs must be an integer from 1 to 10');
-    await seed(values.source!, values.speed!, runs);
+    const until = values.until;
+    if (until !== undefined && !(UNTIL as readonly string[]).includes(until)) throw new DemoError('--until must be watch or danger');
+    if (until !== undefined && runs > 1) throw new DemoError('--until stops a take part-way, so it cannot be combined with --runs');
+    await seed(values.source!, values.speed!, runs, until as Until | undefined);
     return;
   }
-  throw new DemoError('usage: demo.ts reset | seed [--source id] [--speed 60|600|max] [--runs n]');
+  throw new DemoError('usage: demo.ts reset | seed [--source id] [--speed 60|600|max] [--runs n] [--until watch|danger]');
 }
 
 main().catch((err: unknown) => {
