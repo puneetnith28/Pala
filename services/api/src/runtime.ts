@@ -37,7 +37,7 @@ export function createLocalRuntime(opts: { config: Config; repo: Repo; log: Logg
     adminApiKey: config.adminApiKey,
     now,
     log,
-    onStored: dataTime ? (reading) => void dataTime.observe(reading.ts) : undefined,
+    onStored: dataTime ? (reading) => void dataTime.observe(reading.ts, reading.quality.includes('lateArrival')) : undefined,
     runPrediction: async (nowTs) => {
       await runner.idle();
       return runOnce({ nowTs, reason: 'manual' });

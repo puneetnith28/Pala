@@ -68,6 +68,19 @@ Every error body is `{ "error": string | object }` with these status codes:
 Throttling and abuse protection (429) are a deployment-time concern for API Gateway and are
 not implemented locally.
 
+## Idempotency, ordering and late data
+- Readings are keyed by `deviceId#ts`, so arrival order never matters for storage, and a
+  re-sent batch stores nothing twice (200 with `duplicate: true`).
+- Queries always return data-time order.
+- `lateArrival` marks a reading older than the newest one already seen by more than 10 minutes
+  (and, for real sensors, one received more than 10 minutes after its timestamp). See
+  DEVICE_HEALTH.md.
+- Prediction runs: in live mode a wall-clock timer runs every 30 minutes. In simulated and
+  replay modes a run fires each time data time enters a new 30-minute bucket, and a late
+  reading requests a re-run at the newest data time. Runs are serialised and coalesced, so an
+  80-reading backlog causes one or two runs, not 80. Predictions record an `inputsHash`, so a
+  re-run with unchanged inputs can be recognised and does not re-alert.
+
 ## Running locally
 
 ```bash

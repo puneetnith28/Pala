@@ -101,15 +101,25 @@ export function createDataTimeScheduler(opts: {
 }) {
   const bucketMs = (opts.intervalMin ?? DEFAULT_INTERVAL_MIN) * MS_PER_MINUTE;
   let lastBucket: number | undefined;
+  let newestMs: number | undefined;
   return {
-    observe(ts: string): Promise<void> | undefined {
-      const bucket = Math.floor(Date.parse(ts) / bucketMs);
+    /**
+     * `late: true` marks a reading that arrived after newer ones (for example an offline
+     * backlog). It cannot open a new bucket, but it changes tonight's inputs, so it requests a
+     * re-run at the newest data time; the serial runner coalesces bursts into one run.
+     */
+    observe(ts: string, late = false): Promise<void> | undefined {
+      const ms = Date.parse(ts);
+      if (newestMs === undefined || ms > newestMs) newestMs = ms;
+      if (late) return opts.trigger({ nowTs: new Date(newestMs).toISOString(), reason: 'data-time' });
+      const bucket = Math.floor(ms / bucketMs);
       if (lastBucket !== undefined && bucket <= lastBucket) return undefined;
       lastBucket = bucket;
-      return opts.trigger({ nowTs: new Date(Date.parse(ts)).toISOString(), reason: 'data-time' });
+      return opts.trigger({ nowTs: new Date(ms).toISOString(), reason: 'data-time' });
     },
     reset(): void {
       lastBucket = undefined;
+      newestMs = undefined;
     },
   };
 }
