@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Advisory knowledge base and the alert-drafting agent (Strands Agents) with a deterministic template fallback.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./trace": "./src/trace.ts"
   },
   "dependencies": {
     "@google/genai": "2.32.0",

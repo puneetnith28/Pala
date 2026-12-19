@@ -12,6 +12,7 @@ import { json } from './http/responses';
 import { type Route, createRouter } from './http/router';
 import type { Handler } from './http/types';
 import type { Repo, StoredReading } from './repo/repo';
+import { type TraceStore, createGetLatestTraceHandler } from './services/agent-trace';
 
 export interface AppDeps {
   /** Protects /admin routes; without it every admin request is refused. */
@@ -19,6 +20,8 @@ export interface AppDeps {
   /** Triggers one prediction run for a data-time instant (manual admin route). */
   runPrediction?: (nowTs: string) => Promise<unknown>;
   onStored?: (reading: StoredReading) => void;
+  /** Latest redacted agent trace per field (GET /agent/trace/latest). */
+  traceStore?: TraceStore;
   repo: Repo;
   deviceKeys: ReadonlyMap<string, string>;
   defaultFieldId: string;
@@ -42,6 +45,7 @@ export function createApp(deps: AppDeps): Handler {
     ...(deps.runPrediction
       ? [{ method: 'POST' as const, path: '/admin/run-prediction', handler: createRunPredictionHandler({ adminApiKey: deps.adminApiKey, now: deps.now, run: deps.runPrediction }) }]
       : []),
+    ...(deps.traceStore ? [{ method: 'GET' as const, path: '/agent/trace/latest', handler: createGetLatestTraceHandler(deps.traceStore, deps.defaultFieldId) }] : []),
     ...(deps.extraRoutes ?? []),
   ];
   return createRouter(routes, deps.log, deps.allowedOrigins);

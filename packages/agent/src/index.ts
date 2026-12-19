@@ -11,3 +11,4 @@ export * from './prompt';
 export * from './evals';
 export * from './follow-up';
 export * from './drafter';
+export * from './trace';
