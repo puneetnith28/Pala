@@ -46,6 +46,28 @@ are common, but confirm with the datasheet for your probe.
 - **Voltage:** the ESP32 is a 3.3 V device. Power the probe from 3V3, not 5 V.
 - **Power:** USB from the laptop during development; a power bank for outdoor tests.
 
+## Placement and radiation shield
+
+Radiation frost forms on clear, calm nights, and FAO notes that cold air drains to low spots.
+Where the probe sits therefore matters as much as the probe itself.
+
+- **Shield.** Sunlight in the evening and radiation to a clear night sky both bias a bare
+  probe. Build a simple ventilated shield from 4-6 stacked white plastic plates or cups,
+  spaced about 2 cm apart, with the probe hanging in the middle so air flows past it. This is
+  an improvised shield. It is not equivalent to a standard Stevenson screen, and we say so.
+- **Height.** Record the probe height above the ground in `heightCm` (firmware
+  `PALA_HEIGHT_CM`, and the device metadata). Weather stations measure at about 1.5-2 m, while
+  crop canopy temperature at 30-50 cm can be colder on a radiation night. The height travels
+  with every reading so these are never compared blindly.
+- **Position.** Put the probe in the part of the field that matters to the farmer, often the
+  lowest spot where cold air pools, and away from walls, tube wells, buildings and trees that
+  radiate heat at night.
+- **Claims.** An improvised setup does not give meteorological-grade accuracy. We describe
+  readings as "probe temperature at N cm in a home-made shield".
+
+Status: shield not yet built (no hardware in hand on 19 December 2026). The default height in
+the firmware and simulator is 50 cm.
+
 ## Bench checklist
 1. Wire as above with the board unplugged.
 2. Plug in USB and flash `firmware/pala_probe_v0` (serial read-out only).
