@@ -18,7 +18,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "hello": "tsx scripts/hello.ts",
     "doctor": "tsx scripts/doctor.ts",
-    "sim": "tsx --env-file-if-exists=.env packages/sim/src/cli.ts"
+    "sim": "tsx --env-file-if-exists=.env packages/sim/src/cli.ts",
+    "replay": "tsx --env-file-if-exists=.env packages/sim/src/replay-cli.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

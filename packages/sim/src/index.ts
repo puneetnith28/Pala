@@ -6,3 +6,4 @@ export * from './prng';
 export * from './scenarios';
 export * from './generate';
 export * from './runner';
+export * from './replay';
