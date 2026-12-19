@@ -38,3 +38,4 @@ export * from './model/offset';
 export * from './model/predict';
 export * from './model/load-models';
 export * from './backtest/run';
+export * from './backtest/metrics';
