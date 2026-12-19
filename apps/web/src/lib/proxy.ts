@@ -11,6 +11,7 @@ const ALLOWED_GET_PATHS: readonly RegExp[] = [
   /^alerts$/,
   /^forecast$/,
   /^advisories$/,
+  /^demo$/,
   /^agent\/trace\/latest$/,
   /^devices\/[a-z0-9][a-z0-9-]{1,63}\/health$/,
   /^audio\/[a-f0-9]{32}(\.mp3)?$/,

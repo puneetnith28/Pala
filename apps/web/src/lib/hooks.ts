@@ -49,3 +49,11 @@ export function useAdvisories() {
 export function useTrace(status: ApiStatus | undefined) {
   return useSWR(status ? 'trace' : null, () => api.latestTrace(), { ...BASE, refreshInterval: pollInterval(status) });
 }
+
+/** Demo sources and progress; polled every 2 s while a run is in progress. */
+export function useDemo() {
+  return useSWR('demo', () => api.demo(), {
+    ...BASE,
+    refreshInterval: (data) => (data?.state.status === 'running' ? 2_000 : 10_000),
+  });
+}

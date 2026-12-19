@@ -65,6 +65,28 @@ export const DeviceHealthSchema = z.object({
 });
 export type DeviceHealth = z.output<typeof DeviceHealthSchema>;
 
+export const DemoStateSchema = z.object({
+  status: z.enum(['idle', 'running', 'finished', 'stopped', 'failed']),
+  source: z.string().optional(),
+  speed: z.union([z.literal(60), z.literal(600), z.literal('max')]).optional(),
+  sent: z.number(),
+  total: z.number(),
+  startedAt: z.string().optional(),
+  dataFromTs: z.string().optional(),
+  dataToTs: z.string().optional(),
+  error: z.string().optional(),
+});
+export type DemoState = z.output<typeof DemoStateSchema>;
+
+export const DemoInfoSchema = z.object({
+  enabled: z.boolean(),
+  disabledReason: z.string().optional(),
+  speeds: z.array(z.union([z.number(), z.literal('max')])),
+  sources: z.array(z.object({ id: z.string(), kind: z.enum(['scenario', 'replay']), label: z.string() })),
+  state: DemoStateSchema,
+});
+export type DemoInfo = z.output<typeof DemoInfoSchema>;
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -123,7 +145,30 @@ export const api = {
   forecast: (from: string, to: string, f?: typeof fetch) => getJson(`/forecast${q({ from, to })}`, ForecastResponseSchema, f),
   advisories: (f?: typeof fetch) => getJson('/advisories', AdvisoriesResponseSchema, f).then((r) => r.items),
   latestTrace: (f?: typeof fetch) => getOptional('/agent/trace/latest', AgentTraceSchema, f),
+  demo: (f?: typeof fetch) => getJson('/demo', DemoInfoSchema, f),
   deviceHealth: (deviceId: string, f?: typeof fetch) => getJson(`/devices/${encodeURIComponent(deviceId)}/health`, DeviceHealthSchema, f),
 };
 
 export const audioUrl = (key: string) => `${API_PREFIX}/audio/${encodeURIComponent(key)}`;
+
+export type DemoSpeed = 60 | 600 | 'max';
+
+/** Calls the dashboard's guarded demo route (not the API directly). */
+export async function demoAction(action: 'start' | 'stop' | 'reset', accessKey: string, body?: { source: string; speed: DemoSpeed }): Promise<DemoState> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/demo/${action}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-demo-key': accessKey },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw new ApiError(0, 'network error');
+  }
+  const payload = (await res.json().catch(() => ({}))) as { error?: unknown; state?: unknown };
+  if (!res.ok) throw new ApiError(res.status, typeof payload.error === 'string' ? payload.error : `HTTP ${res.status}`);
+  const state = DemoStateSchema.safeParse(payload.state);
+  if (!state.success) throw new ApiError(422, 'unexpected demo response');
+  return state.data;
+}
