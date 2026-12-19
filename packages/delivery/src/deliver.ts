@@ -4,6 +4,7 @@ import type { SpeechSynthesizer } from './polly';
 import { buildSpeech } from './speech';
 import type { TelegramClient } from './telegram';
 import { type VoiceMethod, sendVoiceNote } from './voice';
+import { type RetryOptions, withRetry } from './retry';
 
 /**
  * Sends one alert: Hindi + English text, then a Hindi voice note. Senders are swappable: the
@@ -91,26 +92,42 @@ export function overallStatus(text: ChannelStatus, voice: ChannelStatus, mode: S
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** One delivery attempt (no retries here; see failure handling). */
-export async function deliverOnce(args: { message: AlertMessage; sender: Sender; synth: SpeechSynthesizer; cache: AudioCache; expectedVoice?: { voice: string; engine: string } }): Promise<DeliveryResult> {
+export async function deliverOnce(args: {
+  message: AlertMessage;
+  sender: Sender;
+  synth: SpeechSynthesizer;
+  cache: AudioCache;
+  expectedVoice?: { voice: string; engine: string };
+  retry?: RetryOptions;
+  /** Only (re)send these channels; used when recovering a partly failed alert. */
+  channels?: { text: boolean; voice: boolean };
+}): Promise<DeliveryResult> {
+  const want = args.channels ?? { text: true, voice: true };
   const errors: string[] = [];
   const transcriptHi = speechFor(args.message);
-  let text: ChannelStatus = 'failed';
-  try {
-    await args.sender.sendText(composeText(args.message));
-    text = args.sender.mode === 'dry-run' ? 'dry-run' : 'sent';
-  } catch (e) {
-    errors.push(`text: ${errText(e)}`);
+  const ok: ChannelStatus = args.sender.mode === 'dry-run' ? 'dry-run' : 'sent';
+  let text: ChannelStatus = want.text ? 'failed' : 'skipped';
+  if (want.text) {
+    try {
+      await withRetry(() => args.sender.sendText(composeText(args.message)), args.retry);
+      text = ok;
+    } catch (e) {
+      errors.push(`text: ${errText(e)}`);
+    }
   }
 
-  let voice: ChannelStatus = 'failed';
+  let voice: ChannelStatus = want.voice ? 'failed' : 'skipped';
   let audio;
   let voiceMethod: DeliveryResult['voiceMethod'];
-  try {
-    audio = await synthesizeCached(args.synth, args.cache, transcriptHi, args.expectedVoice ?? { voice: 'Kajal', engine: 'neural' });
-    voiceMethod = await args.sender.sendVoice(audio.audio, args.message.headlineHi);
-    voice = args.sender.mode === 'dry-run' ? 'dry-run' : 'sent';
-  } catch (e) {
-    errors.push(`voice: ${errText(e)}`);
+  if (want.voice) {
+    try {
+      const clip = await withRetry(() => synthesizeCached(args.synth, args.cache, transcriptHi, args.expectedVoice ?? { voice: 'Kajal', engine: 'neural' }), args.retry);
+      audio = clip;
+      voiceMethod = await withRetry(() => args.sender.sendVoice(clip.audio, args.message.headlineHi), args.retry);
+      voice = ok;
+    } catch (e) {
+      errors.push(`voice: ${errText(e)}`);
+    }
   }
 
   return {

@@ -6,7 +6,7 @@ import {
   createAlertDrafter,
 } from '@pala/agent';
 import { type Alert, type CropThreshold, type DataMode, type Logger, type Prediction, dataModeBadge, deviceHealth, istDate } from '@pala/core';
-import { type AudioCache, type MessageKind, type Sender, type SpeechSynthesizer, decideNotification, deliverOnce } from '@pala/delivery';
+import { type AudioCache, type ChannelStatus, type DeadLetterLog, type MessageKind, type RetryOptions, type Sender, type SpeechSynthesizer, decideNotification, deliverOnce, overallStatus } from '@pala/delivery';
 import type { Repo } from '../repo/repo';
 import type { TraceStore } from './agent-trace';
 
@@ -31,7 +31,14 @@ export interface AlertingDeps {
   traceStore?: TraceStore;
   /** Wall clock, for device staleness only. */
   now: () => Date;
+  deadLetter?: DeadLetterLog;
+  retry?: RetryOptions;
 }
+
+/** A failed or partial alert is re-sent on later runs, at most this many attempts in total. */
+export const MAX_DELIVERY_ATTEMPTS = 3;
+/** Only alerts this recent (data time) are recovered; older ones are stale news. */
+const RECOVERY_WINDOW_MS = 6 * 3_600_000;
 
 export interface AlertingInput {
   prediction: Prediction;
@@ -45,6 +52,7 @@ const sourceLine = (a: Advisory) => `${COPY.sourcePrefix.hi} / ${COPY.sourcePref
 
 export async function runAlerting(deps: AlertingDeps, input: AlertingInput): Promise<AlertingResult> {
   const p = input.prediction;
+  await recoverFailedDeliveries(deps, p.predictedAtTs);
   const history = await deps.repo.listAlerts(deps.field.fieldId, 50);
   const lastAlert = history[0];
 
@@ -103,7 +111,7 @@ async function sendAndRecord(
     uncertaintyNoteEn: undefined as string | undefined,
   };
   const cited = deps.table.filter((a) => draft.advisoryIds.includes(a.id));
-  const result = await deliverOnce({ message: { ...draft, sources: cited.map(sourceLine) }, sender: deps.sender, synth: deps.synth, cache: deps.cache });
+  const result = await deliverOnce({ message: { ...draft, sources: cited.map(sourceLine) }, sender: deps.sender, synth: deps.synth, cache: deps.cache, retry: deps.retry });
 
   const alert: Alert = {
     fieldId: deps.field.fieldId,
@@ -130,9 +138,62 @@ async function sendAndRecord(
     ...(result.errors.length ? { lastError: result.errors.join('; ').slice(0, 500) } : {}),
   };
   await deps.repo.putAlert(alert);
+  recordDeadLetters(deps, alert, result.channels, result.errors);
   if (outcome && deps.traceStore) deps.traceStore.put(buildAgentTrace(outcome, snapshot, p.predictedAtTs));
   deps.log.info('alert processed', { fieldId: alert.fieldId, kind: decision.kind, severity: alert.severity, delivery: alert.delivery, source: outcome?.source ?? 'all-clear' });
   return { sent: true, kind: decision.kind, alert };
+}
+
+function recordDeadLetters(deps: AlertingDeps, alert: Alert, channels: { text: ChannelStatus; voice: ChannelStatus }, errors: string[]): void {
+  for (const channel of ['text', 'voice'] as const) {
+    if (channels[channel] !== 'failed') continue;
+    deps.deadLetter?.record({
+      ts: deps.now().toISOString(),
+      fieldId: alert.fieldId,
+      alertTs: alert.ts,
+      channel,
+      error: (errors.find((e) => e.startsWith(channel)) ?? 'unknown error').slice(0, 300),
+      attempts: alert.attempts ?? 1,
+    });
+  }
+}
+
+/** Re-sends the failed channels of recent failed or partial alerts, from the stored alert and cached audio. */
+export async function recoverFailedDeliveries(deps: AlertingDeps, nowTs: string): Promise<number> {
+  const pending = (await deps.repo.listAlerts(deps.field.fieldId, 20)).filter(
+    (a) =>
+      (a.delivery === 'failed' || a.delivery === 'partial') &&
+      (a.attempts ?? 1) < MAX_DELIVERY_ATTEMPTS &&
+      Date.parse(nowTs) - Date.parse(a.ts) <= RECOVERY_WINDOW_MS,
+  );
+  for (const a of pending) {
+    const prev = a.channels ?? { text: 'failed', voice: 'failed' };
+    const cited = deps.table.filter((x) => a.advisoryIds.includes(x.id));
+    const result = await deliverOnce({
+      message: { headlineHi: a.headlineHi, bodyHi: a.bodyHi, headlineEn: a.headlineEn, bodyEn: a.bodyEn, sources: cited.map(sourceLine) },
+      sender: deps.sender,
+      synth: deps.synth,
+      cache: deps.cache,
+      retry: deps.retry,
+      channels: { text: prev.text === 'failed', voice: prev.voice === 'failed' },
+    });
+    const channels = {
+      text: (prev.text === 'failed' ? result.channels.text : prev.text) as ChannelStatus,
+      voice: (prev.voice === 'failed' ? result.channels.voice : prev.voice) as ChannelStatus,
+    };
+    const updated: Alert = {
+      ...a,
+      channels,
+      delivery: overallStatus(channels.text, channels.voice, deps.sender.mode),
+      attempts: (a.attempts ?? 1) + 1,
+      audioRef: a.audioRef ?? result.audioRef,
+      ...(result.errors.length ? { lastError: result.errors.join('; ').slice(0, 500) } : {}),
+    };
+    await deps.repo.putAlert(updated);
+    recordDeadLetters(deps, updated, { text: prev.text === 'failed' ? channels.text : 'skipped', voice: prev.voice === 'failed' ? channels.voice : 'skipped' }, result.errors);
+    deps.log.info('delivery recovery', { fieldId: a.fieldId, alertTs: a.ts, delivery: updated.delivery, attempts: updated.attempts });
+  }
+  return pending.length;
 }
 
 export const eveningOf = (sunsetTs: string) => istDate(sunsetTs);

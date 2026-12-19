@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { SYSTEM_PROMPT, createAlertDrafter, createModel, loadAdvisories } from '@pala/agent';
 import { createLogger, findSite, loadConfig, parseSites, thresholdsFor } from '@pala/core';
-import { createAudioCache, createDryRunSender, createSpeechSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
+import { createAudioCache, createDeadLetterLog, createDryRunSender, createSpeechSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
 import { createMemoryTraceStore } from './services/agent-trace';
 import { createExpressApp } from './http/express-adapter';
 import { createRepo } from './repo';
@@ -47,6 +47,7 @@ const runtime = createLocalRuntime({
     sender,
     synth,
     cache: createAudioCache('var/audio'),
+    deadLetter: createDeadLetterLog('var/dead-letter.ndjson'),
     traceStore: createMemoryTraceStore(),
   },
 });
