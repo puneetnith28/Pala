@@ -4,3 +4,6 @@ export * from './tools';
 export * from './draft-schema';
 export * from './scripted-model';
 export * from './agent';
+export * from './template';
+export * from './validate';
+export * from './draft';
