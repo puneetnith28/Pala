@@ -40,3 +40,4 @@ export * from './model/load-models';
 export * from './backtest/run';
 export * from './backtest/metrics';
 export * from './backtest/report';
+export * from './backtest/errors';
