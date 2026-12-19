@@ -43,6 +43,30 @@ Status: **pending human review** (no line approved yet, 19 December 2026).
 | `potato-cold-stress-jharkhand` | ठंड के असर से बचाने के लिए आलू की फसल में हल्की सिंचाई करें, खेत के आसपास धुआँ करें और हवा की दिशा में आग जलाएँ। | | | pending |
 | `vegetables-mulch-light-irrigation` | कोमल सब्ज़ियों में मल्चिंग (पलवार) करें, यह पाले से बचाव करती है; हल्की सिंचाई करें और खेत में पाले पर नज़र रखें। | | | pending |
 
+## Dashboard labels (`apps/web/src/lib/copy.ts`)
+
+| Key | Hindi | English | Reviewer | Date | Status |
+|---|---|---|---|---|---|
+| `nav.tonight` | आज रात | Tonight | | | pending |
+| `nav.why` | अनुमान कैसे बना | Why | | | pending |
+| `nav.evidence` | जाँच के नतीजे | Evidence | | | pending |
+| `risk.GREEN` | खतरा नहीं | No risk | | | pending |
+| `risk.WATCH` | सतर्क रहें | Watch | | | pending |
+| `risk.DANGER` | पाले का खतरा | Frost danger | | | pending |
+| `risk.UNKNOWN` | अनुमान उपलब्ध नहीं | Not available | | | pending |
+| `hero.lowest` | सबसे कम तापमान का अनुमान | Lowest temperature expected | | | pending |
+| `hero.range` | संभावित दायरा | Likely range | | | pending |
+| `hero.at` | लगभग इस समय | At about | | | pending |
+| `hero.forecast` | मौसम पूर्वानुमान के अनुसार | Forecast says | | | pending |
+| `actions.title` | अभी क्या करें | What to do | | | pending |
+| `voice.play` | आवाज़ में सुनें | Play voice alert | | | pending |
+| `age.lastReading` | आख़िरी रीडिंग | Last reading | | | pending |
+| `state.waiting` | पहली रीडिंग का इंतज़ार है | Waiting for the first reading | | | pending |
+| `state.apiDown` | Pala सर्वर से संपर्क नहीं हो पा रहा | Cannot reach the Pala server | | | pending |
+| `state.retry` | फिर से कोशिश करें | Retry | | | pending |
+| `state.stale` | रीडिंग पुरानी है | Reading is old | | | pending |
+| `state.degraded` | आज का अनुमान कम भरोसेमंद है | Less reliable tonight | | | pending |
+
 ## Numbers and speech
 Display text uses Western digits ("1.5°C"), which are clearer on phones. For the voice note,
 `packages/delivery/src/speech.ts` turns numbers, temperatures and times into Hindi words before
