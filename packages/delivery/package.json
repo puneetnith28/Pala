@@ -1,0 +1,14 @@
+{
+  "name": "@pala/delivery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Notification policy, Hindi voice (Amazon Polly) and Telegram delivery with dry-run and failure handling.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@pala/core": "0.1.0",
+    "zod": "4.6.7"
+  }
+}
