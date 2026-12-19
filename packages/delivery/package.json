@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-polly": "3.1194.0",
     "@pala/core": "0.1.0",
     "zod": "4.6.7"
   }
