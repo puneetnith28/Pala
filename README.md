@@ -22,5 +22,10 @@ npm test
 npm run typecheck
 ```
 
+## Data attribution
+Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Historic nights use ERA5
+reanalysis from the Copernicus Climate Change Service; this repository contains modified
+Copernicus Climate Change Service information. Details and citations: [data/README.md](data/README.md).
+
 ## Licence
 Apache-2.0. Third-party data and libraries are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

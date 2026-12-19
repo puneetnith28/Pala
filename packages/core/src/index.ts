@@ -18,3 +18,4 @@ export * from './weather/historical-forecast';
 export * from './data/forecast-gap';
 export * from './data/quality';
 export * from './weather/forecast-source';
+export * from './attribution';

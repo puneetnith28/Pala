@@ -9,7 +9,8 @@ is used. Update this file whenever a dependency, dataset, font, icon or image is
 | Item | Licence | Use | Attribution |
 |---|---|---|---|
 | Open-Meteo forecast and historical weather APIs | CC BY 4.0 (attribution required) | Forecast context and historical nights | "Weather data by Open-Meteo.com" shown in README and dashboard |
-| ERA5 reanalysis (served through Open-Meteo) | Copernicus licence (via Open-Meteo) | Historical nights for training, backtest and replay | Credited to ECMWF / Copernicus Climate Change Service |
+| ERA5 reanalysis (served through Open-Meteo) | Copernicus licence (via Open-Meteo) | Historical nights for training, backtest and replay | Credited to ECMWF / Copernicus Climate Change Service; citation in data/README.md |
+| Open-Meteo archived forecasts (historical forecast and previous runs APIs) | CC BY 4.0 | Honest forecast baseline and replay fixtures | "Weather data by Open-Meteo.com" |
 
 ## Libraries
 Libraries are added as they are introduced. Licences come from each package's `license`
