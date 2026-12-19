@@ -129,6 +129,7 @@ The results are recorded in [docs/E2E.md](docs/E2E.md), [docs/FAILURES.md](docs/
 | Recording the demo | [DEMO.md](docs/DEMO.md), [CAPTURE.md](docs/CAPTURE.md) |
 | Submission writeup | [WRITEUP.md](docs/WRITEUP.md) |
 | Known issues and open items | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
+| Submission checklist | [SUBMISSION.md](docs/SUBMISSION.md) |
 
 ## Data attribution
 
