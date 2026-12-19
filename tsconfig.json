@@ -9,6 +9,7 @@
     "vitest.config.ts"
   ],
   "exclude": [
-    "scripts/e2e.ts"
+    "scripts/e2e.ts",
+    "scripts/failures.ts"
   ]
 }

@@ -29,6 +29,7 @@
     "e2e:ingest": "tsx scripts/e2e-ingest.ts",
     "e2e:full": "tsx scripts/e2e.ts",
     "e2e": "npm run e2e:ingest && npm run e2e:full",
+    "failures": "tsx scripts/failures.ts",
     "forecast": "tsx scripts/forecast.ts",
     "data:fetch": "tsx scripts/data-fetch.ts",
     "data:nights": "tsx scripts/build-nights.ts",
