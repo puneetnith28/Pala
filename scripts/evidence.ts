@@ -343,6 +343,8 @@ writeFileSync(
     '| [forecast-gap.md](forecast-gap.md) | Forecast night minimum vs ERA5 night minimum |',
     '| [METRICS.md](METRICS.md) | Metric definitions, fixed before results |',
     '| [SPLIT.md](SPLIT.md) | Time split and automated leakage audit |',
+    '| [drills.md](drills.md) | Failure-mode drills for the prediction engine, each an automated test |',
+    '| [agent-evals.md](agent-evals.md) | Agent evaluation results (`npm run agent:evals`) |',
     '| [charts/mae-by-hour.svg](charts/mae-by-hour.svg) | Error vs hours after sunset |',
     '| [charts/band-coverage.svg](charts/band-coverage.svg) | Band coverage vs hours after sunset |',
     '| [summary.json](summary.json) | Machine-readable summary for the dashboard evidence view |',

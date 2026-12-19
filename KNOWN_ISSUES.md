@@ -1,0 +1,45 @@
+# Known issues and limitations
+
+Written at the `v1-freeze` tag (20 December 2026). From the freeze on, only bugs that break the
+demo are fixed. Each item says what is true now, so nobody presents more than exists.
+
+## Not done yet
+
+| Issue | Effect | Where it is tracked |
+|---|---|---|
+| **Nothing is deployed to AWS.** `template.yaml` (API Gateway, Lambda, DynamoDB) is validated and runs under `sam local`, but no stack exists. There is no EventBridge schedule or Amplify hosting yet. | Every run is local; say "planned", not "live on AWS" | [ARCHITECTURE.md](docs/ARCHITECTURE.md#aws-mapping) |
+| **No hardware in hand.** The firmware compiles but has never run in a field, and the calibration log is empty. | No LIVE SENSOR footage, and no "works with a real probe" claim | [HARDWARE.md](docs/HARDWARE.md), [CALIBRATION.md](docs/CALIBRATION.md) |
+| **No live run of Polly, Telegram or an LLM.** There are no AWS credentials, bot token or Gemini key on the build machine. Each path is tested against a fake or a scripted model only. | The demo voice note is a labelled placeholder tone, delivery is a dry run, and drafting uses the cited template | [FAILURES.md](docs/FAILURES.md), [SECURITY.md](docs/SECURITY.md) |
+| **Audio clips need durable storage for Lambda.** The cache is a local directory (`var/audio`). | Must be decided before deployment | [ARCHITECTURE.md](docs/ARCHITECTURE.md#aws-mapping) |
+
+## Honesty limits of the evidence
+
+- **No frost in the held-out data.** No held-out ERA5 night at the site reached 2 °C or 0 °C, so no
+  frost detection rate can be claimed. DANGER appears only on the simulated frost night.
+- **ERA5 stands in for the probe.** All accuracy figures are against reanalysis for one grid cell,
+  not field sensors ([CLAIMS.md](docs/CLAIMS.md)).
+- **The blend is not best all night.** After about 10 hours, plain persistence and the bare cooling curve are more accurate. The uncertainty band is under-covered in the first hours ([evidence/backtest.md](docs/evidence/backtest.md), [evidence/calibration.md](docs/evidence/calibration.md)).
+- **Thresholds are unverified placeholders.** WATCH is 4 °C and DANGER 2 °C, for air at the probe. The dashboard says so while `verified: false` ([THRESHOLDS.md](docs/THRESHOLDS.md)).
+- **The Hindi copy has not had a native-speaker review.** Every dashboard and alert string is listed as pending in [HINDI_REVIEW.md](docs/HINDI_REVIEW.md).
+- **No farmer testing.** The persona is a composite.
+
+## Behaviour to be aware of
+
+- **A probe that dies early sends no message to the farmer.** Prediction runs follow the data, so a silent probe stops them. The dashboard shows a stale banner and the device turns stale, but no "probe silent" alert is sent ([SOAK.md](docs/SOAK.md)). For the same reason, failed deliveries are not retried while the probe is silent.
+- **Confirmation lag.** A level needs two runs in a row, so on the simulated frost night the WATCH update at 23:30 already quotes a minimum below 2 °C, while DANGER is confirmed at 00:00. This is by design, to avoid flapping ([THRESHOLDS.md](docs/THRESHOLDS.md)).
+- **After sunrise, the page moves on to the coming evening.** To keep a warning on screen for capture, use `npm run demo:seed -- --until danger` ([DEMO.md](docs/DEMO.md)).
+- **The in-memory store forgets everything on restart.** This is the default for the local demo. Demo reset is refused unless the store is in memory, so it can never wipe a table.
+- **One field, one site.** The configuration and dashboard serve a single field (`FIELD_ID`) at one site.
+
+## Security items left open (low severity)
+
+From the pre-release review ([SECURITY.md](docs/SECURITY.md)):
+
+- **The LLM output validator checks severity, citations and every number, but not advice phrased without numbers.** The model's only inputs are sensor numbers and the static advisory table, and the template is the default.
+- **No Content-Security-Policy on the dashboard**, because Next.js needs nonces for inline scripts. Other headers are set.
+- **The API has no lockout of its own.** It relies on API Gateway throttling (`template.yaml`) and on key length, which config enforces for a live sensor.
+
+## Development notes
+
+- `next dev` writes `apps/web/AGENTS.md` on every run. It is gitignored.
+- The dashboard's Lighthouse mobile run scored 100 for accessibility and for best practices. Layout shift was not re-measured after the loading skeletons were added.
