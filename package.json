@@ -15,7 +15,8 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "hello": "tsx scripts/hello.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
