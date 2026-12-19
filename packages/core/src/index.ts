@@ -5,3 +5,4 @@ export * from './types';
 export * from './time';
 export * from './fixtures';
 export * from './logger';
+export * from './auth';
