@@ -25,7 +25,7 @@ on a laptop who has never seen Pala. Both must read the situation in under ten s
 |---|---|---|
 | `/` Tonight | Act or not | Hero card, actions, voice alert, chart, data age |
 | `/why` Why | How the estimate was made | Reasons list, per-model estimates, blend weight by hours since sunset, radiation gate, agent trace (collapsible), data sources |
-| `/evidence` Evidence | What we tested, honestly | Skill and accuracy by hour from `docs/evidence/summary.json`, band coverage with counts, frost-event counts, caveats |
+| `/evidence` Evidence | What we tested, honestly | Skill and accuracy by hour from `docs/evidence/summary.json`, band coverage with counts, frost-event counts, caveats; in English (technical evidence for reviewers), wording per `docs/CLAIMS.md` |
 | `/demo` (hidden) | Repeatable demo takes | Scenario or replay-night picker, speed (60x, 600x, max), start, stop, reset; access key; keyboard shortcut `R` to reset |
 
 `/demo` is not linked from navigation. It works only when the API runs in `simulated` or
