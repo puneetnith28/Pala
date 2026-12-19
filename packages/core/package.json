@@ -6,6 +6,8 @@
   "description": "Shared types, configuration, weather clients and the prediction engine.",
   "exports": {
     ".": "./src/index.ts",
+    "./schemas": "./src/types.ts",
+    "./attribution": "./src/attribution.ts",
     "./fixtures/*": "./fixtures/*"
   },
   "dependencies": {

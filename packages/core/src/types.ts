@@ -162,3 +162,21 @@ export const AlertSchema = z.object({
   lastError: z.string().optional(),
 });
 export type Alert = z.output<typeof AlertSchema>;
+
+/**
+ * GET /status: what the dashboard needs to label everything it shows. Public by design, so it
+ * carries no keys, tokens or chat ids.
+ */
+export const ApiStatusSchema = z.object({
+  dataMode: z.enum(['live', 'simulated', 'replay']),
+  badge: z.enum(['LIVE SENSOR', 'SIMULATED', 'REPLAY']),
+  fieldId: z.string().min(1),
+  deviceId: z.string().min(1),
+  site: z.object({ name: z.string().min(1), crop: z.string().min(1), advisoryRegion: z.string().min(1) }).optional(),
+  thresholds: z.object({ watchC: z.number().finite(), dangerC: z.number().finite(), verified: z.boolean(), source: z.string() }),
+  /** `off` when the server runs without alert delivery. */
+  deliveryMode: z.enum(['live', 'dry-run', 'off']),
+  llmProvider: z.string().min(1),
+  serverTime: UtcTimestampSchema,
+});
+export type ApiStatus = z.output<typeof ApiStatusSchema>;

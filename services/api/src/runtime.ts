@@ -1,4 +1,4 @@
-import type { Config, Logger } from '@pala/core';
+import { type ApiStatus, type Config, type Logger, dataModeBadge } from '@pala/core';
 import { createApp } from './app';
 import type { Handler } from './http/types';
 import type { Repo } from './repo/repo';
@@ -7,6 +7,8 @@ import { type PredictionRunDeps, type PredictionRunResult, runPrediction } from 
 import { type AlertingDeps, eveningOf, runAlerting } from './services/alerting';
 import type { TraceStore } from './services/agent-trace';
 import type { AudioCache } from '@pala/delivery/audio-cache';
+import { createAdvisoriesHandler, createForecastHandler, createStatusHandler } from './handlers/dashboard';
+import type { Route } from './http/router';
 
 export interface LocalRuntime {
   app: Handler;
@@ -60,6 +62,28 @@ export function createLocalRuntime(opts: {
   const dataTime = config.dataMode === 'live' ? undefined : createDataTimeScheduler({ trigger: runner.trigger, intervalMin: opts.intervalMin });
   interval?.start();
 
+  const status = (): ApiStatus => ({
+    dataMode: config.dataMode,
+    badge: dataModeBadge(config.dataMode),
+    fieldId: config.fieldId,
+    deviceId: config.deviceId,
+    site: alerting ? { name: alerting.field.siteName, crop: alerting.field.crop, advisoryRegion: alerting.field.advisoryRegion } : undefined,
+    thresholds: {
+      watchC: opts.prediction.thresholds.watchC,
+      dangerC: opts.prediction.thresholds.dangerC,
+      verified: opts.prediction.thresholds.verified,
+      source: opts.prediction.thresholds.source,
+    },
+    deliveryMode: alerting ? alerting.sender.mode : 'off',
+    llmProvider: config.llmProvider,
+    serverTime: now().toISOString(),
+  });
+  const dashboardRoutes: Route[] = [
+    { method: 'GET', path: '/status', handler: createStatusHandler(status) },
+    { method: 'GET', path: '/forecast', handler: createForecastHandler(opts.prediction.getForecast) },
+    ...(alerting ? [{ method: 'GET' as const, path: '/advisories', handler: createAdvisoriesHandler(alerting.table) }] : []),
+  ];
+
   const app = createApp({
     repo,
     deviceKeys: config.deviceKeys,
@@ -69,6 +93,7 @@ export function createLocalRuntime(opts: {
     log,
     traceStore: alerting?.traceStore,
     audioCache: alerting?.cache,
+    extraRoutes: dashboardRoutes,
     // Only the device that feeds this field drives its prediction runs.
     onStored: dataTime
       ? (reading) => {
