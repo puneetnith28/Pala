@@ -27,3 +27,5 @@ export * from './model/series';
 export * from './model/baselines';
 export * from './model/ols';
 export * from './model/m1';
+export * from './model/nelder-mead';
+export * from './model/m2';
