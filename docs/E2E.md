@@ -85,6 +85,7 @@ The local machine runs Node 22 on Linux. Times are wall-clock for the whole `npm
 | 1 | max | pass | 7.3 s | 0 |
 | 2 | max | pass | 6.2 s | 0 |
 | 3 | max | pass | 6.2 s | 0 |
+| paced | 600x | pass | 4 min 20 s (frost 84.7 s, mild 84.7 s, replay 90.1 s) | 0 |
 
 Per scenario at max speed: the frost night takes about 1.5 s for 847 readings, and the quiet night and the replay take about 0.3 s each.
 

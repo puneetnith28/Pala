@@ -11,14 +11,12 @@ import { parseArgs } from 'node:util';
 import { createLogger, nightWindow } from '@pala/core';
 import { SCENARIO_IDS, type ScenarioId, generateNight } from '@pala/sim';
 import { type Alert, api } from '../apps/web/src/lib/api';
+import { brokenNightRule } from './lib/notification-rules';
 import { type Stack, startStack } from './lib/stack';
 
 const log = createLogger({ component: 'soak', level: 'info' });
 const MB = 1024 * 1024;
 const POLL_INTERVAL_MS = 50;
-/** Most messages one night may produce: alert, escalation, a few colder updates, de-escalation, all-clear. */
-const MAX_MESSAGES_PER_NIGHT = 8;
-const COOLDOWN_MIN = 45;
 /** Heap growth allowed per stored reading (bytes): the in-memory store keeps every reading. */
 const HEAP_BYTES_PER_READING_LIMIT = 4_096;
 const FIRST_EVENING = '2026-11-20';
@@ -72,19 +70,9 @@ function startPollers(stack: Stack, clients: number) {
   };
 }
 
-/** The notification rules, checked on one night's messages (oldest first). */
 function checkNight(evening: string, scenario: ScenarioId, messages: readonly Alert[]): void {
-  const count = (kind: string) => messages.filter((m) => m.kind === kind).length;
-  check(messages.length <= MAX_MESSAGES_PER_NIGHT, `${evening} (${scenario}): ${messages.length} messages, at most ${MAX_MESSAGES_PER_NIGHT}`);
-  check(count('alert') <= 1 && count('escalation') <= 1 && count('all-clear') <= 1, `${evening}: one alert, escalation and all-clear at most`);
-  const warned = messages.some((m) => m.severity === 'WATCH' || m.severity === 'DANGER');
-  check(!warned || count('all-clear') === 1, `${evening}: a warned night ends with an all-clear`);
-  for (let i = 1; i < messages.length; i++) {
-    const gapMin = (Date.parse(messages[i]!.ts) - Date.parse(messages[i - 1]!.ts)) / 60_000;
-    if (messages[i]!.kind === 'update' || messages[i]!.kind === 'de-escalation') check(gapMin >= COOLDOWN_MIN, `${evening}: ${messages[i]!.kind} ${gapMin} min after the previous message`);
-  }
-  const keys = messages.map((m) => `${m.kind}|${m.severity}|${m.predictedMinC}`);
-  check(new Set(keys).size === keys.length, `${evening}: no message repeated`);
+  const broken = brokenNightRule(messages);
+  check(broken === undefined, `${evening} (${scenario}): ${broken}`);
 }
 
 function heapAfterGc(): number {
@@ -106,6 +94,7 @@ async function main(): Promise<void> {
   const heapStart = heapAfterGc();
   const perNight: { evening: string; scenario: ScenarioId; readings: number; messages: string; heapMb: number; rssMb: number; seconds: number }[] = [];
   let totalReadings = 0;
+  let warnedNights = 0;
   try {
     for (let n = 0; n < nights; n++) {
       const nightStart = Date.now();
@@ -118,6 +107,7 @@ async function main(): Promise<void> {
 
       const alerts = (await api.alerts(200, stack.dashboardFetch)).filter((a) => a.evening === evening).reverse();
       checkNight(evening, scenario, alerts);
+      if (alerts.some((a) => a.severity === 'WATCH' || a.severity === 'DANGER')) warnedNights += 1;
       const mem = process.memoryUsage();
       perNight.push({
         evening,
@@ -140,6 +130,7 @@ async function main(): Promise<void> {
   const errorLogs = stack.logs.filter((l) => l.level === 'error');
   const summary = {
     nights,
+    warnedNights,
     clients,
     readings: totalReadings,
     seconds: +((Date.now() - t0) / 1000).toFixed(1),
@@ -153,6 +144,7 @@ async function main(): Promise<void> {
   };
   log.info('soak summary', summary);
 
+  check(warnedNights > 0, 'at least one night was warned, so the alert rules were exercised');
   check(summary.pollErrors === 0, `dashboard polls never failed (${summary.pollErrors} errors)`);
   check(errorLogs.length === 0, `no error logs (${errorLogs.map((l) => l.msg).join('; ')})`);
   check(summary.deadLetters === 0, 'no dead letters');

@@ -22,6 +22,7 @@ import { alertsForNight, buildHero } from '../apps/web/src/lib/hero';
 import { pageState } from '../apps/web/src/lib/page-state';
 import { currentEvening } from '../services/api/src/services/demo';
 import { loadPredictionSetup } from '../services/api/src/prediction-setup';
+import { brokenNightRule } from './lib/notification-rules';
 import { type Stack, startStack } from './lib/stack';
 
 const log = createLogger({ component: 'e2e', level: 'info' });
@@ -168,6 +169,10 @@ async function frostNight(speed: Speed): Promise<ScenarioResult> {
     const morning = await loadDashboard(stack);
     const all = alertsForNight(morning.alerts, p);
     check(severities(morning.alerts).join('>') === 'WATCH>DANGER', `no repeated warnings by morning (got ${severities(morning.alerts).join('>')})`);
+    const nightMessages = [...morning.alerts].reverse().filter((a) => a.evening === currentEvening(new Date(Date.parse(window.sunsetTs))));
+    const broken = brokenNightRule(nightMessages);
+    check(broken === undefined, `every message of the night follows the rules (${broken}): ${nightMessages.map((a) => a.kind).join(', ')}`);
+    check(!nightMessages.some((a) => a.kind === 'de-escalation'), 'no de-escalation on a night that only got colder');
     check(morning.alerts.some((a) => a.kind === 'all-clear'), 'an all-clear followed sunrise');
     notes.push(`notifications, oldest first: ${[...(all.length ? all : morning.alerts)].reverse().map((a) => `${a.kind} ${a.severity}`).join(', ')}`);
     check(stack.deadLetters.length === 0, 'no dead letters');

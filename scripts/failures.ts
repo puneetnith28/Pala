@@ -14,6 +14,7 @@ import { ApiError, api } from '../apps/web/src/lib/api';
 import { buildHero } from '../apps/web/src/lib/hero';
 import { pageState } from '../apps/web/src/lib/page-state';
 import type { Repo } from '../services/api/src/repo/repo';
+import { MAX_DELIVERY_ATTEMPTS } from '../services/api/src/services/alerting';
 import { currentEvening } from '../services/api/src/services/demo';
 import { DEVICE_KEY, type Stack, type StackOptions, startStack } from './lib/stack';
 
@@ -77,6 +78,7 @@ const cases: Case[] = [
       return withStack({ dataMode: 'simulated', wrapRepo: switchableRepo(() => down) }, async (stack) => {
         const n = night(stack);
         await stack.postReadings(n.slice(0, 300));
+        const before = await api.latestPrediction(stack.dashboardFetch);
         down = true;
         const during = await stack.postReadings(n.slice(300, 310));
         check(during['500'] === 10, `readings answered 500 while storage is down (got ${JSON.stringify(during)})`);
@@ -92,7 +94,8 @@ const cases: Case[] = [
         // The probe keeps unsent readings and re-sends them; the store takes each exactly once.
         const resent = await stack.postReadings(n.slice(300));
         check(resent['202'] === n.length - 300, 'every re-sent reading accepted after recovery');
-        check((await api.latestPrediction(stack.dashboardFetch)) !== null, 'predictions resume after recovery');
+        const after = await api.latestPrediction(stack.dashboardFetch);
+        check(after !== null && before !== null && after.predictedAtTs > before.predictedAtTs, `new predictions after recovery (${before?.predictedAtTs} -> ${after?.predictedAtTs})`);
         return `POST /readings answers 500 (logged, process stays up); dashboard shows the bad-response banner; after recovery the re-sent ${n.length - 300} readings all land and predictions resume`;
       });
     },
@@ -171,14 +174,16 @@ const cases: Case[] = [
         await stack.postReadings(night(stack));
         const alerts = await api.alerts(50, stack.dashboardFetch);
         check(alerts.length > 0 && alerts.every((a) => a.delivery === 'failed'), 'every alert recorded as failed, not lost');
-        check(alerts.every((a) => (a.attempts ?? 1) <= 3), 'retries stop at three attempts per alert');
+        check(alerts.every((a) => (a.attempts ?? 1) <= MAX_DELIVERY_ATTEMPTS), `retries stop at ${MAX_DELIVERY_ATTEMPTS} attempts per alert`);
+        const resent = alerts.filter((a) => (a.attempts ?? 1) > 1);
+        check(resent.length > 0, 'failed alerts are re-sent on later runs');
         check(alerts.every((a) => (a.lastError ?? '').length > 0), 'each failed alert keeps its error text');
         const p = await api.latestPrediction(stack.dashboardFetch);
         check(p !== null, 'prediction runs carry on regardless');
         const hero = buildHero({ prediction: p, alerts, advisories: await api.advisories(stack.dashboardFetch) });
         check(hero.alert === undefined || hero.alert.delivery === 'failed', 'the dashboard shows the failed delivery, not a sent one');
         const maxAttempts = Math.max(...alerts.map((a) => a.attempts ?? 1));
-        return `${alerts.length} alerts stored as "failed" with their error text; re-sent on later runs up to ${maxAttempts} attempts each; ${stack.deadLetters.length} dead letters; predictions unaffected`;
+        return `${alerts.length} alerts stored as "failed" with their error text; re-sent on later runs (newest message of the night only, ${resent.length} of them, up to ${maxAttempts} attempts); ${stack.deadLetters.length} dead letters; predictions unaffected`;
       });
     },
   },

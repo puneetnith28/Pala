@@ -17,27 +17,28 @@ each night it checks the notification state machine:
 
 | Evening | Scenario | Readings | Messages, oldest first | Heap after GC | RSS |
 |---|---|---|---|---|---|
-| 2026-11-20 | calm-clear-frost | 830 | alert WATCH, update WATCH, escalation DANGER, update DANGER, update DANGER, all-clear | 48.7 MB | 259 MB |
-| 2026-11-21 | cloudy-mild | 831 | none | 48.4 MB | 265 MB |
-| 2026-11-22 | windy-no-frost | 832 | alert WATCH, de-escalation GREEN, all-clear | 48.0 MB | 267 MB |
-| 2026-11-23 | sensor-glitch | 833 | alert WATCH, update WATCH, escalation DANGER, update DANGER, all-clear | 47.2 MB | 267 MB |
-| 2026-11-24 | wifi-dropout | 834 | alert WATCH, update WATCH, escalation DANGER, update DANGER, update DANGER, all-clear | 47.4 MB | 267 MB |
-| 2026-11-25 | sensor-offline | 241 | none | 47.4 MB | 268 MB |
-| 2026-11-26 | calm-clear-frost | 835 | alert WATCH, update WATCH, escalation DANGER, update DANGER, all-clear | 48.0 MB | 268 MB |
+| 2026-11-20 | calm-clear-frost | 830 | alert WATCH, update WATCH, escalation DANGER, update DANGER, update DANGER, all-clear | 48.2 MB | 248 MB |
+| 2026-11-21 | cloudy-mild | 831 | none | 46.7 MB | 250 MB |
+| 2026-11-22 | windy-no-frost | 832 | alert WATCH, de-escalation GREEN, all-clear | 45.7 MB | 250 MB |
+| 2026-11-23 | sensor-glitch | 833 | alert WATCH, update WATCH, escalation DANGER, update DANGER, all-clear | 46.6 MB | 251 MB |
+| 2026-11-24 | wifi-dropout | 834 | alert WATCH, update WATCH, escalation DANGER, update DANGER, update DANGER, all-clear | 47.1 MB | 252 MB |
+| 2026-11-25 | sensor-offline | 241 | none | 46.8 MB | 252 MB |
+| 2026-11-26 | calm-clear-frost | 835 | alert WATCH, update WATCH, escalation DANGER, update DANGER, all-clear | 47.6 MB | 252 MB |
 
 | Measure | Value |
 |---|---|
-| Readings stored | 5,236 in 34.9 s |
-| Heap growth over the run | 5.9 MB (about 1.2 KB per stored reading; the in-memory store keeps every reading) |
-| RSS | Flat at 259–268 MB after the first night |
-| Dashboard polls | 1,958 full Tonight-page refreshes, 0 errors |
-| Poll latency | p50 16 ms, p95 34 ms, max 234 ms (while ingest and prediction ran) |
+| Readings stored | 5,236 in 34 s |
+| Nights with a warning | 5 of 7 (the alert rules were exercised every warned night) |
+| Heap growth over the run | 6.0 MB (about 1.2 KB per stored reading; the in-memory store keeps every reading) |
+| RSS | Flat at 248–252 MB across the week |
+| Dashboard polls | 1,937 full Tonight-page refreshes, 0 errors |
+| Poll latency | p50 16 ms, p95 30 ms, max 158 ms (while ingest and prediction ran) |
 | Log volume at warn or error | 0 lines |
 | Dead letters | 0 |
 
 ## Reading the result
 
-- **Memory is stable.** The heap stays flat (47–49 MB) across the week. The only growth is the
+- **Memory is stable.** The heap stays flat (46–48 MB) across the week. The only growth is the
   stored readings themselves, which a real deployment keeps in DynamoDB, not in memory.
 - **The alert count is sane.** Frost nights send 5–6 messages over about 13 hours. Most of them are
   updates for worse news, each at least 45 minutes apart. Mild nights send none.
