@@ -27,7 +27,8 @@
     "build:lambda": "node scripts/build-lambda.mjs",
     "e2e:ingest": "tsx scripts/e2e-ingest.ts",
     "e2e": "npm run e2e:ingest",
-    "forecast": "tsx scripts/forecast.ts"
+    "forecast": "tsx scripts/forecast.ts",
+    "data:fetch": "tsx scripts/data-fetch.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

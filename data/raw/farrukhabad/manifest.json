@@ -1,0 +1,102 @@
+{
+  "2015-2016": {
+    "file": "data/raw/farrukhabad/era5-2015-2016.csv",
+    "startDate": "2015-12-01",
+    "endDate": "2016-03-01",
+    "hours": 2208,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:54:54.937Z"
+  },
+  "2016-2017": {
+    "file": "data/raw/farrukhabad/era5-2016-2017.csv",
+    "startDate": "2016-12-01",
+    "endDate": "2017-03-01",
+    "hours": 2184,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:54:56.788Z"
+  },
+  "2017-2018": {
+    "file": "data/raw/farrukhabad/era5-2017-2018.csv",
+    "startDate": "2017-12-01",
+    "endDate": "2018-03-01",
+    "hours": 2184,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:54:59.223Z"
+  },
+  "2018-2019": {
+    "file": "data/raw/farrukhabad/era5-2018-2019.csv",
+    "startDate": "2018-12-01",
+    "endDate": "2019-03-01",
+    "hours": 2184,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:55:01.518Z"
+  },
+  "2019-2020": {
+    "file": "data/raw/farrukhabad/era5-2019-2020.csv",
+    "startDate": "2019-12-01",
+    "endDate": "2020-03-01",
+    "hours": 2208,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:55:03.620Z"
+  },
+  "2020-2021": {
+    "file": "data/raw/farrukhabad/era5-2020-2021.csv",
+    "startDate": "2020-12-01",
+    "endDate": "2021-03-01",
+    "hours": 2184,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:55:05.769Z"
+  },
+  "2021-2022": {
+    "file": "data/raw/farrukhabad/era5-2021-2022.csv",
+    "startDate": "2021-12-01",
+    "endDate": "2022-03-01",
+    "hours": 2184,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:55:07.725Z"
+  },
+  "2022-2023": {
+    "file": "data/raw/farrukhabad/era5-2022-2023.csv",
+    "startDate": "2022-12-01",
+    "endDate": "2023-03-01",
+    "hours": 2184,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:55:09.747Z"
+  },
+  "2023-2024": {
+    "file": "data/raw/farrukhabad/era5-2023-2024.csv",
+    "startDate": "2023-12-01",
+    "endDate": "2024-03-01",
+    "hours": 2208,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:55:11.252Z"
+  },
+  "2024-2025": {
+    "file": "data/raw/farrukhabad/era5-2024-2025.csv",
+    "startDate": "2024-12-01",
+    "endDate": "2025-03-01",
+    "hours": 2184,
+    "missingHours": [],
+    "gridLat": 27.5,
+    "gridLon": 79.5,
+    "fetchedAt": "2026-12-19T06:55:12.742Z"
+  }
+}

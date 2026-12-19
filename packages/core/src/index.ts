@@ -10,3 +10,4 @@ export * from './health';
 export * from './sites';
 export * from './weather/openmeteo';
 export * from './weather/forecast';
+export * from './weather/archive';
