@@ -20,6 +20,8 @@ export interface IngestDeps {
   defaultFieldId: string;
   now: () => Date;
   log: Logger;
+  /** Called after a new reading is stored (for example to drive the data-time scheduler). */
+  onStored?: (reading: StoredReading) => void;
 }
 
 export type IngestOutcome =
@@ -85,5 +87,6 @@ export async function ingestReading(deps: IngestDeps, apiKey: string | undefined
 
   if (!created) return { kind: 'duplicate', deviceId: stored.deviceId, ts: stored.ts };
   deps.log.debug('reading stored', { deviceId: stored.deviceId, ts: stored.ts, source: stored.source, quality });
+  deps.onStored?.(stored);
   return { kind: 'stored', reading: stored };
 }

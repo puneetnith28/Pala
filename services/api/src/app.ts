@@ -1,4 +1,5 @@
 import type { Logger } from '@pala/core';
+import { createRunPredictionHandler } from './handlers/admin';
 import { createIngestHandler } from './handlers/ingest';
 import {
   createGetAlertsHandler,
@@ -10,9 +11,14 @@ import {
 import { json } from './http/responses';
 import { type Route, createRouter } from './http/router';
 import type { Handler } from './http/types';
-import type { Repo } from './repo/repo';
+import type { Repo, StoredReading } from './repo/repo';
 
 export interface AppDeps {
+  /** Protects /admin routes; without it every admin request is refused. */
+  adminApiKey?: string;
+  /** Triggers one prediction run for a data-time instant (manual admin route). */
+  runPrediction?: (nowTs: string) => Promise<unknown>;
+  onStored?: (reading: StoredReading) => void;
   repo: Repo;
   deviceKeys: ReadonlyMap<string, string>;
   defaultFieldId: string;
@@ -33,6 +39,9 @@ export function createApp(deps: AppDeps): Handler {
     { method: 'GET', path: '/devices/{deviceId}/health', handler: createGetDeviceHealthHandler(deps) },
     { method: 'GET', path: '/predictions/latest', handler: createGetLatestPredictionHandler(deps) },
     { method: 'GET', path: '/alerts', handler: createGetAlertsHandler(deps) },
+    ...(deps.runPrediction
+      ? [{ method: 'POST' as const, path: '/admin/run-prediction', handler: createRunPredictionHandler({ adminApiKey: deps.adminApiKey, now: deps.now, run: deps.runPrediction }) }]
+      : []),
     ...(deps.extraRoutes ?? []),
   ];
   return createRouter(routes, deps.log, deps.allowedOrigins);
