@@ -1,0 +1,47 @@
+# Hindi copy review record
+
+Poor Hindi would undermine the whole farmer-first premise. Every Hindi line shown or spoken by
+Pala is listed here and must be **read aloud by a native Hindi speaker** and approved before it
+is shown to farmers or used in the demo. The lines were drafted with AI assistance (see
+AI_USAGE_LOG.md); machine-only translation is not accepted.
+
+Status: **pending human review** (no line approved yet, 19 December 2026).
+
+## How to review
+1. Read each Hindi line aloud. Does it sound natural to a farmer in Uttar Pradesh?
+2. Check "पाला" is the right local word for frost (not "ओला", which means hail).
+3. Mark awkward lines and suggest wording; update `packages/agent/src/copy.ts` or
+   `packages/agent/data/advisories.json`.
+4. Record your name (or initials), the date and "approved" in the tables below.
+
+## Alert copy (`packages/agent/src/copy.ts`)
+
+| Key | Hindi | English | Reviewer | Date | Status |
+|---|---|---|---|---|---|
+| `headline.DANGER` | आज रात पाला पड़ने का खतरा | Frost danger tonight | | | pending |
+| `headline.WATCH` | आज रात पाले की आशंका, सतर्क रहें | Possible frost tonight, stay alert | | | pending |
+| `headline.GREEN` | आज रात पाले का खतरा नहीं | No frost risk tonight | | | pending |
+| `headline.UNKNOWN` | आज रात का अनुमान अभी उपलब्ध नहीं | Tonight's estimate is not available yet | | | pending |
+| `minimumLine` | खेत में सबसे कम तापमान लगभग {min}°C रहने का अनुमान है (संभावित दायरा {low} से {high}°C), {time} के आसपास। | The lowest temperature in your field is expected to be about {min}°C (likely {low} to {high}°C), around {time}. | | | pending |
+| `actionsIntro` | क्या करें: | What to do: | | | pending |
+| `noActionsGreen` | आज रात कोई विशेष उपाय ज़रूरी नहीं। | No special action is needed tonight. | | | pending |
+| `askKvk` | अपने नज़दीकी कृषि विज्ञान केंद्र (KVK) या कृषि अधिकारी से सलाह लें। | Ask your nearest Krishi Vigyan Kendra (KVK) or agriculture officer for advice. | | | pending |
+| `uncertain` | यह अनुमान पक्का नहीं है; रात में दोबारा देखें। | This estimate is uncertain; check again later tonight. | | | pending |
+| `degraded` | कुछ जानकारी उपलब्ध नहीं है, इसलिए अनुमान कम भरोसेमंद है। | Some data is missing, so this estimate is less reliable. | | | pending |
+| `sensorOffline` | खेत का सेंसर अभी जानकारी नहीं भेज रहा; अनुमान मौसम पूर्वानुमान पर आधारित है। | The field sensor is not reporting; this estimate relies on the weather forecast. | | | pending |
+| `thresholdsUnverified` | चेतावनी की सीमाएँ अभी जाँची जा रही हैं। | Warning thresholds are still being verified. | | | pending |
+| `sourcePrefix` | स्रोत: | Source: | | | pending |
+
+## Advisory actions (`packages/agent/data/advisories.json`)
+
+| Advisory id | Hindi | Reviewer | Date | Status |
+|---|---|---|---|---|
+| `potato-smoke-light-irrigation-wup` | कोहरे और पाले से बचाव के लिए आलू के खेत के चारों ओर 3-4 जगह धुआँ करें और आलू की फसल में हल्की सिंचाई करें। | | | pending |
+| `pulses-light-irrigation-wup` | कोहरे और पाले से बचाव के लिए वानस्पतिक अवस्था वाली चना, मटर और मसूर की फसल में हल्की सिंचाई करें। | | | pending |
+| `potato-cold-stress-jharkhand` | ठंड के असर से बचाने के लिए आलू की फसल में हल्की सिंचाई करें, खेत के आसपास धुआँ करें और हवा की दिशा में आग जलाएँ। | | | pending |
+| `vegetables-mulch-light-irrigation` | कोमल सब्ज़ियों में मल्चिंग (पलवार) करें, यह पाले से बचाव करती है; हल्की सिंचाई करें और खेत में पाले पर नज़र रखें। | | | pending |
+
+## Numbers and speech
+Display text uses Western digits ("1.5°C"), which are clearer on phones. Whether Polly reads
+"0.5" naturally in Hindi, or needs words such as "शून्य दशमलव पाँच", is tested with the voice
+step; the outcome is recorded here.
