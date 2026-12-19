@@ -37,10 +37,12 @@
     "train": "tsx scripts/train.ts",
     "backtest": "tsx scripts/backtest.ts",
     "evidence:report": "tsx scripts/evidence.ts",
-    "evidence": "npm run backtest && npm run evidence:report"
+    "evidence": "npm run backtest && npm run evidence:report",
+    "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.include=packages/core/src/** --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reportsDirectory=coverage"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "tsx": "4.23.16",
     "typescript": "7.1.2",

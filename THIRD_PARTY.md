@@ -21,6 +21,7 @@ field on npm.
 | zod | MIT | Runtime validation of payloads, configuration and API responses |
 | typescript | Apache-2.0 | Type checking (development) |
 | vitest | MIT | Test runner (development) |
+| @vitest/coverage-v8 | MIT | Test coverage reports (development) |
 | tsx | MIT | Running TypeScript scripts (development) |
 | @types/node | MIT | Node.js type definitions (development) |
 | @aws-sdk/client-dynamodb, @aws-sdk/lib-dynamodb | Apache-2.0 | DynamoDB access (local and AWS) |
