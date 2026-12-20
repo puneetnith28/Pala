@@ -39,6 +39,14 @@ export interface Repo {
   recordDeviceSeen(seen: DeviceSeen): Promise<void>;
   putPrediction(prediction: Prediction): Promise<void>;
   latestPrediction(fieldId: string): Promise<Prediction | undefined>;
+  /**
+   * Atomically claims the right to send one alert, identified by `claimKey` within a field.
+   * Returns true for exactly one caller; every later or concurrent caller gets false. This
+   * is what stops two overlapping runs (two Lambda containers) from sending the same alert.
+   */
+  claimAlert(fieldId: string, claimKey: string): Promise<boolean>;
+  /** Gives a claim back after the send failed before it was recorded, so a later run may try. */
+  releaseAlertClaim(fieldId: string, claimKey: string): Promise<void>;
   putAlert(alert: Alert): Promise<void>;
   /** Alerts newest first, at most `limit`. */
   listAlerts(fieldId: string, limit: number): Promise<Alert[]>;

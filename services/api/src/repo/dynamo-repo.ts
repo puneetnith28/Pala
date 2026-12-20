@@ -1,5 +1,6 @@
 import { ConditionalCheckFailedException, DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import {
+  DeleteCommand,
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
@@ -22,6 +23,8 @@ const StoredRiskStateSchema = z.object({
 
 /** Readings expire this long after the API RECEIVED them (never based on data time). */
 export const READING_TTL_SECONDS = 7 * 24 * 3600;
+/** Alert claims only need to outlive one frost night; DynamoDB TTL then removes them. */
+export const ALERT_CLAIM_TTL_SECONDS = 3 * 24 * 3600;
 
 const KEY_FIELDS = ['PK', 'SK', 'ttl'] as const;
 const StoredReadingSchema = ReadingSchema.extend({ receivedAt: z.string() });
@@ -164,6 +167,26 @@ export function createDynamoRepo(doc: DynamoDBDocumentClient, table: string): Re
         1,
       );
       return items[0] ? PredictionSchema.parse(stripKeys(items[0])) : undefined;
+    },
+
+    async claimAlert(fieldId, claimKey) {
+      try {
+        await doc.send(
+          new PutCommand({
+            TableName: table,
+            Item: { PK: fieldPk(fieldId), SK: `CLAIM#${claimKey}`, ttl: Math.floor(Date.now() / 1000) + ALERT_CLAIM_TTL_SECONDS },
+            ConditionExpression: 'attribute_not_exists(PK)',
+          }),
+        );
+        return true;
+      } catch (err) {
+        if (err instanceof ConditionalCheckFailedException) return false;
+        throw err;
+      }
+    },
+
+    async releaseAlertClaim(fieldId, claimKey) {
+      await doc.send(new DeleteCommand({ TableName: table, Key: { PK: fieldPk(fieldId), SK: `CLAIM#${claimKey}` } }));
     },
 
     async putAlert(alert) {

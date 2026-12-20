@@ -11,6 +11,7 @@ import { GetParametersCommand, SSMClient } from '@aws-sdk/client-ssm';
 export const SSM_SECRET_NAMES = {
   DEVICE_API_KEYS: 'device-api-keys',
   ADMIN_API_KEY: 'admin-api-key',
+  READ_API_KEY: 'read-api-key',
   TELEGRAM_BOT_TOKEN: 'telegram-bot-token',
   TELEGRAM_CHAT_ID: 'telegram-chat-id',
   GEMINI_API_KEY: 'gemini-api-key',

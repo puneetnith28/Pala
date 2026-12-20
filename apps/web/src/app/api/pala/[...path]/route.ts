@@ -17,8 +17,11 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ path: strin
   }
 
   try {
+    // Server-side only: the read key never reaches the browser (no NEXT_PUBLIC_ prefix).
+    const readKey = process.env.PALA_API_READ_KEY?.trim();
     const upstream = await fetch(`${base}/${path.join('/')}${forwardedQuery(req.nextUrl.searchParams)}`, {
       cache: 'no-store',
+      headers: readKey ? { 'x-read-key': readKey } : {},
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     const headers = new Headers();

@@ -69,7 +69,7 @@ describe('scheduled prediction', () => {
   it('is an EventBridge Scheduler schedule at the configured interval, with no retries', () => {
     expect(schedule.Type).toBe('ScheduleV2');
     expect(schedule.Properties.ScheduleExpression).toEqual({ 'Fn::Sub': 'rate(${PredictionIntervalMinutes} minutes)' });
-    expect(params.PredictionIntervalMinutes).toMatchObject({ Type: 'Number', Default: 30, MinValue: 5, MaxValue: 60 });
+    expect(params.PredictionIntervalMinutes).toMatchObject({ Type: 'Number', Default: 30, MinValue: 5, MaxValue: 30 });
     expect(schedule.Properties.RetryPolicy.MaximumRetryAttempts).toBe(0);
   });
 
@@ -130,7 +130,7 @@ describe('IAM', () => {
 });
 
 describe('secrets', () => {
-  const secretParams = ['DeviceApiKeys', 'AdminApiKey', 'TelegramBotToken', 'TelegramChatId', 'GeminiApiKey'];
+  const secretParams = ['DeviceApiKeys', 'AdminApiKey', 'ReadApiKey', 'TelegramBotToken', 'TelegramChatId', 'GeminiApiKey'];
 
   it('takes every secret from a NoEcho parameter that is empty by default, or from SSM', () => {
     for (const name of secretParams) expect(params[name], name).toMatchObject({ NoEcho: true, Default: '' });
@@ -148,3 +148,53 @@ describe('secrets', () => {
     expect(new RegExp(params.SsmParameterPrefix.AllowedPattern).test('pala')).toBe(false);
   });
 });
+
+describe('storage and monitoring (production)', () => {
+  const res: Record<string, Json> = template.Resources;
+
+  it('never deletes the table or the audio bucket with the stack, and keeps table backups', () => {
+    for (const id of ['PalaTable', 'AudioBucket']) {
+      expect(res[id].DeletionPolicy).toBe('Retain');
+      expect(res[id].UpdateReplacePolicy).toBe('Retain');
+    }
+    expect(res.PalaTable.Properties.PointInTimeRecoverySpecification.PointInTimeRecoveryEnabled).toBe(true);
+  });
+
+  it('keeps voice clips in a private, encrypted, TLS-only bucket, and the deployed function uses it', () => {
+    const b = res.AudioBucket.Properties;
+    expect(b.PublicAccessBlockConfiguration).toEqual({ BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true });
+    expect(b.BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm).toBe('AES256');
+    const tls = res.AudioBucketPolicy.Properties.PolicyDocument.Statement[0];
+    expect(tls).toMatchObject({ Effect: 'Deny', Condition: { Bool: { 'aws:SecureTransport': 'false' } } });
+    expect(params.AudioStore.Default).toBe('s3');
+    expect(env.AUDIO_BUCKET).toEqual({ Ref: 'AudioBucket' });
+    expect(env.PALA_AUDIO_STORE).toEqual({ Ref: 'AudioStore' });
+  });
+
+  it('grants S3 only object get and put under audio/, plus listing that one bucket', () => {
+    const s3 = statements().filter(({ s }) => actionsOf(s).some((a) => a.startsWith('s3:')));
+    const byAction = Object.fromEntries(s3.flatMap(({ s }) => actionsOf(s).map((a) => [a, s.Resource])));
+    expect(Object.keys(byAction).sort()).toEqual(['s3:GetObject', 's3:ListBucket', 's3:PutObject']);
+    expect(byAction['s3:GetObject']).toEqual({ 'Fn::Sub': '${AudioBucket.Arn}/audio/*' });
+    expect(byAction['s3:PutObject']).toEqual({ 'Fn::Sub': '${AudioBucket.Arn}/audio/*' });
+    expect(byAction['s3:ListBucket']).toEqual({ 'Fn::GetAtt': ['AudioBucket', 'Arn'] });
+  });
+
+  it('logs to groups with a retention, and the access log carries no headers or bodies', () => {
+    expect(fn.LoggingConfig.LogGroup).toEqual({ Ref: 'ApiFnLogs' });
+    for (const id of ['ApiFnLogs', 'ApiAccessLogs']) expect(res[id].Properties.RetentionInDays).toEqual({ Ref: 'LogRetentionDays' });
+    const format: string = res.Api.Properties.AccessLogSettings.Format;
+    expect(format).not.toMatch(/header|requestBody|querystring|authorizer/i);
+  });
+
+  it('alarms on logged errors, failed invocations, and (live sensor) a schedule that stopped running', () => {
+    expect(res.ErrorLogMetric.Properties.FilterPattern).toBe('{ $.level = "error" }');
+    expect(res.ScheduledRunMetric.Properties.FilterPattern).toBe('{ $.msg = "scheduled prediction ran" }');
+    expect(readFileSync('services/api/src/lambda.ts', 'utf8')).toContain("log.info('scheduled prediction ran')");
+    expect(res.FunctionErrorAlarm.Properties.MetricName).toBe('Errors');
+    // The heartbeat period must hold at least two runs at the longest allowed interval.
+    expect(res.ScheduleHeartbeatAlarm.Properties.Period).toBeGreaterThanOrEqual(2 * params.PredictionIntervalMinutes.MaxValue * 60);
+    expect(res.ScheduleHeartbeatAlarm).toMatchObject({ Condition: 'LiveSensor', Properties: { TreatMissingData: 'breaching', ComparisonOperator: 'LessThanThreshold' } });
+  });
+});
+

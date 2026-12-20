@@ -11,7 +11,7 @@ export function createGetAudioHandler(cache: AudioCache): Handler {
   return async (event) => {
     const key = (event.pathParameters?.key ?? '').replace(/\.mp3$/, '');
     if (!AUDIO_KEY.test(key)) return errorResult(400, 'invalid audio key');
-    const audio = cache.read(key);
+    const audio = await cache.read(key);
     if (!audio) return errorResult(404, 'audio not found');
     return {
       statusCode: 200,

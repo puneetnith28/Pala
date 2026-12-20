@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SYSTEM_PROMPT, createAlertDrafter, createModel, loadAdvisories } from '@pala/agent';
 import { type Config, type Logger, findSite, parseSites, thresholdsFor } from '@pala/core';
-import { type Sender, createAudioCache, createDeadLetterLog, createDryRunSender, createPlaceholderSynthesizer, createSpeechSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
+import { type AudioCache, type DeadLetterLog, type Sender, createAudioCache, createDeadLetterLog, createDryRunSender, createPlaceholderSynthesizer, createSpeechSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
 import { demoSendGuardFor } from './delivery-setup';
 import { loadPredictionSetup } from './prediction-setup';
 import type { Repo } from './repo/repo';
@@ -57,6 +57,13 @@ export function composeProduct(opts: {
    * placeholder: always the tone (sam local, whose dummy credentials cannot call Polly).
    */
   speech?: 'auto' | 'placeholder';
+  /**
+   * Where failed sends are recorded. Default: an NDJSON file under varDir. The Lambda passes a
+   * log-based one, because its /tmp disappears with the container.
+   */
+  deadLetter?: DeadLetterLog;
+  /** Where clips are kept. Default: a directory under varDir. The deployed Lambda passes S3. */
+  audioCache?: AudioCache;
   /** Empties the store; offered only for the in-memory store, so a demo reset never wipes a table. */
   clearStore?: () => Promise<void>;
 }): Product {
@@ -82,8 +89,8 @@ export function composeProduct(opts: {
       drafter: createAlertDrafter({ table, systemPrompt: SYSTEM_PROMPT, model: llm }),
       sender,
       synth: opts.speech === 'placeholder' ? createPlaceholderSynthesizer(paths.placeholderPath) : createSpeechSynthesizer({ region: config.pollyRegion, placeholderPath: paths.placeholderPath }),
-      cache: createAudioCache(join(paths.varDir, 'audio')),
-      deadLetter: createDeadLetterLog(join(paths.varDir, 'dead-letter.ndjson')),
+      cache: opts.audioCache ?? createAudioCache(join(paths.varDir, 'audio')),
+      deadLetter: opts.deadLetter ?? createDeadLetterLog(join(paths.varDir, 'dead-letter.ndjson')),
       traceStore: createMemoryTraceStore(),
       demoSendGuard,
     },

@@ -164,6 +164,7 @@ export function createLocalRuntime(opts: {
     deviceKeys: config.deviceKeys,
     defaultFieldId: config.fieldId,
     adminApiKey: config.adminApiKey,
+    readApiKey: config.readApiKey,
     now,
     log,
     traceStore: alerting?.traceStore,

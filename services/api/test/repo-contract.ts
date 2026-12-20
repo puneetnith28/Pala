@@ -67,6 +67,17 @@ export function repoContract(name: string, makeRepo: () => Promise<Repo>): void 
       expect(limited.map((r) => r.tempC)).toEqual([1, 2]);
     });
 
+    it('grants an alert claim once, so two concurrent runs cannot both send the same alert', async () => {
+      const repo = await makeRepo();
+      const results = await Promise.all([repo.claimAlert('field-c', '2026-12-19|alert|WATCH|2026-12-19T15:00'), repo.claimAlert('field-c', '2026-12-19|alert|WATCH|2026-12-19T15:00')]);
+      expect(results.sort()).toEqual([false, true]);
+      expect(await repo.claimAlert('field-c', '2026-12-19|escalation|DANGER|2026-12-19T16:00')).toBe(true);
+      expect(await repo.claimAlert('field-d', '2026-12-19|alert|WATCH|2026-12-19T15:00')).toBe(true);
+      expect(await repo.listAlerts('field-c', 10)).toEqual([]); // claims are not alerts
+      await repo.releaseAlertClaim('field-c', '2026-12-19|alert|WATCH|2026-12-19T15:00');
+      expect(await repo.claimAlert('field-c', '2026-12-19|alert|WATCH|2026-12-19T15:00')).toBe(true);
+    });
+
     it('returns no readings for an empty window (from after to), as a daytime run before sunset asks', async () => {
       const repo = await makeRepo();
       await repo.putReadingIdempotent(reading('dev-e', '2026-12-19T13:01:00.000Z', 1));

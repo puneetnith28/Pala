@@ -1,0 +1,224 @@
+# Deploying Pala to AWS
+
+**Status (20 December 2026): not deployed.** The deployment was authorised, but the only AWS
+identity on the build machine (`polly-project-user`) can call Polly and list Bedrock models, and
+nothing else. CloudFormation, IAM, Lambda, API Gateway, DynamoDB, S3, Scheduler and SSM all
+answered `AccessDenied` ([evidence](evidence/aws/deployment-blocked.md)). No stack, function,
+table, bucket, schedule or parameter was created. Everything below is ready, but none of it has
+run against AWS.
+
+## What gets created
+
+One CloudFormation stack from `template.yaml`, named `pala-prod` here. The deployer policy
+expects the name to start with `pala-`.
+
+| Resource | Purpose | Kept when the stack is deleted? |
+|---|---|---|
+| HTTP API (API Gateway) | The HTTPS front door. Throttled at burst 20 and 10 requests per second. The access log records no headers, query strings or bodies, but it does record client IP addresses (personal data, kept 30 days) | No |
+| Lambda `pala-prod-api` (Node 22, 512 MB, 30 s) | The whole product: ingest, prediction, alerting, Polly, delivery and the read routes | No |
+| DynamoDB table `pala` | Readings (7-day TTL), predictions, alerts, risk state and alert claims (3-day TTL). On-demand, with point-in-time recovery, encrypted at rest with DynamoDB's default AWS-owned key | **Yes** (`DeletionPolicy: Retain`) |
+| S3 bucket `pala-prod-audiobucket-…` | Voice clips for the dashboard player. Private, SSE-S3, TLS only; clips expire after 30 days | **Yes** |
+| EventBridge Scheduler `pala-prod-prediction` | A prediction every 30 min. **Enabled only with `DataMode=live`** | No |
+| Log groups `/aws/lambda/pala-prod-api` and `/aws/apigateway/pala-prod-access` | 30-day retention | No |
+| Metric filters and 3 alarms | Error log lines, Lambda errors, and a scheduled-run heartbeat (live only) | No |
+| SNS topic (only with `AlarmEmail`) | Alarm email | No |
+
+The table name `pala` is fixed. If the account and region already hold a table with that name,
+stack creation fails and changes nothing. It never takes over an existing table.
+
+Because the table is retained, **a failed first deploy leaves the new, empty `pala` table
+behind**, and the next deploy then fails on its name. Check that it is empty
+(`aws dynamodb scan --table-name pala --select COUNT`), delete it by hand, then deploy again.
+Nothing automated deletes it.
+
+## Production readiness: what the code does now
+
+| Concern | Status | Where |
+|---|---|---|
+| Read routes were public | **Fixed for the API.** Every GET except `/health` needs `x-read-key`, and the Lambda refuses to start without a `READ_API_KEY` of at least 16 characters. The dashboard's server adds the key, so it never reaches the browser. **The dashboard itself stays public:** anyone who can open its URL sees what it shows (status, alerts, clips, agent trace). Put access control in front of the dashboard host if that data must be private | `services/api/src/app.ts`, `lambda.ts`, `apps/web/src/app/api/pala/[...path]/route.ts` |
+| Secrets | Stored as SSM SecureString parameters under `/pala/`. The function's role reads them at cold start, with `ssm:GetParameters` on that path only | `template.yaml`, `services/api/src/secrets.ts` |
+| Least-privilege IAM | DynamoDB: 5 item actions on the table (`DeleteItem` only gives back an alert claim). S3: get and put on `audio/*`, and list on the bucket. Polly: `SynthesizeSpeech` in one region. SSM: the prefix only. Bedrock: only when chosen. A test checks that no action is a wildcard | `services/api/test/template.test.ts` |
+| Persistent store | `REPO: ddb` is fixed in the template, so the Lambda never uses the memory store | `template.yaml` |
+| Duplicate alerts from overlapping runs | **Fixed.** Each alert first takes a "claim": a conditional DynamoDB write keyed by night, message kind, level and 10-minute window. Only the run that wins the claim drafts and sends. If drafting, sending or recording throws, the claim is given back, so the next run can send. If the Lambda is killed mid-send (a timeout), the claim stays, and the alert waits for the next run in a new window: up to 30 minutes late, not lost. Tested with two concurrent runs, a failed write, and against DynamoDB Local | `services/api/src/services/alerting.ts`, `repo/dynamo-repo.ts` |
+| Ephemeral files | **Fixed.** Clips go to S3 and dead letters to CloudWatch as error log lines. `/tmp` holds only the forecast cache, which is safe to lose | `services/api/src/lambda.ts` |
+| Failures reported as success | A failed prediction run fails the invocation, which the Lambda `Errors` alarm counts. A failure in alerting does not fail the invocation (the prediction is kept), but it is logged as an error, which `ErrorLogAlarm` counts. Failed sends are stored as `failed`, with a status per channel | `runtime.ts`, `alerting.ts` |
+| CORS | Only localhost origins get CORS headers. The hosted dashboard calls the API from its server, so no browser on another site can read the API | `services/api/src/http/responses.ts` |
+| Simulated, replay and real data | Every response, and the dashboard, carries the data-mode badge | [PROVENANCE.md](PROVENANCE.md) |
+
+## Step 1: create a deployer identity (you)
+
+Attach [deploy/deployer-policy.json](deploy/deployer-policy.json) to a new IAM user or role, after
+replacing `REGION` and `ACCOUNT_ID`. The policy is scoped to `pala-*` names, the `pala` table,
+`/pala/*` parameters and the SAM artifacts bucket.
+
+**The policy is untested:** no identity here could simulate it or try it. If a deploy fails with
+`AccessDenied`, the stack events name the missing action.
+
+**Treat this identity as admin-equivalent.** It must create roles for the function and the
+schedule and put inline policies on them (`iam:PutRolePolicy` on `pala-*`), and it can create and
+invoke `pala-*` functions. Together these let it give a function any permission. Attaching managed
+policies is limited to `AWSLambdaBasicExecutionRole`, but that does not close the inline path.
+Use it only for deploys, keep its keys off shared machines, and disable it between deploys.
+
+Give the identity its own CLI profile, for example `pala-deploy`. Leave the existing `default`
+profile as it is.
+
+## Step 2: store the secrets in SSM
+
+Generate a read key, then store each secret. These commands keep values out of shell history and
+command-line arguments:
+
+```bash
+export AWS_PROFILE=pala-deploy AWS_REGION=us-east-1
+put() { printf '%s' "$2" | aws ssm put-parameter --name "/pala/$1" --type SecureString --value file:///dev/stdin --overwrite >/dev/null && echo "stored /pala/$1"; }
+put read-api-key "$(openssl rand -hex 24)"
+read -rsp 'admin key (16+ chars): ' v; echo; put admin-api-key "$v"
+read -rsp 'device keys (deviceId:key,...): ' v; echo; put device-api-keys "$v"
+unset v
+# Only for DeliveryMode=live, which needs separate approval: telegram-bot-token, telegram-chat-id.
+```
+
+The dashboard host also needs the read key. Read it back once and paste it into the host's secret
+settings:
+
+```bash
+aws ssm get-parameter --name /pala/read-api-key --with-decryption --query Parameter.Value --output text
+```
+
+## Step 3: deploy
+
+```bash
+npm ci && npm run build:lambda && sam build
+sam deploy --stack-name pala-prod --resolve-s3 --capabilities CAPABILITY_IAM \
+  --parameter-overrides DataMode=simulated DeliveryMode=dry-run LlmProvider=template
+```
+
+These are the safe defaults: no schedule, no Telegram sends, and the template drafter.
+
+- **Alarm email:** add `AlarmEmail=you@example.com`, then confirm the SNS email that follows.
+- **Live data:** `DataMode=live` enables the schedule. Use it only once a real probe is posting,
+  because readings posted in live mode are badged **LIVE SENSOR** on the dashboard.
+
+**Replaying a night on the deployed table.** Alert claims are keyed by the night's data time and
+kept for 3 days. Re-running the same simulated or replayed night against the deployed table within
+3 days therefore sends no alerts the second time (each is refused as a duplicate). Use a new night.
+
+**Test data.** Verification posts a few readings. A `simulated` stack badges them SIMULATED,
+which is accurate. A `live` stack would badge any test reading LIVE SENSOR. So verify on
+`simulated` first, then switch to `live`, which is a one-parameter change.
+
+## Step 4: verify (each check needs real AWS output)
+
+Set `API` to the stack's `ApiUrl` output and `RK` to the read key.
+
+| # | Check | Command or method | Proves |
+|---|---|---|---|
+| 1 | The stack is complete | `aws cloudformation describe-stacks --stack-name pala-prod --query 'Stacks[0].StackStatus'` | The resources exist |
+| 2 | HTTPS health | `curl -s $API/health` | API Gateway reaches the Lambda |
+| 3 | Direct API reads need the key | `curl -o /dev/null -w '%{http_code}' $API/status` returns 401; with `-H "x-read-key: $RK"` it returns 200 | Reads are authenticated |
+| 4 | SSM through IAM | The cold-start log line `lambda ready` shows `filledFromParameterStore` of 3 or more | The secrets path works |
+| 5 | Ingest | `curl -X POST $API/readings -H 'x-api-key: <device key>' -H 'content-type: application/json' -d @reading.json` returns 202 | Writes work |
+| 6 | Real DynamoDB | `aws dynamodb query --table-name pala --key-condition-expression 'PK = :p' --expression-attribute-values '{":p":{"S":"DEV#<deviceId>"}}'` shows the reading | Data persists |
+| 7 | Alert and claim | After a warned simulated night, the field has `A#` and `CLAIM#` items | De-duplication works on AWS |
+| 8 | Polly from the Lambda | The alert's `voice` is `Kajal` and `placeholderAudio` is false | The Polly IAM statement works |
+| 9 | S3 clip | `curl -H "x-read-key: $RK" $API/audio/<audioRef>.mp3` returns 200 `audio/mpeg`, and the object is in the bucket | Audio is durable |
+| 10 | Dry run | Every alert has `delivery: dry-run` | Nothing was sent to Telegram |
+| 11 | Schedule (live only) | `aws scheduler get-schedule --name pala-prod-prediction` shows ENABLED. The log has `scheduled prediction ran` lines about 30 min apart, **with no manual invoke** | The scheduler itself runs |
+| 12 | Alarms | `aws cloudwatch describe-alarms --query "MetricAlarms[?starts_with(AlarmName, 'pala-prod')].[AlarmName,StateValue]"` lists 3 alarms (2 when not live) | Monitoring is in place |
+| 13 | No secrets in logs | Search the function log for the first characters of each secret value. It finds nothing | Redaction works |
+| 14 | Dashboard | The hosted URL shows data from `$API`, and the browser's network tab shows no `x-read-key` | No secrets on the client side |
+| 15 | Bedrock | Not tried: inference is refused for this account ([evidence](evidence/aws/bedrock-access.md)), so the template drafter stays | The AI status is reported accurately |
+
+## Dashboard hosting
+
+The dashboard is a Next.js 16 server app. Its proxy and demo routes need a server, so static S3
+hosting is not enough. There are two options:
+
+- **AWS Amplify Hosting.** It needs a console session or a GitHub connection, which only you can
+  authorise. Whether Amplify supports Next.js 16 is **unknown**; it was not checked.
+- **Any Node host with HTTPS.** Set the server-only variables `PALA_API_URL=$API` and
+  `PALA_API_READ_KEY=<read key>`, plus `DEMO_ACCESS_KEY` if you want the demo controls.
+
+Either way, you need to take an account action.
+
+## Operations
+
+### Disable the schedule (stop all wall-clock runs)
+
+Redeploy with `DataMode=simulated`. The schedule stays defined but is set to DISABLED, and the
+template stays in charge:
+
+```bash
+sam deploy --stack-name pala-prod --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides DataMode=simulated DeliveryMode=dry-run LlmProvider=template
+aws scheduler get-schedule --name pala-prod-prediction --query State   # DISABLED
+```
+
+Use this instead of editing the schedule in the console: the next deploy would undo a console
+change.
+
+### Roll back
+
+- **A failed update** rolls back by itself. `aws cloudformation describe-stack-events --stack-name pala-prod` shows why it failed.
+- **An earlier version:** check out that commit, run `npm run build:lambda && sam build`, then
+  run the same `sam deploy`.
+- **Deleting the stack keeps the table and the audio bucket** (`Retain`). A re-deploy after a
+  delete then fails on the existing table name. Import the table, or delete it deliberately, by
+  hand. Nothing in this repository deletes the table.
+- **Point-in-time recovery** restores the table to any second in the last 35 days, into a new
+  table:
+  `aws dynamodb restore-table-to-point-in-time --source-table-name pala --target-table-name pala-restore --use-latest-restorable-time`.
+
+### What happens when a scheduled run fails
+
+- The invocation fails and its error is logged, so `FunctionErrorAlarm` and `ErrorLogAlarm` fire.
+- The schedule does not retry (`MaximumRetryAttempts: 0`), because a retry would duplicate the
+  next run.
+- The next run, 30 minutes later, starts fresh and re-sends the newest failed alert of the night.
+- If runs stop altogether, the heartbeat alarm fires within an hour.
+- The heartbeat counts scheduled runs that finished without throwing, including a run that found
+  nothing new to store. It shows that the schedule fires and the run completes; it does not show
+  that an alert was sent.
+- Right after a live deploy, the heartbeat alarm shows ALARM until the first scheduled run (no
+  data counts as missing runs).
+
+### Monitoring commands
+
+```bash
+sam logs --stack-name pala-prod --name ApiFn --tail
+aws logs filter-log-events --log-group-name /aws/lambda/pala-prod-api --filter-pattern '{ $.level = "error" }'
+aws logs filter-log-events --log-group-name /aws/lambda/pala-prod-api --filter-pattern '"delivery dead letter"'
+aws logs filter-log-events --log-group-name /aws/lambda/pala-prod-api --filter-pattern '"scheduled prediction ran"'
+aws scheduler get-schedule --name pala-prod-prediction --query State
+```
+
+## Monthly cost estimate (one field, us-east-1, no free tier assumed)
+
+Assumptions:
+
+- One probe posts once a minute: 43,800 requests a month.
+- The schedule runs every 30 min, all month: 1,488 runs.
+- One dashboard is open 2 hours a day, polling about 4 routes every 30 s: about 29,000 requests.
+- That makes about 75,000 Lambda invocations, averaging 0.5 s at 512 MB.
+- About 180 voice alerts of 300 characters each.
+- About 0.1 GB of logs.
+
+Prices come from the AWS pricing pages, read on 20 December 2026. Prices marked † were taken
+from a worked example on the page rather than its rate table, so check them before relying on
+them.
+
+| Service | Price used | Estimate |
+|---|---|---|
+| API Gateway HTTP API | $1.00 per million requests † | $0.08 |
+| Lambda | $0.20 per million requests †; $0.0000166667 per GB-second | $0.33 |
+| DynamoDB on-demand | $0.625 per million writes †, $0.125 per million reads †, $0.25 per GB-month †, PITR $0.20 per GB-month † | about $0.20 |
+| Polly neural | $16.00 per million characters | about $0.86 |
+| CloudWatch | Logs $0.50 per GB ingested †; 2 custom metrics at $0.30 †; 3 alarms at $0.10 † | about $1.00 |
+| EventBridge Scheduler | $1.00 per million invocations † | under $0.01 |
+| S3 (clips) | Price not confirmed from the page; a few MB of clips | under $0.05 |
+| SSM Standard parameters, KMS key `aws/ssm` | Not checked; expected to be negligible at this volume | about $0 |
+| **Backend total** | | **about $2.50 a month** |
+| Dashboard hosting | Amplify plans cost $0, $20 or $45 a month, with compute overage at $0.016 per GB-hour; per-request prices not confirmed | $0 to $20 or more |
+
+There is no NAT gateway, RDS or EC2. The largest cost risk is abuse of the public API. The
+throttle caps it at 10 requests per second: at most about 26 million requests a month, which
+would cost about $26 in API Gateway and about $16 in Lambda (requests plus 0.05 s each at 512 MB).

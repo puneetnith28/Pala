@@ -42,16 +42,18 @@ interface HttpEvent {
 | Method and path | Handler | Auth | Success | Purpose |
 |---|---|---|---|---|
 | `POST /readings` | ingestReading | device key (`x-api-key`) | 202 stored, 200 duplicate | Accept one reading |
-| `GET /readings?deviceId&from&to&limit` | getReadings | none (local) | 200 | Readings in a window, ascending |
-| `GET /readings/latest?deviceId&limit` | getLatestReadings | none (local) | 200 | Newest N readings, ascending |
-| `GET /devices/{deviceId}/health` | getDeviceHealth | none (local) | 200 | Stale / ok, last seen |
-| `GET /predictions/latest?fieldId` | getLatestPrediction | none (local) | 200, 404 | Tonight's latest prediction |
-| `GET /alerts?fieldId&limit` | getAlerts | none (local) | 200 | Alert history, newest first |
+| `GET /readings?deviceId&from&to&limit` | getReadings | read key (`x-read-key`) when set | 200 | Readings in a window, ascending |
+| `GET /readings/latest?deviceId&limit` | getLatestReadings | read key (`x-read-key`) when set | 200 | Newest N readings, ascending |
+| `GET /devices/{deviceId}/health` | getDeviceHealth | read key (`x-read-key`) when set | 200 | Stale / ok, last seen |
+| `GET /predictions/latest?fieldId` | getLatestPrediction | read key (`x-read-key`) when set | 200, 404 | Tonight's latest prediction |
+| `GET /alerts?fieldId&limit` | getAlerts | read key (`x-read-key`) when set | 200 | Alert history, newest first |
 | `POST /admin/run-prediction` | runPrediction | admin key (`x-admin-key`) | 200 | Manual prediction run (demo) |
 | `GET /health` | liveness | none | 200 | Process is up |
 
-The read endpoints are open on the local machine only. Before deployment they move behind
-authentication (see the deployment notes); this is recorded as a known gap, not a feature.
+Every GET except `/health` (the routes above, plus `/status`, `/forecast`, `/advisories`,
+`/agent/trace/latest` and `/audio/{key}`) needs `x-read-key` when `READ_API_KEY` is set; a missing or wrong key gets
+401. Locally the key is optional. The Lambda refuses to start without one, so a deployed API never
+has open reads. The dashboard's server sends the key (`PALA_API_READ_KEY`); the browser never sees it.
 
 ## Errors
 Every error body is `{ "error": string | object }` with these status codes:
@@ -136,8 +138,9 @@ Notes:
   deployment. Running it locally deploys nothing.
 - The Lambda (`services/api/src/lambda.ts`) builds the same product as `npm run dev`
   (`services/api/src/compose.ts`). Its files sit in the package (`npm run build:lambda` copies
-  `data/sites.json`, the models, the advisories and the placeholder tone); it writes only under
-  `/tmp/pala`. An HTTP request waits for any prediction run it started, because Lambda freezes
+  `data/sites.json`, the models, the advisories and the placeholder tone); clips go to the
+  S3 bucket (`AUDIO_BUCKET`), dead letters to the log as error lines, and only the forecast cache
+  to `/tmp/pala`. `sam local` uses `AudioStore=tmp` instead, because it has no real S3. An HTTP request waits for any prediction run it started, because Lambda freezes
   the container when the handler returns.
 - The schedule sends `{"pala":"run-prediction"}` (`events/scheduled-prediction.json`). It is
   enabled only with `DataMode=live`; a simulated or replayed stack skips the event, because those

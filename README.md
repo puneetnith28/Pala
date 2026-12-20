@@ -120,7 +120,10 @@ how each part maps to AWS.
 
 ### Deployment: not yet deployed
 
-**`sam deploy` has not been run. No Pala stack, function, table or schedule exists in AWS.**
+**`sam deploy` has not been run. No Pala stack, function, table or schedule exists in AWS.** A
+deployment was authorised on 20 December 2026 but is blocked: the build machine's AWS identity
+may not use CloudFormation, IAM, Lambda, API Gateway, DynamoDB, S3, Scheduler or SSM
+([evidence](docs/evidence/aws/deployment-blocked.md)).
 `template.yaml` is ready for a deployment and runs locally under `sam local`
 ([evidence](docs/evidence/aws/sam-full-product.md)):
 
@@ -132,7 +135,7 @@ how each part maps to AWS.
 - **An EventBridge Scheduler schedule** runs a prediction every `PredictionIntervalMinutes` (30).
   It is enabled only with `DataMode=live`; simulated and replayed nights run on data time.
 - **Least-privilege IAM.**
-  - DynamoDB: `GetItem`, `PutItem`, `UpdateItem` and `Query` on the table.
+  - DynamoDB: `GetItem`, `PutItem`, `UpdateItem`, `DeleteItem` (only to give back an alert claim) and `Query` on the table.
   - Polly: `SynthesizeSpeech` in `PollyRegion`.
   - SSM: `GetParameters` under the secrets prefix.
   - Bedrock, only with `LlmProvider=bedrock`: invoke on the `global.anthropic.claude-sonnet-4-6`
@@ -140,18 +143,20 @@ how each part maps to AWS.
     never run ([evidence](docs/evidence/aws/bedrock-access.md)).
 - **Secrets are never in the template.** By default (`SecretsSource=ssm`) the function reads
   SecureString parameters at cold start: `/pala/device-api-keys`, `/pala/admin-api-key`,
-  `/pala/telegram-bot-token`, `/pala/telegram-chat-id` and `/pala/gemini-api-key`, each only if
-  used. The NoEcho parameters exist for `sam local`. A value passed that way lands in the
+  `/pala/read-api-key` (required), `/pala/telegram-bot-token`, `/pala/telegram-chat-id` and
+  `/pala/gemini-api-key`, each only if used. The NoEcho parameters exist for `sam local`. A value passed that way lands in the
   function's environment, so do not use them for a real deployment.
 
-The intended steps, which are untested:
+- **Production hardening.**
+  - Every GET except `/health` needs a read key (`x-read-key`), which only the dashboard's server
+    holds.
+  - Overlapping runs cannot send the same alert twice: a conditional DynamoDB write decides.
+  - Voice clips go to a private S3 bucket, and dead letters to CloudWatch Logs.
+  - The table and the bucket survive a stack delete, and the table has point-in-time recovery.
+  - There are alarms on logged errors, failed invocations and a stopped schedule.
 
-1. Create the SecureString parameters.
-2. Run `npm run build:lambda && sam build`.
-3. Run `sam deploy --guided`.
-
-Before relying on a deployment, check the open items in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). In
-particular, the audio cache needs durable storage.
+How to deploy, verify, roll back and monitor, and the monthly cost estimate (about $2.50 for
+the backend): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). None of it has run against AWS.
 
 ### Real, simulated and replayed
 

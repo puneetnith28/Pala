@@ -3,8 +3,9 @@ Transform: AWS::Serverless-2016-10-31
 Description: >
   Pala: API Gateway HTTP API + one Lambda function running the whole product (ingest, prediction,
   Hindi alert drafting, Polly speech, Telegram delivery, dashboard routes), with an EventBridge
-  Scheduler schedule for wall-clock prediction runs. Used today with `sam local start-api`; it has
-  not been deployed. Every default is the safe one: simulated data, dry-run delivery, template
+  Scheduler schedule for wall-clock prediction runs, a private S3 bucket for voice clips, and
+  CloudWatch logs, metrics and alarms. Run locally with `sam local start-api`; see
+  docs/DEPLOYMENT.md for deploying. Every default is the safe one: simulated data, dry-run delivery, template
   drafter, secrets from SSM Parameter Store.
 
 Parameters:
@@ -42,8 +43,10 @@ Parameters:
     Type: Number
     Default: 30
     MinValue: 5
-    MaxValue: 60
-    Description: Minutes between scheduled prediction runs (live sensor mode only).
+    MaxValue: 30
+    Description: >
+      Minutes between scheduled prediction runs (live sensor mode only). At most 30, so the hourly
+      heartbeat alarm always expects at least two runs.
   SecretsSource:
     Type: String
     Default: ssm
@@ -57,8 +60,8 @@ Parameters:
     Default: /pala/
     AllowedPattern: '^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*/$'
     Description: >
-      Parameter Store path holding device-api-keys, admin-api-key, telegram-bot-token,
-      telegram-chat-id and gemini-api-key (each optional; only the ones in use are needed).
+      Parameter Store path holding device-api-keys, admin-api-key, read-api-key (required),
+      telegram-bot-token, telegram-chat-id and gemini-api-key (the others only when used).
   DeviceApiKeys:
     Type: String
     NoEcho: true
@@ -69,6 +72,11 @@ Parameters:
     NoEcho: true
     Default: ''
     Description: SecretsSource=parameters only. Key for the admin and demo routes.
+  ReadApiKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: SecretsSource=parameters only. Key every GET route except /health requires (x-read-key); the dashboard's server sends it.
   TelegramBotToken:
     Type: String
     NoEcho: true
@@ -88,11 +96,31 @@ Parameters:
     Type: String
     Default: ''
     Description: DynamoDB Local endpoint for sam local; leave empty for real DynamoDB.
+  AudioStore:
+    Type: String
+    Default: s3
+    AllowedValues: [s3, tmp]
+    Description: >
+      s3 (for deployment): voice clips in AudioBucket, so any container can serve any clip to the
+      dashboard. tmp (sam local, which has no real S3): the container's /tmp.
+  AlarmEmail:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    Description: >
+      Optional. An address for alarm notifications (SNS sends a confirmation email first). Empty:
+      the alarms exist and show in the CloudWatch console, but notify nobody.
+  LogRetentionDays:
+    Type: Number
+    Default: 30
+    AllowedValues: [7, 14, 30, 60, 90]
+    Description: How long CloudWatch Logs keeps function and API access logs.
 
 Conditions:
   LiveSensor: !Equals [!Ref DataMode, live]
   UseBedrock: !Equals [!Ref LlmProvider, bedrock]
   SecretsFromSsm: !Equals [!Ref SecretsSource, ssm]
+  HasAlarmEmail: !Not [!Equals [!Ref AlarmEmail, '']]
 
 Globals:
   Function:
@@ -104,8 +132,12 @@ Globals:
     MemorySize: 512
 
 Resources:
+  # Alert history is the product's record of what farmers were told: deleting or replacing the
+  # stack never deletes the table (remove it by hand if that is ever really wanted).
   PalaTable:
     Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       TableName: pala
       BillingMode: PAY_PER_REQUEST
@@ -118,6 +150,59 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: ttl
         Enabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  # Voice clips, served to the dashboard by key. Private (no public access of any kind), encrypted,
+  # TLS only. Clips are content-addressed and can be re-synthesised, so they expire after 30 days.
+  AudioBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireClips
+            Status: Enabled
+            Prefix: audio/
+            ExpirationInDays: 30
+
+  AudioBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref AudioBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: TlsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [!GetAtt AudioBucket.Arn, !Sub '${AudioBucket.Arn}/*']
+            Condition:
+              Bool: { aws:SecureTransport: 'false' }
+
+  ApiFnLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-api'
+      RetentionInDays: !Ref LogRetentionDays
+
+  ApiAccessLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/apigateway/${AWS::StackName}-access'
+      RetentionInDays: !Ref LogRetentionDays
 
   Api:
     Type: AWS::Serverless::HttpApi
@@ -127,12 +212,19 @@ Resources:
       DefaultRouteSettings:
         ThrottlingBurstLimit: 20
         ThrottlingRateLimit: 10
+      # No headers, query strings or bodies: keys and readings never reach the access log.
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogs.Arn
+        Format: '{"requestId":"$context.requestId","ip":"$context.identity.sourceIp","time":"$context.requestTime","route":"$context.routeKey","path":"$context.path","status":"$context.status","latencyMs":"$context.integrationLatency","error":"$context.integrationErrorMessage"}'
 
   ApiFn:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: services/api/dist/
       Handler: lambda.handler
+      FunctionName: !Sub '${AWS::StackName}-api'
+      LoggingConfig:
+        LogGroup: !Ref ApiFnLogs
       Environment:
         Variables:
           REPO: ddb
@@ -152,16 +244,19 @@ Resources:
           # Empty unless SecretsSource=parameters; a value set here wins over SSM.
           DEVICE_API_KEYS: !Ref DeviceApiKeys
           ADMIN_API_KEY: !Ref AdminApiKey
+          READ_API_KEY: !Ref ReadApiKey
           TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
           TELEGRAM_CHAT_ID: !Ref TelegramChatId
           GEMINI_API_KEY: !Ref GeminiApiKey
+          PALA_AUDIO_STORE: !Ref AudioStore
+          AUDIO_BUCKET: !Ref AudioBucket
       Policies:
-        # Exactly the item operations services/api/src/repo/dynamo-repo.ts sends; the table is
-        # created and configured by scripts, not by the function.
+        # Exactly the item operations services/api/src/repo/dynamo-repo.ts sends (DeleteItem only
+        # gives back an alert claim after a failed send); the function never configures the table.
         - Statement:
             - Sid: TableItems
               Effect: Allow
-              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query]
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:Query]
               Resource: !GetAtt PalaTable.Arn
         # SynthesizeSpeech has no resource-level permissions (only lexicons), so the resource is *;
         # the region condition keeps it to the configured Polly region.
@@ -173,6 +268,17 @@ Resources:
               Condition:
                 StringEquals:
                   aws:RequestedRegion: !Ref PollyRegion
+        # Clips under audio/ only. ListBucket lets S3 answer 404 (not 403) for a clip not yet made,
+        # which the cache reads as "not cached"; any other failure is an error.
+        - Statement:
+            - Sid: AudioClips
+              Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub '${AudioBucket.Arn}/audio/*'
+            - Sid: AudioBucketList
+              Effect: Allow
+              Action: s3:ListBucket
+              Resource: !GetAtt AudioBucket.Arn
       Events:
         Proxy:
           Type: HttpApi
@@ -180,6 +286,8 @@ Resources:
         PredictionSchedule:
           Type: ScheduleV2
           Properties:
+            # A fixed name, so the schedule can be found (and disabled) by name; see docs/DEPLOYMENT.md.
+            Name: !Sub '${AWS::StackName}-prediction'
             Description: Wall-clock prediction run for a live sensor (simulated and replay nights run on data time).
             ScheduleExpression: !Sub 'rate(${PredictionIntervalMinutes} minutes)'
             State: !If [LiveSensor, ENABLED, DISABLED]
@@ -241,6 +349,82 @@ Resources:
                 aws:RequestedRegion: unspecified
                 bedrock:InferenceProfileArn: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-4-6'
 
+  # Monitoring. Every error the code logs ("level":"error": a failed run, a dead letter, a 500)
+  # is counted; Lambda errors cover failed invocations, including a failed scheduled run; the
+  # heartbeat catches a live stack whose schedule stopped running.
+  ErrorLogMetric:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ApiFnLogs
+      FilterPattern: '{ $.level = "error" }'
+      MetricTransformations:
+        - { MetricNamespace: Pala, MetricName: ErrorLogLines, MetricValue: '1', DefaultValue: 0 }
+
+  ScheduledRunMetric:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ApiFnLogs
+      FilterPattern: '{ $.msg = "scheduled prediction ran" }'
+      MetricTransformations:
+        - { MetricNamespace: Pala, MetricName: ScheduledRuns, MetricValue: '1', DefaultValue: 0 }
+
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlarmEmail
+    Properties:
+      Subscription: [{ Protocol: email, Endpoint: !Ref AlarmEmail }]
+
+  ErrorLogAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Pala logged an error (failed run, dead letter or server error). Search the function log for "level":"error".
+      Namespace: Pala
+      MetricName: ErrorLogLines
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref AWS::NoValue]
+
+  FunctionErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The Pala function failed an invocation (including a scheduled prediction run).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref ApiFn }]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref AWS::NoValue]
+
+  # Live sensor only: no "scheduled prediction ran" line for an hour means frost could go unwarned.
+  ScheduleHeartbeatAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: LiveSensor
+    Properties:
+      AlarmDescription: No successful scheduled prediction run in the last hour (schedule disabled, failing, or not invoking).
+      Namespace: Pala
+      MetricName: ScheduledRuns
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: !If [HasAlarmEmail, [!Ref AlarmTopic], !Ref AWS::NoValue]
+
 Outputs:
   ApiUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  AudioBucketName:
+    Value: !Ref AudioBucket
+  FunctionName:
+    Value: !Ref ApiFn
+  FunctionLogGroup:
+    Value: !Ref ApiFnLogs

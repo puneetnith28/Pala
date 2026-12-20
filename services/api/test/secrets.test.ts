@@ -16,7 +16,7 @@ describe('resolveSecrets', () => {
 
   it('reads only the secrets the environment leaves empty, under the prefix, and fills those found', async () => {
     const read = vi.fn(async (names: readonly string[]) => {
-      expect(names).toEqual(['/pala/device-api-keys', '/pala/telegram-bot-token', '/pala/telegram-chat-id', '/pala/gemini-api-key']);
+      expect(names).toEqual(['/pala/device-api-keys', '/pala/read-api-key', '/pala/telegram-bot-token', '/pala/telegram-chat-id', '/pala/gemini-api-key']);
       return { '/pala/device-api-keys': 'pala-dev-1:k', '/pala/telegram-bot-token': FAKE_TOKEN };
     });
     const env = { PALA_SECRETS_SOURCE: 'ssm', PALA_SSM_PREFIX: '/pala/', ADMIN_API_KEY: 'from-env', DEVICE_API_KEYS: '' };
@@ -24,13 +24,13 @@ describe('resolveSecrets', () => {
     expect(out.env).toMatchObject({ ADMIN_API_KEY: 'from-env', DEVICE_API_KEYS: 'pala-dev-1:k', TELEGRAM_BOT_TOKEN: FAKE_TOKEN });
     expect(out.env).not.toHaveProperty('GEMINI_API_KEY');
     expect(out.fromSsm).toEqual(['DEVICE_API_KEYS', 'TELEGRAM_BOT_TOKEN']);
-    expect(out.notInSsm).toEqual(['TELEGRAM_CHAT_ID', 'GEMINI_API_KEY']);
+    expect(out.notInSsm).toEqual(['READ_API_KEY', 'TELEGRAM_CHAT_ID', 'GEMINI_API_KEY']);
     expect(env.DEVICE_API_KEYS).toBe(''); // the input is not mutated
   });
 
   it('skips SSM when every secret is already set', async () => {
     const read = vi.fn();
-    const all = { DEVICE_API_KEYS: 'a', ADMIN_API_KEY: 'b', TELEGRAM_BOT_TOKEN: 'c', TELEGRAM_CHAT_ID: '1', GEMINI_API_KEY: 'e' };
+    const all = { DEVICE_API_KEYS: 'a', ADMIN_API_KEY: 'b', READ_API_KEY: 'r', TELEGRAM_BOT_TOKEN: 'c', TELEGRAM_CHAT_ID: '1', GEMINI_API_KEY: 'e' };
     await resolveSecrets({ PALA_SECRETS_SOURCE: 'ssm', PALA_SSM_PREFIX: '/pala/', ...all }, read);
     expect(read).not.toHaveBeenCalled();
   });

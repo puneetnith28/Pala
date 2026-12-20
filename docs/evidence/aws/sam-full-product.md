@@ -141,3 +141,34 @@ each run look like a new night, because history is read newest first. The volume
   Polly has run for real only from the local server ([polly-speech-sample.md](polly-speech-sample.md)).
 - **Audio storage.** The function caches clips under `/tmp/pala/audio`, separately in each
   container ([KNOWN_ISSUES.md](../../../KNOWN_ISSUES.md)).
+
+
+## Re-run with the production hardening (20 December 2026)
+
+After the read key, alert claims, S3 audio switch and CloudWatch dead letters were added, the same
+stack was run again with `npm run aws:local` (now `AudioStore=tmp`, `ReadApiKey` set) and
+`npm run aws:local:smoke`. Before the smoke, `GET /status` answered 401 without `x-read-key`
+and 200 with it. Smoke output:
+
+```text
+Local AWS stack smoke test: API http://127.0.0.1:3002, DynamoDB Local http://localhost:8000
+  ok  GET /health through sam local: 200
+Posting 361 SIMULATED readings for the night of 2026-12-20 through the Lambda...
+  ok  POST /readings: {"200":361} in 13.8 s
+  ok  POST /readings of a reading already stored: 200 duplicate (stored once)
+  ok  POST /readings with a wrong device key: 401
+Reading back through the Lambda:
+  ok  GET /readings/latest: 200, newest reading 2026-12-20T17:51:32.784Z
+  ok  GET /predictions/latest: 200, run at 2026-12-20T17:30:32.784Z, risk WATCH, min 2.14 °C
+  ok  GET /alerts: 200, 20 alerts: alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, alert/WATCH, escalation/DANGER, all-clear/GREEN, alert/WATCH
+  ok  every alert is a dry run (nothing sent to Telegram)
+Reading the table directly in DynamoDB Local (the night 2026-12-20T11:51:32.784Z → 2026-12-20T17:51:32.784Z):
+  ok  table pala: 361 reading items (R#) for sim-farrukhabad this night
+  ok  table pala: 13 prediction items (P#) this night (stored by an earlier run; duplicates start no new runs)
+  ok  table pala: 2 alert items (A#) this night
+Smoke test passed.
+```
+
+After the first smoke run with claims (earlier the same day), the table held one `CLAIM#` item
+per alert sent (checked with `aws dynamodb scan` against DynamoDB Local): the all-clear closing the previous night and tonight's WATCH alert.
+This is DynamoDB Local under `sam local`, not AWS.

@@ -15,6 +15,7 @@ export function createMemoryRepo(): MemoryRepo {
   const predictions = new Map<string, Map<string, Prediction>>();
   const alerts = new Map<string, Map<string, Alert>>();
   const riskStates = new Map<string, StoredRiskState>();
+  const alertClaims = new Set<string>();
 
   const bucket = <T>(store: Map<string, Map<string, T>>, key: string): Map<string, T> => {
     const existing = store.get(key);
@@ -29,7 +30,7 @@ export function createMemoryRepo(): MemoryRepo {
 
   return {
     async clear() {
-      for (const store of [readings, devices, predictions, alerts, riskStates]) store.clear();
+      for (const store of [readings, devices, predictions, alerts, riskStates, alertClaims]) store.clear();
     },
 
     async putReadingIdempotent(reading) {
@@ -80,6 +81,17 @@ export function createMemoryRepo(): MemoryRepo {
     async latestPrediction(fieldId) {
       const latest = sortedValues(predictions.get(fieldId)).at(-1);
       return latest ? copy(latest) : undefined;
+    },
+
+    async claimAlert(fieldId, claimKey) {
+      const key = `${fieldId}\u0000${claimKey}`;
+      if (alertClaims.has(key)) return false;
+      alertClaims.add(key);
+      return true;
+    },
+
+    async releaseAlertClaim(fieldId, claimKey) {
+      alertClaims.delete(`${fieldId}\u0000${claimKey}`);
     },
 
     async putAlert(alert) {

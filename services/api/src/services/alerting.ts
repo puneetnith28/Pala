@@ -98,6 +98,14 @@ export async function runAlerting(deps: AlertingDeps, input: AlertingInput): Pro
   return sendAndRecord(deps, { kind: decision.kind, evening: input.evening, sunriseTs: p.inputs.sunriseTs, prediction: p, snapshotRisk: decision.kind === 'all-clear' ? 'GREEN' : input.confirmedRisk });
 }
 
+export const ALERT_CLAIM_BUCKET_MS = 10 * 60 * 1000;
+
+/** Identity of one alert for de-duplication: night, message kind, level and a 10-minute window. */
+export function alertClaimKey(evening: string, kind: MessageKind, level: Prediction['risk'], predictedAtTs: string): string {
+  const bucket = new Date(Math.floor(Date.parse(predictedAtTs) / ALERT_CLAIM_BUCKET_MS) * ALERT_CLAIM_BUCKET_MS).toISOString();
+  return `${evening}|${kind}|${level}|${bucket}`;
+}
+
 /** Coldest minimum quoted by tonight's messages at this level (updates are for worse news only). */
 function coldestAnnounced(history: readonly Alert[], evening: string, level: Prediction['risk']): number | null {
   const quoted = history
@@ -108,6 +116,33 @@ function coldestAnnounced(history: readonly Alert[], evening: string, level: Pre
 }
 
 async function sendAndRecord(
+  deps: AlertingDeps,
+  m: { kind: MessageKind; evening: string; sunriseTs: string; prediction: Prediction; snapshotRisk: Prediction['risk'] },
+): Promise<AlertingResult> {
+  const p = m.prediction;
+
+  // Two overlapping runs (say two Lambda containers) can both decide to send the same message.
+  // Only the run that wins this conditional write sends; the claim is taken before drafting so
+  // the loser spends nothing. Runs a few seconds apart share a bucket; a pair straddling a
+  // bucket boundary can still both send (see docs/KNOWN_ISSUES.md).
+  const claimKey = alertClaimKey(m.evening, m.kind, m.snapshotRisk, p.predictedAtTs);
+  if (!(await deps.repo.claimAlert(deps.field.fieldId, claimKey))) {
+    deps.log.info('alert already claimed by another run', { fieldId: deps.field.fieldId, kind: m.kind });
+    return { sent: false, reason: 'duplicate: another run already sent this alert' };
+  }
+  try {
+    return await draftDeliverRecord(deps, m);
+  } catch (err) {
+    // Nothing was recorded: give the claim back so the next run can send this alert. (A send that
+    // reached Telegram before the failure may then be repeated; a missed warning is worse.)
+    await deps.repo.releaseAlertClaim(deps.field.fieldId, claimKey).catch((releaseErr: unknown) =>
+      deps.log.error('alert claim not released; this alert waits for the next 10-minute window', { fieldId: deps.field.fieldId, err: releaseErr }),
+    );
+    throw err;
+  }
+}
+
+async function draftDeliverRecord(
   deps: AlertingDeps,
   m: { kind: MessageKind; evening: string; sunriseTs: string; prediction: Prediction; snapshotRisk: Prediction['risk'] },
 ): Promise<AlertingResult> {

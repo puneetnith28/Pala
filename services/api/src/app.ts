@@ -1,4 +1,4 @@
-import type { Logger } from '@pala/core';
+import { type Logger, secretMatches } from '@pala/core';
 import { createRunPredictionHandler } from './handlers/admin';
 import { createIngestHandler } from './handlers/ingest';
 import {
@@ -8,7 +8,7 @@ import {
   createGetLatestReadingsHandler,
   createGetReadingsHandler,
 } from './handlers/queries';
-import { json } from './http/responses';
+import { errorResult, json } from './http/responses';
 import { type Route, createRouter } from './http/router';
 import type { Handler } from './http/types';
 import type { Repo, StoredReading } from './repo/repo';
@@ -19,6 +19,12 @@ import { createGetAudioHandler } from './handlers/audio';
 export interface AppDeps {
   /** Protects /admin routes; without it every admin request is refused. */
   adminApiKey?: string;
+  /**
+   * When set, every GET route except /health needs it in the x-read-key header (the dashboard's
+   * server adds it; browsers never see it). Unset, reads are open (local development only: the
+   * Lambda refuses to start without it).
+   */
+  readApiKey?: string;
   /** Triggers one prediction run for a data-time instant (manual admin route). */
   runPrediction?: (nowTs: string) => Promise<unknown>;
   onStored?: (reading: StoredReading) => void;
@@ -53,5 +59,12 @@ export function createApp(deps: AppDeps): Handler {
     ...(deps.audioCache ? [{ method: 'GET' as const, path: '/audio/{key}', handler: createGetAudioHandler(deps.audioCache) }] : []),
     ...(deps.extraRoutes ?? []),
   ];
-  return createRouter(routes, deps.log, deps.allowedOrigins);
+  return createRouter(routes.map((r) => guardRead(r, deps.readApiKey)), deps.log, deps.allowedOrigins);
+}
+
+/** Wraps a GET route (except the health check) in the read-key check. Constant-time comparison. */
+function guardRead(route: Route, readApiKey: string | undefined): Route {
+  if (!readApiKey || route.method !== 'GET' || route.path === '/health') return route;
+  const inner = route.handler;
+  return { ...route, handler: async (event) => (secretMatches(readApiKey, event.headers['x-read-key']) ? inner(event) : errorResult(401, 'unauthorized')) };
 }

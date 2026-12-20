@@ -18,6 +18,8 @@ API_PORT="${PALA_LOCAL_API_PORT:-3002}"
 DDB_PORT="${PALA_LOCAL_DDB_PORT:-8000}"
 # A local-only device key (not a secret): the smoke test signs its readings with it.
 DEVICE_KEYS="${PALA_LOCAL_DEVICE_KEYS:-sim-farrukhabad:local-sam-device-key}"
+# Local-only read key (not a secret); the smoke test sends the same default.
+READ_KEY="${PALA_LOCAL_READ_KEY:-local-sam-read-key}"
 
 export AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_REGION=us-east-1 SAM_CLI_TELEMETRY=0
 unset AWS_PROFILE AWS_SESSION_TOKEN
@@ -55,7 +57,7 @@ serve() {
   say "API (sam local start-api) on http://localhost:$API_PORT; Ctrl-C to stop"
   exec sam local start-api --region us-east-1 --port "$API_PORT" --docker-network "$NETWORK" \
     --warm-containers EAGER \
-    --parameter-overrides "DdbEndpoint=http://$DDB:8000 SecretsSource=parameters Speech=placeholder DeviceApiKeys=$DEVICE_KEYS"
+    --parameter-overrides "DdbEndpoint=http://$DDB:8000 SecretsSource=parameters Speech=placeholder AudioStore=tmp ReadApiKey=$READ_KEY DeviceApiKeys=$DEVICE_KEYS"
 }
 
 case "${1:-up}" in

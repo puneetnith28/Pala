@@ -61,8 +61,9 @@ cloud paths cannot drift apart.
 | Prediction schedule | EventBridge Scheduler (`ScheduleV2` in `template.yaml`), every `PredictionIntervalMinutes` (30), enabled only for a live sensor | In-process interval or data-time scheduler | Defined; invoked locally with `sam local invoke` on 20 Dec 2026 ([evidence](evidence/aws/sam-full-product.md)); not deployed |
 | Alert drafting | Amazon Bedrock through the Strands Agents SDK (Gemini is also supported) | Cited template drafter | Code path written and tested with a scripted model; never run against a live model. On 20 Dec 2026 Bedrock model discovery worked but inference was refused (`ValidationException: Operation not allowed`) ([evidence](evidence/aws/bedrock-access.md)) |
 | Hindi speech | Amazon Polly, neural voice Kajal (us-east-1) | Labelled placeholder MP3 | Ran for real on 20 Dec 2026 from the local API, every alert of a simulated night ([evidence](evidence/aws/polly-speech-sample.md)) |
-| Audio cache | Not chosen yet: the Lambda uses `/tmp/pala/audio`, which is per container and temporary, so clips need durable storage before deployment | `var/audio` on disk | Open (see KNOWN_ISSUES.md) |
-| Secrets | Lambda environment or SSM Parameter Store | `.env` (gitignored) | Planned |
+| Audio cache | Private S3 bucket (`AudioBucket`, clips under `audio/`, 30-day expiry), shared by every Lambda container | `var/audio` on disk | Defined and unit-tested against a stand-in for S3; not deployed ([DEPLOYMENT.md](DEPLOYMENT.md)) |
+| Dead letters | CloudWatch Logs error lines (counted by an alarm); the failed alert is also stored in the table | `var/dead-letter.ndjson` | Defined; not deployed |
+| Secrets | SSM Parameter Store SecureString under `/pala/`, read through the function's role | `.env` (gitignored) | Defined; not deployed |
 | Dashboard hosting | AWS Amplify Hosting (planned) | `npm run dev:web` on port 3001 | Planned |
 | Messaging | Telegram Bot API (not AWS) | Dry-run sender (the default) | Verified with a real message on 20 Dec 2026; real sends are opt-in and demo-safe ([evidence](evidence/aws/telegram-real-send.md)) |
 

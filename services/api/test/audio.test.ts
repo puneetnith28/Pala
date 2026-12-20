@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeAll } from 'vitest';
 import { audioKey, createAudioCache } from '@pala/delivery/audio-cache';
 import { createApp } from '../src/app';
 import { createExpressApp } from '../src/http/express-adapter';
@@ -15,7 +15,7 @@ const clip = new Uint8Array(readFileSync(fileURLToPath(new URL('../../../package
 describe('GET /audio/{key}', () => {
   const cache = createAudioCache(mkdtempSync(join(tmpdir(), 'pala-audio-api-')));
   const key = audioKey('आज रात पाला', 'placeholder', 'none');
-  cache.write(key, clip);
+  beforeAll(() => cache.write(key, clip));
   const app = createApp({ repo: createMemoryRepo(), deviceKeys: new Map(), defaultFieldId: 'field-1', now: () => new Date(), log: silentLog, audioCache: cache });
 
   it('serves the clip as base64 audio/mpeg with long-lived caching', async () => {

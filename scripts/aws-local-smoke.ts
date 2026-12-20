@@ -30,6 +30,8 @@ const DDB = process.env.PALA_LOCAL_DDB_URL ?? 'http://localhost:8000';
 const DEVICE_ID = 'sim-farrukhabad';
 /** Local-only key, matching scripts/aws-local.sh; not a secret. */
 const DEVICE_KEY = process.env.PALA_LOCAL_DEVICE_KEY ?? 'local-sam-device-key';
+/** Local-only read key, matching scripts/aws-local.sh; not a secret. */
+const READ_KEY = process.env.PALA_LOCAL_READ_KEY ?? 'local-sam-read-key';
 const TABLE = 'pala';
 const HOURS_OF_DATA = 6;
 const RUN_EVERY_MIN = 30;
@@ -45,7 +47,7 @@ async function api(method: 'GET' | 'POST', path: string, body?: unknown): Promis
   try {
     res = await fetch(`${API}${path}`, {
       method,
-      headers: body ? { 'content-type': 'application/json', 'x-api-key': DEVICE_KEY } : {},
+      headers: body ? { 'content-type': 'application/json', 'x-api-key': DEVICE_KEY } : { 'x-read-key': READ_KEY },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(30_000),
     });

@@ -42,6 +42,8 @@ const EnvSchema = z
     DEMO_LIVE_SENDS_PER_HOUR: z.coerce.number().int().min(0).max(20).default(3),
     DEVICE_API_KEYS: z.string().default(''),
     ADMIN_API_KEY: optionalString,
+    /** When set, every GET route except /health needs it in x-read-key (the dashboard's server sends it). */
+    READ_API_KEY: optionalString,
     SITE_ID: z.string().trim().min(1).default('farrukhabad'),
     FIELD_ID: z.string().trim().min(1).default('field-1'),
     DEVICE_ID: optionalString,
@@ -83,6 +85,7 @@ export interface Config {
   /** Maps an API key to the single device it authenticates. */
   readonly deviceKeys: ReadonlyMap<string, string>;
   readonly adminApiKey?: string;
+  readonly readApiKey?: string;
   readonly siteId: string;
   readonly fieldId: string;
   /** The device whose readings feed the field's predictions. */
@@ -103,7 +106,7 @@ const PLACEHOLDER = /replace-with/i;
  * Refuses the placeholder keys shipped in .env.example in every mode, and short keys with a live
  * sensor. Simulated and replay demos may use short local keys. Messages never include a key.
  */
-function checkKeyStrength(deviceKeys: Map<string, string>, adminKey: string | undefined, mode: DataMode): Map<string, string> {
+function checkKeyStrength(deviceKeys: Map<string, string>, adminKey: string | undefined, mode: DataMode, readKey?: string): Map<string, string> {
   for (const [key, deviceId] of deviceKeys) {
     if (PLACEHOLDER.test(key)) throw new ConfigError(`DEVICE_API_KEYS: the key for ${deviceId} is still the .env.example placeholder`);
     if (mode === 'live' && key.length < MIN_LIVE_KEY_LENGTH) throw new ConfigError(`DEVICE_API_KEYS: the key for ${deviceId} must be at least ${MIN_LIVE_KEY_LENGTH} characters with a live sensor`);
@@ -111,6 +114,10 @@ function checkKeyStrength(deviceKeys: Map<string, string>, adminKey: string | un
   if (adminKey !== undefined) {
     if (PLACEHOLDER.test(adminKey)) throw new ConfigError('ADMIN_API_KEY is still a placeholder');
     if (mode === 'live' && adminKey.length < MIN_LIVE_KEY_LENGTH) throw new ConfigError(`ADMIN_API_KEY must be at least ${MIN_LIVE_KEY_LENGTH} characters with a live sensor`);
+  }
+  if (readKey !== undefined) {
+    if (PLACEHOLDER.test(readKey)) throw new ConfigError('READ_API_KEY is still a placeholder');
+    if (mode === 'live' && readKey.length < MIN_LIVE_KEY_LENGTH) throw new ConfigError(`READ_API_KEY must be at least ${MIN_LIVE_KEY_LENGTH} characters with a live sensor`);
   }
   return deviceKeys;
 }
@@ -157,8 +164,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     telegramChatId: e.TELEGRAM_CHAT_ID,
     deliveryMode: e.DELIVERY_MODE,
     demoLiveSendsPerHour: e.DEMO_LIVE_SENDS_PER_HOUR,
-    deviceKeys: checkKeyStrength(parseDeviceKeys(e.DEVICE_API_KEYS), e.ADMIN_API_KEY, e.DATA_MODE),
+    deviceKeys: checkKeyStrength(parseDeviceKeys(e.DEVICE_API_KEYS), e.ADMIN_API_KEY, e.DATA_MODE, e.READ_API_KEY),
     adminApiKey: e.ADMIN_API_KEY,
+    readApiKey: e.READ_API_KEY,
     siteId: e.SITE_ID,
     fieldId: e.FIELD_ID,
     deviceId: e.DEVICE_ID ?? defaultDeviceId(e.DATA_MODE, e.SITE_ID),
