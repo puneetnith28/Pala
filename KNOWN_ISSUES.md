@@ -20,7 +20,7 @@ demo are fixed. Each item says what is true now, so nobody presents more than ex
   not field sensors ([CLAIMS.md](docs/CLAIMS.md)).
 - **The blend is not best all night.** After about 10 hours, plain persistence and the bare cooling curve are more accurate. The uncertainty band is under-covered in the first hours ([evidence/backtest.md](docs/evidence/backtest.md), [evidence/calibration.md](docs/evidence/calibration.md)).
 - **Thresholds are unverified placeholders.** WATCH is 4 °C and DANGER 2 °C, for air at the probe. The dashboard says so while `verified: false` ([THRESHOLDS.md](docs/THRESHOLDS.md)).
-- **The Hindi copy has not had a native-speaker review.** Every dashboard and alert string is listed as pending in [HINDI_REVIEW.md](docs/HINDI_REVIEW.md).
+- **The Hindi copy has not had a native-speaker review.** Every dashboard and alert string is listed as pending in [HINDI_REVIEW.md](docs/HINDI_REVIEW.md). The author has listened to a Polly clip (female voice, clear, understandable; 20 December 2026), which checks the audio, not the wording.
 - **No farmer testing.** The persona is a composite.
 
 ## Behaviour to be aware of

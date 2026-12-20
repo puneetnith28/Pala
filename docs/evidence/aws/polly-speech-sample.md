@@ -40,8 +40,10 @@ The clip is kept here as [polly-kajal-watch-2017-01-11.mp3](polly-kajal-watch-20
 | SHA-256 | `sha256sum` | `d2b34ce4ff849a18b0ab3a02c4c036a3af245d39029b0192db2ac2f8d8300dbf` |
 
 It is not the placeholder tone, which is 2,828 bytes (`packages/delivery/assets/placeholder-alert.mp3`).
-The checks show a real speech-like signal. Whether the Hindi sounds natural still needs a native
-speaker to listen ([HINDI_REVIEW.md](../../HINDI_REVIEW.md)).
+The checks show a real speech-like signal. On 20 December 2026 the author listened to this clip:
+the voice sounds female, and it is clear and understandable. That is an audio check, not a
+linguistic review. Whether the Hindi sounds natural to a farmer still needs a native speaker to
+listen ([HINDI_REVIEW.md](../../HINDI_REVIEW.md)).
 
 ## Inside the alert pipeline
 
@@ -73,4 +75,4 @@ was sent to any phone.
 - **Longer than budgeted.** The speech builder keeps the text within 320 characters on the
   assumption of about 20 seconds. Kajal took 21.8 s for 309 characters, so that assumption is
   about 10% optimistic.
-- **Hindi not yet reviewed.** No native Hindi speaker has listened to the clip.
+- **Hindi not yet reviewed by a native speaker.** The author's listening check (female voice, clear, understandable; 20 December 2026) is not a native-speaker review of the wording, which is still pending.
