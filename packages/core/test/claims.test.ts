@@ -71,9 +71,9 @@ describe('public documents quote only registered figures', () => {
     for (const f of quoted) expect(claims, f).toContain(f);
   });
 
-  it('every performance figure in the README problem section is in the claim register', () => {
-    const readme = section(readFileSync(root('README.md'), 'utf8'), 'The problem');
-    // Only the bullet list quotes performance; the paragraph above it describes the problem.
+  it('every performance figure in the README evidence section is in the claim register', () => {
+    const readme = section(readFileSync(root('README.md'), 'utf8'), 'The evidence');
+    // Only the bullet list quotes performance; the tables above it hold the film stills.
     const bullets = readme.split('\n').filter((l) => l.startsWith('- ')).join('\n');
     const quoted = figures(bullets);
     expect(quoted.length).toBeGreaterThan(3);
