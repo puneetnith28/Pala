@@ -14,9 +14,10 @@ import { httpEvent, testPrediction } from './helpers';
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const ADMIN = { 'x-admin-key': 'admin-secret-for-tests' };
 
-/** A simulated runtime with alerting, so a demo take can stop once a level is announced. */
-function setup() {
-  const config = loadConfig({ DATA_MODE: 'simulated', DEVICE_API_KEYS: 'sim-farrukhabad:device-key', ADMIN_API_KEY: 'admin-secret-for-tests' });
+/** A simulated (or replay) runtime with alerting, so a demo take can stop once a level is announced. */
+function setup(mode: 'simulated' | 'replay' = 'simulated') {
+  const deviceId = mode === 'replay' ? 'replay-farrukhabad' : 'sim-farrukhabad';
+  const config = loadConfig({ DATA_MODE: mode, DEVICE_API_KEYS: `${deviceId}:device-key`, DEVICE_ID: deviceId, ADMIN_API_KEY: 'admin-secret-for-tests' });
   const table = loadAdvisories();
   const repo = createMemoryRepo();
   const runtime = createLocalRuntime({
@@ -92,6 +93,27 @@ describe('demo take that stops once a level is announced', () => {
     // The old DANGER is not news: the windy night plays on instead of stopping after one reading.
     expect(runtime.demo!.state().sent).toBeGreaterThan(1);
     expect(first).toBeGreaterThan(1);
+    runtime.stop();
+  });
+
+  it.each([
+    ['simulated', 'calm-clear-frost'],
+    ['replay', '2017-01-11'],
+  ] as const)('fires the same fresh alerts on every %s take after a reset (%s)', async (mode, source) => {
+    const { runtime, repo } = setup(mode);
+    const takes: string[][] = [];
+    for (let take = 0; take < 3; take++) {
+      expect((await runtime.app(start({ source, speed: 'max' }))).statusCode).toBe(202);
+      await runtime.demo!.settled();
+      const alerts = (await repo.listAlerts('field-1', 50)).reverse();
+      takes.push(alerts.map((a) => `${a.kind}:${a.severity}`));
+      expect((await runtime.app(httpEvent('POST', '/admin/demo/reset', { headers: ADMIN }))).statusCode).toBe(200);
+      expect(await repo.listAlerts('field-1', 50)).toEqual([]);
+    }
+    // Every take opens with a first alert: the reset forgot the previous take's confirmed risk.
+    expect(takes[0]![0]).toMatch(/^alert:(WATCH|DANGER)$/);
+    expect(takes[1]).toEqual(takes[0]);
+    expect(takes[2]).toEqual(takes[0]);
     runtime.stop();
   });
 });
