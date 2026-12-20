@@ -15,6 +15,9 @@ test script also needs `--send`.
 The bot token and chat id are secrets. Put them only in `.env`, which is gitignored. Never put
 them in code, issues, screenshots or logs. Pala never prints the token.
 
+Telegram is the only delivery channel. WhatsApp is a possible future channel for this audience;
+it is **not implemented**.
+
 ## 1. Create the bot
 
 1. In Telegram, open a chat with **@BotFather** and send `/newbot`. Pick a display name and a
@@ -133,6 +136,22 @@ the alert history, so without it every take would message the phone again.
 ```bash
 DATA_MODE=simulated DELIVERY_MODE=live DEMO_LIVE_SENDS_PER_HOUR=3 npm run dev   # plus the usual keys
 ```
+
+### Demo resets, the budget, and /start
+
+`npm run demo:reset` clears the alerts and the notification state (risk tracker and history), so
+the next take sends its first alert again. It does not refill the `DEMO_LIVE_SENDS_PER_HOUR`
+budget, which counts real sends in the last hour of wall-clock time: a second take within the
+hour stays a dry run. `npm run demo:budget` (and `demo:reset`) print how many real sends are left
+and, when none are, the time the next one is allowed. `GET /demo` reports the same under
+`telegram` (delivery mode and budget only; never the token or chat id).
+
+With live delivery the local API also answers **/start** in Hindi and English: what Pala is, and
+that the alerts come from simulated or replayed data unless a real sensor is connected. It replies
+only to private chats, ignores a /start older than 10 minutes, stores nothing and logs only
+counts. It is the only command. The deployed Lambda does not answer /start (no webhook is set up).
+
+For a recording, follow [TELEGRAM_DEMO_CHECKLIST.md](TELEGRAM_DEMO_CHECKLIST.md).
 
 ### Proof of delivery on each alert
 

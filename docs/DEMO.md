@@ -17,7 +17,8 @@ These run against a running API (`npm run dev`). Pass the same `ADMIN_API_KEY` t
 in the environment or in `.env`.
 
 ```bash
-npm run demo:reset                              # empty the store: no readings, predictions or alerts
+npm run demo:reset                              # empty the store (readings, predictions, alerts, notification state)
+npm run demo:budget                             # Telegram delivery mode and real demo sends left this hour
 npm run demo:seed                               # reset, then play the golden frost night at max speed
 npm run demo:seed -- --speed 60                 # the same night at 60x (about 14 minutes)
 npm run demo:seed -- --runs 5                   # five takes, checked for identical key moments
@@ -26,6 +27,9 @@ npm run demo:seed -- --until danger             # stop right after the DANGER es
 ```
 
 The dashboard's hidden `/demo` page does the same through its guarded route.
+
+After a reset the next take sends its first alert again. With real Telegram delivery, the hourly
+demo budget is not refilled by a reset; see [TELEGRAM_DEMO_CHECKLIST.md](TELEGRAM_DEMO_CHECKLIST.md).
 
 With `--until watch` or `--until danger`, the API stops the take itself right after the first
 message at that level, even at max speed. Without it, a night plays through sunrise, and the

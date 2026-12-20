@@ -1,3 +1,4 @@
+import { formatIstClock } from '@pala/core';
 import type { MessageKind } from './policy';
 
 /**
@@ -17,6 +18,15 @@ export interface DemoSendGuard {
   take(kind: MessageKind): boolean;
   /** Real sends still allowed in the current hour. */
   remaining(): number;
+  /** The budget for display: per hour, remaining, and when the oldest counted send expires. */
+  status(): DemoBudget;
+}
+
+export interface DemoBudget {
+  perHour: number;
+  remaining: number;
+  /** Only when the budget is used up: the time (UTC ISO) the next real send is allowed. */
+  nextFreeAt?: string;
 }
 
 export function createDemoSendGuard(opts: { perHour: number; now?: () => number }): DemoSendGuard {
@@ -35,5 +45,22 @@ export function createDemoSendGuard(opts: { perHour: number; now?: () => number 
       return true;
     },
     remaining: () => Math.max(0, opts.perHour - inWindow()),
+    status() {
+      const remaining = Math.max(0, opts.perHour - inWindow());
+      const oldest = sentAt[0];
+      const nextFreeAt = remaining === 0 && oldest !== undefined ? new Date(oldest + WINDOW_MS).toISOString() : undefined;
+      return { perHour: opts.perHour, remaining, ...(nextFreeAt ? { nextFreeAt } : {}) };
+    },
   };
+}
+
+/** One line for operators: how alerts reach Telegram now, and the demo budget if one applies. */
+export function describeTelegramDelivery(info: { deliveryMode: 'live' | 'dry-run' | 'off'; demoBudget?: DemoBudget }): string {
+  if (info.deliveryMode === 'off') return 'Telegram: alert delivery is not configured on this API.';
+  if (info.deliveryMode === 'dry-run') return 'Telegram: dry run. Nothing is sent to the phone (set DELIVERY_MODE=live to send).';
+  const b = info.demoBudget;
+  if (!b) return 'Telegram: live, no demo limit (live sensor data).';
+  const head = `Telegram: live, demo-safe. ${b.remaining} of ${b.perHour} real sends left this hour`;
+  if (!b.nextFreeAt) return `${head}.`;
+  return `${head}; the next real send is allowed at ${formatIstClock(b.nextFreeAt)} IST. Until then, takes are dry runs.`;
 }

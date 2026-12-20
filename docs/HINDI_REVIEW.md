@@ -93,6 +93,17 @@ Sent only when someone runs `npm run telegram:test -- --send`, never to farmers 
 | Test voice caption | Pala परीक्षण आवाज़ संदेश | Pala test voice note |  |  | pending |
 | Test voice (spoken) | यह पाला का परीक्षण संदेश है। यह पाले की चेतावनी नहीं है। | This is a Pala test message. This is not a frost alert. |  |  | pending |
 
+## Reply to /start (`packages/delivery/src/start-reply.ts`)
+
+Sent when someone opens the bot and presses Start, while the API runs with live delivery.
+
+| Where | Hindi | English | Reviewer | Date | Status |
+|---|---|---|---|---|---|
+| Intro | नमस्ते! यह पाला है: आलू के खेत के लिए पाले की चेतावनी। रात में पाला पड़ने का खतरा होने पर यहाँ हिंदी में संदेश और आवाज़ वाली चेतावनी आएगी, ICAR-CRIDA और IMD की सलाह के साथ। | Hello! This is Pala, a frost alert for potato fields. When frost is likely tonight, a Hindi text and voice alert arrives here, based on ICAR-CRIDA and IMD advice. |  |  | pending |
+| Data source, simulated | अभी की चेतावनियाँ नकली (सिम्युलेटेड) डेटा से बनी हैं, खेत के असली सेंसर से नहीं। | Right now the alerts come from simulated data, not a real field sensor. |  |  | pending |
+| Data source, replay | अभी की चेतावनियाँ किसी पुरानी रात के मौसम डेटा को दोबारा चलाकर बनी हैं, खेत के असली सेंसर से नहीं। | Right now the alerts come from a replayed past night's weather data, not a real field sensor. |  |  | pending |
+| Data source, live sensor | चेतावनियाँ खेत में लगे असली सेंसर से बनती हैं। | The alerts come from a real sensor in the field. |  |  | pending |
+
 ## Numbers and speech
 Display text uses Western digits ("1.5°C"), which are clearer on phones. For the voice note,
 `packages/delivery/src/speech.ts` turns numbers, temperatures and times into Hindi words before

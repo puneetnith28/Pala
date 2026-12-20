@@ -88,6 +88,19 @@ describe('demo-safe mode with real (live) delivery', () => {
     runtime.stop();
   });
 
+  it('shows the remaining demo send budget, which a reset does not refill', async () => {
+    fake.methods.length = 0;
+    const { runtime, repo } = setup(3);
+    const budget = async () => JSON.parse((await runtime.app(httpEvent('GET', '/demo'))).body).telegram;
+    expect(await budget()).toEqual({ deliveryMode: 'live', demoBudget: { perHour: 3, remaining: 3 } });
+    await take(runtime, repo); // takes end with a reset
+    const after = await budget();
+    expect(after.demoBudget).toMatchObject({ perHour: 3, remaining: 0 });
+    expect(Date.parse(after.demoBudget.nextFreeAt)).toBeGreaterThan(Date.now() + 59 * 60_000);
+    expect(JSON.stringify(after)).not.toContain(TOKEN);
+    runtime.stop();
+  });
+
   it('sends nothing real when the demo budget is zero', async () => {
     fake.methods.length = 0;
     const { runtime, repo } = setup(0);

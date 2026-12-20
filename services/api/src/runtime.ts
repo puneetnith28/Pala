@@ -131,7 +131,14 @@ export function createLocalRuntime(opts: {
   const demoAdmin = { adminApiKey: config.adminApiKey, demo, disabledReason: demoDisabledReason };
 
   const dashboardRoutes: Route[] = [
-    { method: 'GET', path: '/demo', handler: createGetDemoHandler(demo, demoDisabledReason) },
+    {
+      method: 'GET',
+      path: '/demo',
+      handler: createGetDemoHandler(demo, demoDisabledReason, () => {
+        const budget = alerting?.demoSendGuard?.status();
+        return { deliveryMode: alerting ? alerting.sender.mode : 'off', ...(budget ? { demoBudget: budget } : {}) };
+      }),
+    },
     { method: 'POST', path: '/admin/demo/start', handler: createDemoAdminHandler(demoAdmin, 'start') },
     { method: 'POST', path: '/admin/demo/stop', handler: createDemoAdminHandler(demoAdmin, 'stop') },
     { method: 'POST', path: '/admin/demo/reset', handler: createDemoAdminHandler(demoAdmin, 'reset') },

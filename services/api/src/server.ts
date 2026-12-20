@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { SYSTEM_PROMPT, createAlertDrafter, createModel, loadAdvisories } from '@pala/agent';
 import { createLogger, findSite, loadConfig, parseSites, thresholdsFor } from '@pala/core';
-import { createAudioCache, createDeadLetterLog, createDryRunSender, createSpeechSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
+import { createAudioCache, createDeadLetterLog, createDryRunSender, createSpeechSynthesizer, createStartResponder, createTelegramClient, createTelegramSender } from '@pala/delivery';
 import { createMemoryTraceStore } from './services/agent-trace';
 import { createExpressApp } from './http/express-adapter';
 import { demoSendGuardFor } from './delivery-setup';
@@ -31,9 +31,15 @@ const sender =
   config.deliveryMode === 'live' && config.telegramBotToken && config.telegramChatId
     ? createTelegramSender(createTelegramClient({ token: config.telegramBotToken }), config.telegramChatId)
     : createDryRunSender();
+// With live delivery the bot also answers /start (what Pala is, and where the data comes from).
+// It stores nothing; it uses its own client so its long poll never delays an alert.
+const startResponder =
+  sender.mode === 'live' && config.telegramBotToken
+    ? createStartResponder({ client: createTelegramClient({ token: config.telegramBotToken }), dataMode: config.dataMode, log })
+    : undefined;
 const synth = createSpeechSynthesizer({ region: config.pollyRegion });
 const demoSendGuard = demoSendGuardFor(config);
-log.info('delivery configured', { deliveryMode: sender.mode, llmProvider: config.llmProvider, demoSafe: demoSendGuard ? `${config.demoLiveSendsPerHour} real sends per hour` : 'off' });
+log.info('delivery configured', { deliveryMode: sender.mode, llmProvider: config.llmProvider, demoSafe: demoSendGuard ? `${config.demoLiveSendsPerHour} real sends per hour` : 'off', startReplies: startResponder ? 'on' : 'off' });
 
 // The demo controller may only reset the in-memory store, never a DynamoDB table.
 const memoryRepo = config.repo === 'memory' ? createMemoryRepo() : undefined;
@@ -65,11 +71,13 @@ const runtime = createLocalRuntime({
 });
 const server = createExpressApp(runtime.app).listen(config.port, () => {
   log.info('api listening', { port: config.port, repo: config.repo, dataMode: config.dataMode, devices: config.deviceKeys.size });
+  startResponder?.start();
 });
 
 const shutdown = (signal: string) => {
   log.info('shutting down', { signal });
   runtime.stop();
+  startResponder?.stop();
   server.close(() => process.exit(0));
 };
 process.on('SIGINT', () => shutdown('SIGINT'));

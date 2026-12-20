@@ -45,6 +45,8 @@ describe('demo controller', () => {
     expect(body.enabled).toBe(true);
     expect(body.sources.map((s: { id: string }) => s.id)).toContain('calm-clear-frost');
     expect(body.speeds).toEqual([60, 600, 'max']);
+    // This runtime has no alert delivery wired, so there are no sends and no demo budget to show.
+    expect(body.telegram).toEqual({ deliveryMode: 'off' });
     expect(res.body).not.toMatch(/secret/);
   });
 

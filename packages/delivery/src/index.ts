@@ -8,3 +8,4 @@ export * from './deliver';
 export * from './retry';
 export * from './test-message';
 export * from './demo-safe';
+export * from './start-reply';

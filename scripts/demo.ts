@@ -3,7 +3,8 @@
  * must run in simulated or replay mode with the in-memory store (the default), so a reset can
  * never touch a real table.
  *
- *   npm run demo:reset                                   # empty the store
+ *   npm run demo:reset                                   # empty the store, then show the Telegram demo budget
+ *   npm run demo:budget                                  # how alerts reach Telegram now, and real sends left this hour
  *   npm run demo:seed                                    # reset, then play the golden frost night
  *   npm run demo:seed -- --source 2017-01-11             # a replay night (DATA_MODE=replay)
  *   npm run demo:seed -- --runs 5                        # five takes, compared for identical key moments
@@ -12,6 +13,7 @@
  * Reads PALA_API_URL (default http://localhost:3000) and ADMIN_API_KEY from the environment or .env.
  */
 import { parseArgs } from 'node:util';
+import { describeTelegramDelivery } from '@pala/delivery';
 
 const GOLDEN_SOURCE = 'calm-clear-frost';
 const POLL_MS = 250;
@@ -140,6 +142,14 @@ async function seed(source: string, speed: string, runs: number, until?: Until):
   }
 }
 
+/** The API's Telegram delivery mode and demo budget, from the public GET /demo. */
+async function budgetLine(): Promise<string> {
+  const { status, body } = await call('/demo');
+  const telegram = (body as { telegram?: Parameters<typeof describeTelegramDelivery>[0] } | undefined)?.telegram;
+  if (status !== 200 || !telegram) throw new DemoError(`could not read the demo budget (${status}): ${errorOf(body)}`);
+  return describeTelegramDelivery(telegram);
+}
+
 async function main(): Promise<void> {
   const command = process.argv[2];
   const { values } = parseArgs({
@@ -148,7 +158,12 @@ async function main(): Promise<void> {
   });
   if (command === 'reset') {
     await reset();
-    console.log('Demo store reset: no readings, predictions or alerts.');
+    console.log('Demo store reset: no readings, predictions, alerts or notification state. The next take sends its first alert again.');
+    console.log(await budgetLine());
+    return;
+  }
+  if (command === 'budget') {
+    console.log(await budgetLine());
     return;
   }
   if (command === 'seed') {
@@ -162,7 +177,7 @@ async function main(): Promise<void> {
     await seed(values.source!, values.speed!, runs, until as Until | undefined);
     return;
   }
-  throw new DemoError('usage: demo.ts reset | seed [--source id] [--speed 60|600|max] [--runs n] [--until watch|danger]');
+  throw new DemoError('usage: demo.ts reset | budget | seed [--source id] [--speed 60|600|max] [--runs n] [--until watch|danger]');
 }
 
 main().catch((err: unknown) => {

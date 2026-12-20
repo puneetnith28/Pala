@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { secretMatches } from '@pala/core';
+import type { DemoBudget } from '@pala/delivery';
 import { errorResult, json, parseJsonBody } from '../http/responses';
 import type { Handler } from '../http/types';
 import { DEMO_SPEEDS, DEMO_UNTIL, type DemoController, DemoError } from '../services/demo';
@@ -9,7 +10,14 @@ import { DEMO_SPEEDS, DEMO_UNTIL, type DemoController, DemoError } from '../serv
  * the /admin/demo/* routes change state and require the admin key.
  */
 
-export function createGetDemoHandler(demo: DemoController | undefined, disabledReason: string | undefined): Handler {
+/** How alerts reach Telegram right now: never the token or chat id, only the mode and demo budget. */
+export interface TelegramDeliveryInfo {
+  deliveryMode: 'live' | 'dry-run' | 'off';
+  /** Only with live delivery on simulated or replayed data (demo-safe mode). */
+  demoBudget?: DemoBudget;
+}
+
+export function createGetDemoHandler(demo: DemoController | undefined, disabledReason: string | undefined, telegram: () => TelegramDeliveryInfo = () => ({ deliveryMode: 'off' })): Handler {
   return async () =>
     json(200, {
       enabled: Boolean(demo?.enabled) && !disabledReason,
@@ -17,6 +25,7 @@ export function createGetDemoHandler(demo: DemoController | undefined, disabledR
       speeds: DEMO_SPEEDS,
       sources: demo && !disabledReason ? demo.sources() : [],
       state: demo?.state() ?? { status: 'idle', sent: 0, total: 0 },
+      telegram: telegram(),
     });
 }
 

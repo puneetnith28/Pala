@@ -56,7 +56,8 @@ To use a `.env` file instead of inline values, copy `.env.example` and replace e
 `replace-with-…` key: the server refuses the placeholders. Live delivery needs a Telegram bot
 token and chat id plus the opt-in `DELIVERY_MODE=live`; on simulated or replayed nights it runs
 in demo-safe mode, so repeated takes do not message the phone again
-([docs/TELEGRAM.md](docs/TELEGRAM.md)). Real speech needs AWS credentials for Polly, and an LLM
+([docs/TELEGRAM.md](docs/TELEGRAM.md)). Telegram is the only channel: WhatsApp is a possible
+future channel and is not implemented. Real speech needs AWS credentials for Polly, and an LLM
 drafter needs a Gemini key or Bedrock access. Each one is optional. See [docs/SETUP.md](docs/SETUP.md).
 
 | Tonight (phone, Hindi) | Why | Evidence |
@@ -130,6 +131,7 @@ The results are recorded in [docs/E2E.md](docs/E2E.md), [docs/FAILURES.md](docs/
 | AI tools used | [AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) |
 | API and local runtime | [BACKEND.md](docs/BACKEND.md) |
 | Telegram delivery setup | [TELEGRAM.md](docs/TELEGRAM.md) |
+| Telegram demo recording checklist | [TELEGRAM_DEMO_CHECKLIST.md](docs/TELEGRAM_DEMO_CHECKLIST.md) |
 | Recording the demo | [DEMO.md](docs/DEMO.md), [CAPTURE.md](docs/CAPTURE.md) |
 | Submission writeup | [WRITEUP.md](docs/WRITEUP.md) |
 | Known issues and open items | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |

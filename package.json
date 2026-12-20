@@ -33,6 +33,7 @@
     "soak": "node --expose-gc --import tsx scripts/soak.ts",
     "demo:reset": "tsx --env-file-if-exists=.env scripts/demo.ts reset",
     "demo:seed": "tsx --env-file-if-exists=.env scripts/demo.ts seed",
+    "demo:budget": "tsx --env-file-if-exists=.env scripts/demo.ts budget",
     "forecast": "tsx scripts/forecast.ts",
     "data:fetch": "tsx scripts/data-fetch.ts",
     "data:nights": "tsx scripts/build-nights.ts",

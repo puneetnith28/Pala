@@ -137,7 +137,8 @@ export function messageIdOf(result: unknown): number | undefined {
 
 export interface TelegramUpdate {
   update_id: number;
-  message?: { chat: { id: number; type: string }; text?: string; from?: { first_name?: string } };
+  /** `date` is the Unix time (seconds) the message was sent. */
+  message?: { chat: { id: number; type: string }; text?: string; date?: number; from?: { first_name?: string } };
 }
 
 /**
