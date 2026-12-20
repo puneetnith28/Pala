@@ -30,3 +30,6 @@ next-env.d.ts
 
 # Written by `next dev` on every run (tool notes, not project docs)
 apps/web/AGENTS.md
+
+# Local-only audit notes, never shared
+AUDIT_REPORT.md
