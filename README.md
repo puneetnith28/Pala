@@ -42,7 +42,7 @@ only from cited advisories, mainly ICAR-CRIDA and India Meteorological Departmen
 > own Lambda.
 > - Answering from outside: the [dashboard](https://dz6v52gxcvvzetjfi3ckaow7tm0vsyrs.lambda-url.us-east-1.on.aws/), the API's `/health` and the key-guarded reads. One prediction from the live Open-Meteo forecast is also there.
 > - Telegram delivery and Amazon Polly speech both ran for real, from the local API on 20 Dec 2026. On AWS, delivery went live the same night, and one all-clear (text and voice note) was sent from AWS.
-> - No field sensor is connected yet, and no reading or alert has been written to the live stack.
+> - A simulated frost night was posted to the live stack: 811 readings, 30 predictions and 5 alerts voiced by Polly. No field sensor is connected yet.
 >
 > The [full status table](#what-has-been-verified-on-the-live-stack) and the evidence are below.
 > Nothing here is claimed beyond what [docs/evidence](docs/evidence/README.md) shows.
@@ -191,9 +191,13 @@ Checked from outside, without any key, on 20 December 2026
 | Response headers | `x-frame-options: DENY`, `nosniff`, `strict-origin-when-cross-origin` | No HSTS or CSP header yet |
 | Lighthouse, mobile | Accessibility 100, best practices 100, SEO 60 (deliberate `noindex`) | |
 
-**Proved elsewhere, not yet on the live stack:**
-- The full product under `sam local` with DynamoDB Local, including readings written through the emulated Lambda and the schedule invoked locally ([evidence](docs/evidence/aws/sam-full-product.md)).
-- Amazon Polly speaking real alerts, from the local API with AWS credentials ([evidence](docs/evidence/aws/polly-speech-sample.md)).
+**Later the same night, from inside the account** ([evidence](docs/evidence/aws/stack-verification-2026-12-20.md)):
+- A simulated frost night posted to the live API with a deployed device key: 811 readings accepted, 30 predictions, and 5 alerts (WATCH, then an escalation to DANGER) voiced by Polly, with the clips in S3. Delivery was still a dry run.
+- An alarm email topic added; the owner confirmed the subscription.
+- Telegram delivery switched to live (`DeliveryMode=live`, demo-safe on simulated data). One admin-triggered all-clear, text and voice note, was sent from AWS and arrived on the phone.
+- Not yet proven: an alert sent from AWS because readings arrived with delivery live, the real probe, and the schedule.
+
+The rows above about readings and delivery describe the stack as first checked; these runs superseded them.
 - Real Telegram sends ([evidence](docs/evidence/aws/telegram-real-send.md)).
 
 ### What is not live yet, and how to switch it on
