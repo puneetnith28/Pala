@@ -149,7 +149,7 @@ jobs:
       - run: npm audit --audit-level=high
 
   # Merges a Dependabot pull request on its own once every job above has passed.
-  # Major version bumps of npm packages are left for a person to review.
+  # Every update is merged, majors included; one that fails any job stays open.
   automerge:
     name: Auto-merge Dependabot
     needs: [test, failures, web, lambda, secrets, workflows, audit]
@@ -160,23 +160,8 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - name: Read the update's metadata
-        id: meta
-        uses: dependabot/fetch-metadata@v3.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Merge minor and patch updates, and any GitHub Actions update
-        if: steps.meta.outputs.update-type != 'version-update:semver-major' || steps.meta.outputs.package-ecosystem == 'github_actions'
+      - name: Merge the update (patch, minor or major)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr merge --squash --delete-branch "$PR_URL"
-      - name: Leave major npm updates for review
-        if: steps.meta.outputs.update-type == 'version-update:semver-major' && steps.meta.outputs.package-ecosystem != 'github_actions'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          DEPS: ${{ steps.meta.outputs.dependency-names }}
-        run: |
-          gh pr edit "$PR_URL" --add-label "needs-review"
-          gh pr comment "$PR_URL" --body "All checks passed, but this is a major version bump of ${DEPS}. It is left for a maintainer to review the changelog and merge."

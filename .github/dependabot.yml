@@ -1,6 +1,5 @@
-# Dependabot: weekly, grouped dependency updates. Minor and patch updates (and every GitHub
-# Actions update) are merged automatically by .github/workflows/ci.yml once CI passes; major npm
-# updates are labelled needs-review and left for a maintainer.
+# Dependabot: weekly, grouped dependency updates. Every update, majors included, is merged
+# automatically by .github/workflows/ci.yml once all CI jobs pass; one that fails stays open.
 version: 2
 updates:
   - package-ecosystem: npm
