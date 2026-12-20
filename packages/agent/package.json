@@ -9,7 +9,7 @@
     "./trace": "./src/trace.ts"
   },
   "dependencies": {
-    "@google/genai": "2.32.0",
+    "@google/genai": "3.11.1",
     "@pala/core": "0.1.0",
     "@strands-agents/sdk": "1.29.0",
     "zod": "4.6.7"
