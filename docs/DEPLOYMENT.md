@@ -190,9 +190,26 @@ Set `API` to the stack's `ApiUrl` output and `RK` to the read key.
 ## Dashboard hosting
 
 The dashboard is a Next.js 16 server app. Its proxy and demo routes need a server, so static S3
-hosting is not enough. The live deployment runs it in a **Lambda function URL**; how it was
-packaged is not recorded. Amplify Hosting was not used, and its Next.js 16 support was not
-checked.
+hosting is not enough. The live deployment runs it in a **Lambda function URL** (`pala-prod-web`,
+nodejs22.x, x86_64, handler `run.sh`, the Lambda Web Adapter layer `LambdaAdapterLayerX86:24`,
+auth NONE, buffered). Amplify Hosting was not used, and its Next.js 16 support was not checked.
+
+To redeploy it (as done on 20 December 2026), build, assemble the standalone output and replace
+only the code. Environment variables, the layer and the URL stay as they are:
+
+```bash
+npm run build:web
+B=$(mktemp -d)
+cp -a apps/web/.next/standalone/. "$B"/
+cp -a apps/web/.next/static "$B"/apps/web/.next/static
+cp -a apps/web/public "$B"/apps/web/public
+printf '#!/bin/sh\nexec node apps/web/server.js\n' > "$B"/run.sh && chmod 755 "$B"/run.sh
+(cd "$B" && zip -qr ../web.zip .)
+aws lambda update-function-code --function-name pala-prod-web --zip-file "fileb://$B/../web.zip"
+aws lambda wait function-updated --function-name pala-prod-web
+```
+
+Then check that `/`, `/tonight`, `/assets/css/site.css` and `/api/pala/status` answer 200.
 
 The same server also serves the landing page. `/` is rewritten to `apps/web/public/landing.html`
 (see `apps/web/next.config.ts`), and the dashboard's Tonight view is at `/tonight`. A standalone

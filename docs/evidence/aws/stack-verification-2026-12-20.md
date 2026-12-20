@@ -37,6 +37,20 @@ Both alarms are OK. The dashboard function also logged one Lambda Web Adapter pa
 (`Connection reset by peer`, os error 104, while forwarding to the Next.js server). Requests just
 before and after it succeeded.
 
+## Redeployed the same night
+
+After the check, both functions were updated from the committed tree (`550aeaa`):
+
+- **Dashboard** `pala-prod-web`: code only, at 17:21 UTC, packaged as in
+  [DEPLOYMENT.md](../../DEPLOYMENT.md#dashboard-hosting). Environment, layer and URL unchanged.
+  Afterwards `/`, `/tonight`, `/why`, `/evidence`, `/demo`, the landing assets, `/api/pala/status`
+  and `/api/pala/predictions/latest` all answered 200, and the read key did not appear in the
+  page.
+- **API stack** `pala-prod`: `sam deploy` with the same parameters (secrets kept their previous
+  values), UPDATE_COMPLETE at 17:23 UTC. The change set modified the API function's code and
+  replaced nothing. Afterwards `/health` 200, keyed routes 401 without a key, the schedule still
+  DISABLED, no error lines in either function's log, both alarms OK.
+
 ## Still unproven on the deployed stack
 
 - A reading posted to AWS, and so an alert made by the deployed function.

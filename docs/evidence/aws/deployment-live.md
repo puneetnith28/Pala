@@ -73,7 +73,7 @@ Chrome, a fresh isolated profile:
 While its data loaded, the Why page said "No estimate yet tonight." for a moment, then showed the
 estimate. The page treated "still loading" the same as "nothing yet".
 - **Fix:** it now says "Loading tonight's estimate…" until the API answers. A test covers the three states (`apps/web/test/page-state.test.ts`).
-- **Live site:** the fix ships with the next dashboard deploy. Until then the live site still flashes the old text.
+- **Live site:** shipped with the dashboard redeploy of 20 December 2026, 17:21 UTC ([stack-verification-2026-12-20.md](stack-verification-2026-12-20.md#redeployed-the-same-night)).
 
 ## Not verified on AWS
 
