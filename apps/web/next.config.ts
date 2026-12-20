@@ -12,6 +12,11 @@ const config: NextConfig = {
   transpilePackages: ['@pala/core'],
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,
+  // The landing page (public/landing.html and public/assets/) is the front door; the dashboard's
+  // Tonight view lives at /tonight.
+  async rewrites() {
+    return { beforeFiles: [{ source: '/', destination: '/landing.html' }], afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [
       {

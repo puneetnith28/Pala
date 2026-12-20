@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 770" width="1600" height="770" role="img" aria-label="Pala alert lifecycle over one night">
+<title>Pala alert lifecycle over one night</title>
+<defs><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5BD39A"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FD8FF"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F2B544"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5EB5F7"/></marker><marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7689"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#93A1B8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F07B6B"/></marker>
+  <radialGradient id="glow" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#12233F"/><stop offset="1" stop-color="#070B14"/></radialGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#0F1A2C" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="770" fill="#070B14"/><rect width="1600" height="770" fill="url(#glow)"/><rect width="1600" height="770" fill="url(#grid)" opacity=".6"/>
+<text x="40" y="58" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#E8EEF7" font-weight="800" text-anchor="start" letter-spacing="0">One night, five kinds of message</text><text x="40" y="88" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">An illustrative sequence of the notification policy, not a recorded night. WATCH below 4 °C, DANGER below 2 °C (unverified placeholders)</text><rect x="40" y="106" width="1520" height="1" fill="#22314B"/>
+<rect x="120" y="210" width="1420" height="60" fill="#F07B6B" fill-opacity=".06"/>
+<text x="106" y="245" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="13" fill="#F07B6B" font-weight="700" text-anchor="end" letter-spacing="0">DANGER</text>
+<rect x="120" y="290" width="1420" height="60" fill="#F2B544" fill-opacity=".06"/>
+<text x="106" y="325" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="13" fill="#F2B544" font-weight="700" text-anchor="end" letter-spacing="0">WATCH</text>
+<rect x="120" y="370" width="1420" height="60" fill="#5BD39A" fill-opacity=".06"/>
+<text x="106" y="405" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="13" fill="#5BD39A" font-weight="700" text-anchor="end" letter-spacing="0">GREEN</text>
+<line x1="120.0" y1="170" x2="120.0" y2="440" stroke="#22314B"/>
+<text x="120.0" y="462" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="400" text-anchor="middle" letter-spacing="0">18:00</text>
+<line x1="322.8571428571429" y1="170" x2="322.8571428571429" y2="440" stroke="#22314B"/>
+<text x="322.8571428571429" y="462" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="400" text-anchor="middle" letter-spacing="0">20:00</text>
+<line x1="525.7142857142858" y1="170" x2="525.7142857142858" y2="440" stroke="#22314B"/>
+<text x="525.7142857142858" y="462" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="400" text-anchor="middle" letter-spacing="0">22:00</text>
+<line x1="728.5714285714286" y1="170" x2="728.5714285714286" y2="440" stroke="#22314B"/>
+<text x="728.5714285714286" y="462" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="400" text-anchor="middle" letter-spacing="0">00:00</text>
+<line x1="931.4285714285714" y1="170" x2="931.4285714285714" y2="440" stroke="#22314B"/>
+<text x="931.4285714285714" y="462" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="400" text-anchor="middle" letter-spacing="0">02:00</text>
+<line x1="1134.2857142857142" y1="170" x2="1134.2857142857142" y2="440" stroke="#22314B"/>
+<text x="1134.2857142857142" y="462" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="400" text-anchor="middle" letter-spacing="0">04:00</text>
+<line x1="1337.142857142857" y1="170" x2="1337.142857142857" y2="440" stroke="#22314B"/>
+<text x="1337.142857142857" y="462" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="400" text-anchor="middle" letter-spacing="0">06:00</text>
+<line x1="1540.0" y1="170" x2="1540.0" y2="440" stroke="#22314B"/>
+<text x="1540.0" y="462" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="400" text-anchor="middle" letter-spacing="0">08:00</text>
+<line x1="1330" y1="150" x2="1330" y2="440" stroke="#F2B544" stroke-dasharray="4 4"/>
+<text x="1338" y="162" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#F2B544" font-weight="600" text-anchor="start" letter-spacing="0">sunrise</text>
+<path d="M120 400 L430 400 L430 320 L750 320 L750 240 L1150 240 L1150 320 L1330 320 L1330 400 L1540 400" fill="none" stroke="#8FD8FF" stroke-width="4" stroke-linejoin="round"/>
+<text x="140" y="390" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8FD8FF" font-weight="600" text-anchor="start" letter-spacing="0">confirmed risk level</text>
+<circle cx="430" cy="320" r="10" fill="#070B14" stroke="#F2B544" stroke-width="4"/>
+<line x1="430" y1="330" x2="430" y2="492" stroke="#F2B544" stroke-opacity=".5" stroke-dasharray="3 4"/>
+<rect x="305" y="492" width="250" height="106" rx="14" fill="#0E1626" stroke="#F2B544" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="305" y="502" width="4" height="86" rx="2" fill="#F2B544"/>
+<text x="325" y="524" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">1 · ALERT</text>
+<text x="325" y="548" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Level reaches WATCH,</text>
+<text x="325" y="568" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">confirmed over two runs</text>
+<circle cx="750" cy="240" r="10" fill="#070B14" stroke="#F07B6B" stroke-width="4"/>
+<line x1="750" y1="250" x2="750" y2="612" stroke="#F07B6B" stroke-opacity=".5" stroke-dasharray="3 4"/>
+<rect x="625" y="612" width="250" height="106" rx="14" fill="#0E1626" stroke="#F07B6B" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="625" y="622" width="4" height="86" rx="2" fill="#F07B6B"/>
+<text x="645" y="644" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">2 · ESCALATION</text>
+<text x="645" y="668" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">WATCH to DANGER: sent</text>
+<text x="645" y="688" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">at once, even in cooldown</text>
+<circle cx="950" cy="240" r="10" fill="#070B14" stroke="#F07B6B" stroke-width="4"/>
+<line x1="950" y1="250" x2="950" y2="492" stroke="#F07B6B" stroke-opacity=".5" stroke-dasharray="3 4"/>
+<rect x="825" y="492" width="250" height="106" rx="14" fill="#0E1626" stroke="#F07B6B" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="825" y="502" width="4" height="86" rx="2" fill="#F07B6B"/>
+<text x="845" y="524" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">3 · UPDATE</text>
+<text x="845" y="548" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Only if ≥ 1 °C colder, and</text>
+<text x="845" y="568" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">45 min after the last</text>
+<circle cx="1150" cy="320" r="10" fill="#070B14" stroke="#F2B544" stroke-width="4"/>
+<line x1="1150" y1="330" x2="1150" y2="612" stroke="#F2B544" stroke-opacity=".5" stroke-dasharray="3 4"/>
+<rect x="1025" y="612" width="250" height="106" rx="14" fill="#0E1626" stroke="#F2B544" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="1025" y="622" width="4" height="86" rx="2" fill="#F2B544"/>
+<text x="1045" y="644" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">4 · DE-ESCALATION</text>
+<text x="1045" y="668" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Lower level confirmed,</text>
+<text x="1045" y="688" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">0.5 °C margin to drop</text>
+<circle cx="1330" cy="400" r="10" fill="#070B14" stroke="#5BD39A" stroke-width="4"/>
+<line x1="1330" y1="410" x2="1330" y2="492" stroke="#5BD39A" stroke-opacity=".5" stroke-dasharray="3 4"/>
+<rect x="1205" y="492" width="250" height="106" rx="14" fill="#0E1626" stroke="#5BD39A" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="1205" y="502" width="4" height="86" rx="2" fill="#5BD39A"/>
+<text x="1225" y="524" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">5 · ALL-CLEAR</text>
+<text x="1225" y="548" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">After sunrise, if any</text>
+<text x="1225" y="568" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">warning went out</text>
+<text x="40" y="754" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Never a repeat: each alert first wins a conditional DynamoDB claim (night, kind, level, 10-min window). Every message is Hindi text plus a voice note.</text>
+</svg>

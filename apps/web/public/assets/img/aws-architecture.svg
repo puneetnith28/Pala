@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1110" width="1600" height="1110" role="img" aria-label="Pala AWS architecture">
+<title>Pala AWS architecture</title>
+<defs><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5BD39A"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FD8FF"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F2B544"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5EB5F7"/></marker><marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7689"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#93A1B8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F07B6B"/></marker>
+  <radialGradient id="glow" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#12233F"/><stop offset="1" stop-color="#070B14"/></radialGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#0F1A2C" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="1110" fill="#070B14"/><rect width="1600" height="1110" fill="url(#glow)"/><rect width="1600" height="1110" fill="url(#grid)" opacity=".6"/>
+<text x="40" y="58" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#E8EEF7" font-weight="800" text-anchor="start" letter-spacing="0">Pala on AWS</text><text x="40" y="88" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">us-east-1 · deployed 20 Dec 2026 from template.yaml (AWS SAM) · running in simulated mode, the safe default</text><rect x="40" y="106" width="1520" height="1" fill="#22314B"/>
+<rect x="40" y="150" width="270" height="140" rx="14" fill="#0E1626" stroke="#F2B544" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="40" y="160" width="4" height="120" rx="2" fill="#F2B544"/>
+<text x="60" y="174" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#F2B544" font-weight="700" text-anchor="start" letter-spacing="1.2">SOURCE</text>
+<text x="60" y="198" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Field probe</text>
+<text x="60" y="222" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">ESP32 + DS18B20</text>
+<text x="60" y="242" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">POST every 60 s, own key</text>
+<rect x="60" y="259" width="156.79999999999998" height="22" rx="11" fill="#F2B544" fill-opacity=".14" stroke="#F2B544" stroke-opacity=".55"/><text x="138.39999999999998" y="274" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#F2B544" font-weight="700" text-anchor="middle" letter-spacing="0.6">NO FIELD NIGHT YET</text>
+<rect x="40" y="310" width="270" height="140" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="40" y="320" width="4" height="120" rx="2" fill="#8FD8FF"/>
+<text x="60" y="334" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">SOURCE</text>
+<text x="60" y="358" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Simulator / replay</text>
+<text x="60" y="382" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Labelled SIMULATED or REPLAY</text>
+<text x="60" y="402" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">nights, never model evidence</text>
+<rect x="40" y="600" width="270" height="130" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="40" y="610" width="4" height="110" rx="2" fill="#8FD8FF"/>
+<text x="60" y="624" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">USER</text>
+<text x="60" y="648" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Browser</text>
+<text x="60" y="672" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Farmer, judge, anyone</text>
+<text x="60" y="692" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">with the public link</text>
+<rect x="370" y="150" width="300" height="230" rx="14" fill="#0E1626" stroke="#5BD39A" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="370" y="160" width="4" height="210" rx="2" fill="#5BD39A"/>
+<text x="390" y="174" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="start" letter-spacing="1.2">EDGE</text>
+<text x="390" y="198" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">API Gateway</text>
+<text x="390" y="222" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">HTTP API · route /{proxy+} ANY</text>
+<text x="390" y="242" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Throttle: burst 20 · 10 req/s</text>
+<text x="390" y="262" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">POST /readings needs x-api-key</text>
+<text x="390" y="282" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Every GET but /health needs</text>
+<text x="390" y="302" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">x-read-key · access logs keep</text>
+<text x="390" y="322" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">no headers, keys or bodies</text>
+<rect x="390" y="349" width="50.4" height="22" rx="11" fill="#5BD39A" fill-opacity=".14" stroke="#5BD39A" stroke-opacity=".55"/><text x="415.2" y="364" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="middle" letter-spacing="0.6">LIVE</text>
+<rect x="370" y="420" width="250" height="140" rx="14" fill="#0E1626" stroke="#5BD39A" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="370" y="430" width="4" height="120" rx="2" fill="#5BD39A"/>
+<text x="390" y="444" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="start" letter-spacing="1.2">EXTERNAL</text>
+<text x="390" y="468" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Open-Meteo forecast</text>
+<text x="390" y="492" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Hourly forecast for the site</text>
+<text x="390" y="512" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">CC BY 4.0</text>
+<rect x="390" y="529" width="134.0" height="22" rx="11" fill="#5BD39A" fill-opacity=".14" stroke="#5BD39A" stroke-opacity=".55"/><text x="457.0" y="544" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="middle" letter-spacing="0.6">LIVE · FEEDS M3</text>
+<rect x="370" y="580" width="300" height="200" rx="14" fill="#0E1626" stroke="#5BD39A" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="370" y="590" width="4" height="180" rx="2" fill="#5BD39A"/>
+<text x="390" y="604" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="start" letter-spacing="1.2">LAMBDA</text>
+<text x="390" y="628" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Dashboard</text>
+<text x="390" y="652" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Lambda function URL</text>
+<text x="390" y="672" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Next.js 16 standalone server</text>
+<text x="390" y="692" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Adds x-read-key server-side:</text>
+<text x="390" y="712" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">the key never reaches a browser</text>
+<text x="390" y="732" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Tonight · Why · Evidence · Demo</text>
+<rect x="390" y="749" width="50.4" height="22" rx="11" fill="#5BD39A" fill-opacity=".14" stroke="#5BD39A" stroke-opacity=".55"/><text x="415.2" y="764" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="middle" letter-spacing="0.6">LIVE</text>
+<rect x="740" y="150" width="360" height="390" rx="14" fill="#0E1626" stroke="#5BD39A" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="740" y="160" width="4" height="370" rx="2" fill="#5BD39A"/>
+<text x="760" y="174" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="start" letter-spacing="1.2">LAMBDA · ONE FUNCTION</text>
+<text x="760" y="198" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Pala API function</text>
+<text x="760" y="222" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Node.js 22 · 512 MB · 30 s timeout</text>
+<rect x="760" y="509" width="179.6" height="22" rx="11" fill="#5BD39A" fill-opacity=".14" stroke="#5BD39A" stroke-opacity=".55"/><text x="849.8" y="524" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="middle" letter-spacing="0.6">LIVE · PREDICTION RAN</text>
+<rect x="760" y="250" width="320" height="30" rx="7" fill="#132038" stroke="#22314B"/>
+<text x="774" y="270" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="0">1</text>
+<text x="794" y="270" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#E8EEF7" font-weight="400" text-anchor="start" letter-spacing="0">Ingest: zod, faults, stored once</text>
+<rect x="760" y="288" width="320" height="30" rx="7" fill="#132038" stroke="#22314B"/>
+<text x="774" y="308" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="0">2</text>
+<text x="794" y="308" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#E8EEF7" font-weight="400" text-anchor="start" letter-spacing="0">Prediction (curve + forecast)</text>
+<rect x="760" y="326" width="320" height="30" rx="7" fill="#132038" stroke="#22314B"/>
+<text x="774" y="346" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="0">3</text>
+<text x="794" y="346" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#E8EEF7" font-weight="400" text-anchor="start" letter-spacing="0">Risk tracker + notification policy</text>
+<rect x="760" y="364" width="320" height="30" rx="7" fill="#132038" stroke="#22314B"/>
+<text x="774" y="384" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="0">4</text>
+<text x="794" y="384" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#E8EEF7" font-weight="400" text-anchor="start" letter-spacing="0">Advisory drafter (cited table)</text>
+<rect x="760" y="402" width="320" height="30" rx="7" fill="#132038" stroke="#22314B"/>
+<text x="774" y="422" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="0">5</text>
+<text x="794" y="422" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#E8EEF7" font-weight="400" text-anchor="start" letter-spacing="0">Hindi speech, cached by hash</text>
+<rect x="760" y="440" width="320" height="30" rx="7" fill="#132038" stroke="#22314B"/>
+<text x="774" y="460" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="0">6</text>
+<text x="794" y="460" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#E8EEF7" font-weight="400" text-anchor="start" letter-spacing="0">Delivery: retry, dead letters</text>
+<rect x="780" y="580" width="320" height="140" rx="14" fill="#0E1626" stroke="#F2B544" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="7 6"/>
+<rect x="780" y="590" width="4" height="120" rx="2" fill="#F2B544"/>
+<text x="800" y="604" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#F2B544" font-weight="700" text-anchor="start" letter-spacing="1.2">SCHEDULE</text>
+<text x="800" y="628" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">EventBridge Scheduler</text>
+<text x="800" y="652" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">rate(30 minutes) → the function</text>
+<text x="800" y="672" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Enabled only when DataMode=live</text>
+<rect x="800" y="689" width="179.6" height="22" rx="11" fill="#F2B544" fill-opacity=".14" stroke="#F2B544" stroke-opacity=".55"/><text x="889.8" y="704" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#F2B544" font-weight="700" text-anchor="middle" letter-spacing="0.6">OFF IN SIMULATED MODE</text>
+<rect x="780" y="740" width="320" height="110" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="780" y="750" width="4" height="90" rx="2" fill="#8FD8FF"/>
+<text x="800" y="764" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">SECURITY</text>
+<text x="800" y="788" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">IAM · least privilege</text>
+<text x="800" y="812" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Only this table, this bucket,</text>
+<text x="800" y="832" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Polly speech, SSM under /pala/*</text>
+<rect x="1180" y="150" width="380" height="150" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="1180" y="160" width="4" height="130" rx="2" fill="#8FD8FF"/>
+<text x="1200" y="174" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">STORAGE</text>
+<text x="1200" y="198" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">DynamoDB · table pala</text>
+<text x="1200" y="222" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Single table, PK/SK, on-demand</text>
+<text x="1200" y="242" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">TTL: readings 7 d, claims 3 d</text>
+<text x="1200" y="262" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Point-in-time recovery · Retain</text>
+<rect x="1200" y="269" width="210.0" height="22" rx="11" fill="#8FD8FF" fill-opacity=".14" stroke="#8FD8FF" stroke-opacity=".55"/><text x="1305.0" y="284" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="middle" letter-spacing="0.6">DEPLOYED · 0 READINGS YET</text>
+<rect x="1180" y="320" width="380" height="130" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="1180" y="330" width="4" height="110" rx="2" fill="#8FD8FF"/>
+<text x="1200" y="344" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">SPEECH</text>
+<text x="1200" y="368" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Amazon Polly</text>
+<text x="1200" y="392" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Neural voice Kajal, Hindi</text>
+<text x="1200" y="412" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">SynthesizeSpeech only</text>
+<rect x="1200" y="419" width="232.79999999999998" height="22" rx="11" fill="#8FD8FF" fill-opacity=".14" stroke="#8FD8FF" stroke-opacity=".55"/><text x="1316.4" y="434" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="middle" letter-spacing="0.6">RAN LOCALLY · NOT YET ON AWS</text>
+<rect x="1180" y="470" width="380" height="130" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="1180" y="480" width="4" height="110" rx="2" fill="#8FD8FF"/>
+<text x="1200" y="494" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">STORAGE</text>
+<text x="1200" y="518" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">S3 audio bucket</text>
+<text x="1200" y="542" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Private · AES-256 · TLS-only policy</text>
+<text x="1200" y="562" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Clips expire after 30 days · Retain</text>
+<rect x="1200" y="569" width="80.8" height="22" rx="11" fill="#8FD8FF" fill-opacity=".14" stroke="#8FD8FF" stroke-opacity=".55"/><text x="1240.4" y="584" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="middle" letter-spacing="0.6">DEPLOYED</text>
+<rect x="1180" y="620" width="380" height="110" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="1180" y="630" width="4" height="90" rx="2" fill="#8FD8FF"/>
+<text x="1200" y="644" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">SECRETS</text>
+<text x="1200" y="668" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">SSM Parameter Store</text>
+<text x="1200" y="692" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">SecureString /pala/* keys, tokens,</text>
+<text x="1200" y="712" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">read at cold start, never in template</text>
+<rect x="1180" y="750" width="380" height="110" rx="14" fill="#0E1626" stroke="#6B7689" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="7 6"/>
+<rect x="1180" y="760" width="4" height="90" rx="2" fill="#6B7689"/>
+<text x="1200" y="774" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#6B7689" font-weight="700" text-anchor="start" letter-spacing="1.2">LLM</text>
+<text x="1200" y="798" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Amazon Bedrock (optional)</text>
+<text x="1200" y="822" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Inference refused for the account</text>
+<rect x="1200" y="829" width="202.39999999999998" height="22" rx="11" fill="#6B7689" fill-opacity=".14" stroke="#6B7689" stroke-opacity=".55"/><text x="1301.2" y="844" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#6B7689" font-weight="700" text-anchor="middle" letter-spacing="0.6">TEMPLATE DRAFTING IN USE</text>
+<rect x="370" y="890" width="420" height="150" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="370" y="900" width="4" height="130" rx="2" fill="#8FD8FF"/>
+<text x="390" y="914" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">OBSERVABILITY</text>
+<text x="390" y="938" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">CloudWatch</text>
+<text x="390" y="962" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Function and API access logs</text>
+<text x="390" y="982" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Metrics: ErrorLogLines, ScheduledRuns</text>
+<text x="390" y="1002" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Alarms: error lines · function errors ·</text>
+<text x="390" y="1022" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">schedule heartbeat</text>
+<rect x="830" y="890" width="270" height="150" rx="14" fill="#0E1626" stroke="#8FD8FF" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="830" y="900" width="4" height="130" rx="2" fill="#8FD8FF"/>
+<text x="850" y="914" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="start" letter-spacing="1.2">ALERTING</text>
+<text x="850" y="938" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">SNS alarm topic</text>
+<text x="850" y="962" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Optional email</text>
+<text x="850" y="982" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">subscription</text>
+<rect x="850" y="1009" width="126.39999999999999" height="22" rx="11" fill="#8FD8FF" fill-opacity=".14" stroke="#8FD8FF" stroke-opacity=".55"/><text x="913.2" y="1024" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#8FD8FF" font-weight="700" text-anchor="middle" letter-spacing="0.6">NO ALARM FIRED</text>
+<rect x="1180" y="880" width="380" height="160" rx="14" fill="#0E1626" stroke="#5EB5F7" stroke-opacity=".7" stroke-width="1.6"/>
+<rect x="1180" y="890" width="4" height="140" rx="2" fill="#5EB5F7"/>
+<text x="1200" y="904" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5EB5F7" font-weight="700" text-anchor="start" letter-spacing="1.2">DELIVERY · @ThreeAMAlertDemoBot</text>
+<text x="1200" y="928" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#E8EEF7" font-weight="700" text-anchor="start" letter-spacing="0">Telegram Bot API</text>
+<text x="1200" y="952" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">sendMessage + sendVoice to the farmer</text>
+<text x="1200" y="972" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">Hindi text and a Polly voice note</text>
+<rect x="1200" y="1009" width="126.39999999999999" height="22" rx="11" fill="#F2B544" fill-opacity=".14" stroke="#F2B544" stroke-opacity=".55"/><text x="1263.2" y="1024" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#F2B544" font-weight="700" text-anchor="middle" letter-spacing="0.6">DRY RUN ON AWS</text>
+<rect x="1334.4" y="1009" width="149.2" height="22" rx="11" fill="#5BD39A" fill-opacity=".14" stroke="#5BD39A" stroke-opacity=".55"/><text x="1409.0" y="1024" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" fill="#5BD39A" font-weight="700" text-anchor="middle" letter-spacing="0.6">REAL SENDS TESTED</text>
+<path d="M310 220 H338 V250 H368" fill="none" stroke="#F2B544" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#ay)"/>
+<path d="M310 380 H338 V320 H368" fill="none" stroke="#8FD8FF" stroke-width="2" marker-end="url(#af)"/>
+<rect x="283.0" y="122" width="112.0" height="20" rx="5" fill="#070B14" fill-opacity=".92"/><text x="339" y="136" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#F2B544" font-weight="600" text-anchor="middle" letter-spacing="0">POST /readings</text>
+<path d="M670 260 H738" fill="none" stroke="#5BD39A" stroke-width="2.5" marker-end="url(#ag)"/>
+<path d="M620 490 H738" fill="none" stroke="#5BD39A" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M310 665 H368" fill="none" stroke="#8FD8FF" stroke-width="2" marker-end="url(#af)"/>
+<path d="M645 580 V382" fill="none" stroke="#5BD39A" stroke-width="2" marker-end="url(#ag)"/>
+<rect x="582.0" y="561" width="126.0" height="20" rx="5" fill="#070B14" fill-opacity=".92"/><text x="645" y="575" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#5BD39A" font-weight="600" text-anchor="middle" letter-spacing="0">GET + x-read-key</text>
+<path d="M1100 220 H1178" fill="none" stroke="#8FD8FF" stroke-width="2" marker-end="url(#af)"/>
+<path d="M1100 385 H1178" fill="none" stroke="#8FD8FF" stroke-width="2" marker-end="url(#af)"/>
+<path d="M1370 450 V468" fill="none" stroke="#8FD8FF" stroke-width="2" marker-end="url(#af)"/>
+<path d="M1100 470 H1140 V675 H1178" fill="none" stroke="#8FD8FF" stroke-width="2" marker-end="url(#af)"/>
+<path d="M1100 515 H1125 V805 H1178" fill="none" stroke="#6B7689" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#ax)"/>
+<path d="M940 580 V542" fill="none" stroke="#F2B544" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#ay)"/>
+<path d="M760 540 V888" fill="none" stroke="#93A1B8" stroke-width="2" marker-end="url(#am)"/>
+<rect x="739.0" y="858" width="42.0" height="20" rx="5" fill="#070B14" fill-opacity=".92"/><text x="760" y="872" font-family="'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" fill="#93A1B8" font-weight="600" text-anchor="middle" letter-spacing="0">logs</text>
+<path d="M790 965 H828" fill="none" stroke="#93A1B8" stroke-width="2" marker-end="url(#am)"/>
+<path d="M1100 300 H1160 V960 H1178" fill="none" stroke="#5EB5F7" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#at)"/>
+<rect x="40" y="1070" width="26" height="16" rx="4" fill="#5BD39A" fill-opacity=".14" stroke="#5BD39A"/>
+<text x="74" y="1083" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">LIVE: answered from outside</text>
+<rect x="293.0" y="1070" width="26" height="16" rx="4" fill="#8FD8FF" fill-opacity=".14" stroke="#8FD8FF"/>
+<text x="327.0" y="1083" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">DEPLOYED, not yet exercised on AWS</text>
+<rect x="595.0" y="1070" width="26" height="16" rx="4" fill="#F2B544" fill-opacity=".14" stroke="#F2B544" stroke-dasharray="5 4"/>
+<text x="629.0" y="1083" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">OFF or DRY RUN by configuration</text>
+<rect x="876.0" y="1070" width="26" height="16" rx="4" fill="#6B7689" fill-opacity=".14" stroke="#6B7689" stroke-dasharray="5 4"/>
+<text x="910.0" y="1083" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#93A1B8" font-weight="400" text-anchor="start" letter-spacing="0">BLOCKED</text>
+</svg>
