@@ -13,13 +13,18 @@ import { createLocalRuntime } from '../src/runtime';
 import { createMemoryTraceStore } from '../src/services/agent-trace';
 import { httpEvent, testPrediction } from './helpers';
 
-/** A fake Telegram Bot API over real HTTP: records each method call and answers ok. */
-function startFakeTelegram(): Promise<{ server: Server; url: string; calls: { method: string; contentType: string }[] }> {
+/** A fake Telegram Bot API over real HTTP: records each method call; answers ok unless `refuse` lists the method. */
+function startFakeTelegram(refuse: readonly string[] = []): Promise<{ server: Server; url: string; calls: { method: string; contentType: string }[] }> {
   const calls: { method: string; contentType: string }[] = [];
   const server = createServer((req, res) => {
     req.resume();
     req.on('end', () => {
-      calls.push({ method: (req.url ?? '').split('/').pop() ?? '', contentType: req.headers['content-type'] ?? '' });
+      const method = (req.url ?? '').split('/').pop() ?? '';
+      calls.push({ method, contentType: req.headers['content-type'] ?? '' });
+      if (refuse.includes(method)) {
+        res.writeHead(400, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: false, error_code: 400, description: 'Bad Request: wrong file type' }));
+        return;
+      }
       res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: true, result: { message_id: calls.length } }));
     });
   });
@@ -91,6 +96,24 @@ describe('delivery harness: simulated frost night through the full pipeline', ()
     expect(methods).toEqual(alerts.flatMap(() => ['sendMessage', 'sendVoice']));
     expect(tg.calls.find((c) => c.method === 'sendVoice')!.contentType).toMatch(/multipart\/form-data/);
     runtime.stop();
+  });
+
+  it('still delivers the text and stores the alert as partial when Telegram refuses every voice format', async () => {
+    const refusing = await startFakeTelegram(['sendVoice', 'sendAudio']);
+    try {
+      const client = createTelegramClient({ token: TOKEN, baseUrl: refusing.url, minIntervalMs: 0 });
+      const { runtime, repo } = runtimeWith(createTelegramSender(client, '42'));
+      await playFrostNight(runtime);
+      runtime.stop();
+      const alerts = await repo.listAlerts('field-1', 50);
+      expect(alerts.length).toBeGreaterThan(0);
+      for (const a of alerts) expect(a).toMatchObject({ delivery: 'partial', channels: { text: 'sent', voice: 'failed' } });
+      // The text goes out exactly once per message, first; recovery only retries the failed voice channel.
+      expect(refusing.calls.filter((c) => c.method === 'sendMessage')).toHaveLength(alerts.length);
+      expect(refusing.calls[0]!.method).toBe('sendMessage');
+    } finally {
+      await new Promise<void>((r) => refusing.server.close(() => r()));
+    }
   });
 
   it('dry-run records the same messages without contacting Telegram, and sends the all-clear after sunrise', async () => {

@@ -91,3 +91,19 @@ script reports how Telegram took it, using the same fallback chain as real alert
 
 Rate limits and server errors (429, 5xx) are not treated as a format problem: they are retried by
 the delivery failure handler during real alerts, and reported as an error here.
+
+## How it is tested
+
+No test contacts Telegram. `packages/delivery/test/telegram-http.test.ts` runs the client
+against a fake Bot API over real HTTP (`fake-telegram.ts`) and checks:
+
+- the token is only in the URL path, never in a body or an error message;
+- long polling holds a request open past the normal deadline, and a short poll does not;
+- the voice fallbacks, MP3 voice note, then OGG/Opus, then a plain audio file;
+- a rate limit (429) is left to the retry handler, not mistaken for a format problem;
+- the setup test message reaches the configured chat.
+
+`services/api/test/delivery-harness.test.ts` plays a whole frost night through the pipeline
+against the fake API. It checks one message per confirmed change with no repeats, text before
+voice for every message, and `partial` stored with the text delivered when Telegram refuses
+every voice format.

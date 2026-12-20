@@ -111,7 +111,8 @@ export function createTelegramClient(opts: TelegramClientOptions) {
       if (!Number.isInteger(timeoutSec) || timeoutSec < 0 || timeoutSec > MAX_LONG_POLL_SEC) {
         throw new RangeError(`getUpdates timeout must be a whole number of seconds from 0 to ${MAX_LONG_POLL_SEC}`);
       }
-      const deadline = Math.max(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS, (timeoutSec + LONG_POLL_GRACE_SEC) * 1000);
+      const base = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+      const deadline = timeoutSec > 0 ? Math.max(base, (timeoutSec + LONG_POLL_GRACE_SEC) * 1000) : base;
       return call('getUpdates', JSON.stringify({ offset, timeout: timeoutSec, allowed_updates: ['message'] }), true, deadline) as Promise<TelegramUpdate[]>;
     },
   };
