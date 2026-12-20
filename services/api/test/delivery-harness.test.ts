@@ -78,7 +78,6 @@ describe('delivery harness: simulated frost night through the full pipeline', ()
     const warnings = alerts.filter((a) => a.kind === 'alert' || a.kind === 'escalation');
     expect(warnings.map((a) => a.severity)).toEqual(['WATCH', 'DANGER']);
     expect(warnings.map((a) => a.kind)).toEqual(['alert', 'escalation']);
-    // 27 prediction runs in the night, but only the messages the policy allows.
     // 27 prediction runs; only meaningful messages: first alert, updates when the minimum moved
     // by more than 1 C (outside the 45-minute cooldown), the escalation, and one all-clear.
     expect(alerts.map((a) => a.kind)).toEqual(['alert', 'update', 'escalation', 'update', 'update', 'all-clear']);
@@ -87,9 +86,9 @@ describe('delivery harness: simulated frost night through the full pipeline', ()
       if (alerts[i]!.kind === 'update') expect(gapMin).toBeGreaterThanOrEqual(45);
     }
     expect(alerts.every((a) => a.delivery === 'delivered' && a.channels?.text === 'sent' && a.channels?.voice === 'sent')).toBe(true);
+    // Text first, then the voice note, for every message: the text still arrives if voice fails.
     const methods = tg.calls.map((c) => c.method);
-    expect(methods.filter((m) => m === 'sendMessage')).toHaveLength(alerts.length);
-    expect(methods.filter((m) => m === 'sendVoice')).toHaveLength(alerts.length);
+    expect(methods).toEqual(alerts.flatMap(() => ['sendMessage', 'sendVoice']));
     expect(tg.calls.find((c) => c.method === 'sendVoice')!.contentType).toMatch(/multipart\/form-data/);
     runtime.stop();
   });
