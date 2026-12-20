@@ -32,6 +32,15 @@ describe('Telegram status per alert', () => {
     expect(telegramStatus(alert({ delivery: 'pending' }))).toEqual({ tone: 'muted', label: 'Pending' });
   });
 
+  it('gives the stored reason for a failed or missing channel', () => {
+    expect(telegramStatus(alert({ delivery: 'failed', failures: { text: 'blocked', voice: 'blocked' } })).label).toBe('Not sent: the chat blocked the bot');
+    expect(telegramStatus(alert({ delivery: 'failed', failures: { text: 'unauthorized', voice: 'unauthorized' } })).label).toBe('Not sent: bot token rejected');
+    expect(telegramStatus(alert({ delivery: 'failed', failures: { text: 'timeout', voice: 'timeout' } })).label).toBe('Not sent: Telegram did not answer in time');
+    expect(telegramStatus(alert({ delivery: 'partial', receipts: { text: TEXT }, failures: { voice: 'rejected' } })).label).toBe(
+      'Text sent to Telegram · 9:05 PM; voice not sent (Telegram refused the message)',
+    );
+  });
+
   it('still labels an older delivered alert that has no stored receipt, without inventing a time', () => {
     expect(telegramStatus(alert({ delivery: 'delivered' }))).toEqual({ tone: 'ok', label: 'Sent to Telegram' });
   });

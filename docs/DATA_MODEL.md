@@ -16,7 +16,7 @@ lexicographically, so a time window is a `BETWEEN` on `SK`.
 | Device metadata | `DEV#<deviceId>` | `META` | fieldId, heightCm, calibrationOffsetC, fwVersion?, lastSeenTs?, lastReceivedAt? |
 | Field metadata | `FIELD#<fieldId>` | `META` | siteId, crop, sowingStage?, lat, lon |
 | Prediction | `FIELD#<fieldId>` | `P#<predictedAtTs>` | predictedMinC, bandLowC, bandHighC, minAtTs, modelId, risk, reasons[], degraded, inputsHash, inputs |
-| Alert | `FIELD#<fieldId>` | `A#<ts>` | severity, headline/body (hi, en), advisoryIds[], uncertaintyNote?, predictionInputsHash, audioRef?, delivery, channels?, receipts?, attempts?, lastError? |
+| Alert | `FIELD#<fieldId>` | `A#<ts>` | severity, headline/body (hi, en), advisoryIds[], uncertaintyNote?, predictionInputsHash, audioRef?, delivery, channels?, receipts?, failures?, attempts?, lastError? |
 | Risk tracker state | `FIELD#<fieldId>` | `STATE#RISK` | confirmed level, pending level, pending count, updatedTs |
 
 Example reading item:
@@ -50,6 +50,11 @@ channels and alerts stored before it existed have none, and they still load):
 sent. It never holds the chat id or the bot token: the schema allows only `messageId`, `sentAt` and
 the voice `method`, and strips any other key. A partial delivery keeps only the channel that went
 out; a later recovery adds the re-sent channel's receipt to the ones already stored.
+
+`failures` (optional) says why each failed channel failed: `rate-limited`, `timeout`, `network`,
+`server`, `unauthorized` (401), `blocked` (403), `rejected` (other 4xx) or `speech` (the voice
+note could not be made). `unauthorized`, `blocked` and `rejected` are permanent, and recovery does
+not re-send those channels.
 
 ## Access patterns
 

@@ -15,6 +15,7 @@ The engine's own data drills (gaps, flat-lines, clock jumps, impossible values) 
 | LLM timeout | Model stalls past a 200 ms budget | Fall back to the cited template; never block or drop the alert | Warning sent, drafted by the template; trace reasons: `attempt 1: LLM timed out after 200 ms; attempt 2: …` | Why page: drafter "template" with the fallback reasons |
 | Amazon Polly error | Speech synthesis throws | Text still goes out; voice marked failed; retried later | Text sent; voice `failed`; alert `partial`; voice re-tried on later runs; 7 dead letters | Alert panel: text chip "sent", voice chip "failed", no audio player |
 | Telegram error | Both send methods throw HTTP 502 | Each alert stored as failed with its error. Only the newest message of the night is re-sent on later runs, for up to 6 hours (12 attempts); a message replaced by a newer one is never delivered late | 6 alerts stored as `failed` with error text; 5 were re-sent while they were the newest, up to 9 attempts; 48 dead letters; predictions unaffected | Alert panel: delivery "failed" chips; the risk itself still shown |
+| Telegram refuses the chat | Every call answers 403 (bot blocked) for a whole night | Failed with the reason `blocked`; no voice attempt, no retries, no re-sends; predictions unaffected | One `sendMessage` per alert and nothing else; each alert `failed` with `failures: blocked`; every prediction run stored | "Not sent: the chat blocked the bot" |
 | Sensor stops | Wall clock moves 20 min past the last reading | Device marked stale; last data kept and labelled; no invented readings | Health `stale`; page state stays `ready` with the stale banner; no new runs (data time stops) | "Reading is old" banner with its age; last reading and chart kept |
 | Duplicate readings | The same 400 readings posted twice | Idempotent: stored once, no extra runs or alerts | 400 duplicates answered 200; each reading stored once; alert count unchanged | Nothing changes |
 | Sensor glitches | `sensor-glitch` scenario: -127 and 85.0 sentinels, and a +6 °C spike | Sentinels rejected; spike flagged and excluded; alerts unchanged | 3 sentinels rejected with 400; 2 spike readings stored with the `spike` flag; alert sequence and times identical to the clean night | Flagged points left off the line, with an "N sensor faults hidden from the line" note |
@@ -42,4 +43,6 @@ The engine's own data drills (gaps, flat-lines, clock jumps, impossible values) 
   stands in for them; deployment is planned, not done.
 - A live LLM provider returning a valid but wrong draft. Draft validation and the agent evals
   cover this offline (`docs/evidence/agent-evals.md`); no live provider has been run.
-- Real Telegram rate limits (HTTP 429 with `retry_after`). These are covered by unit tests with a fake server, not against Telegram.
+- Real Telegram rate limits, timeouts and blocked chats. The 429 (once, then twice), voice-refused,
+  401, 403 and timeout cases are covered against a fake Bot API over real HTTP
+  (`packages/delivery/test/failure-modes.test.ts`), not against Telegram.

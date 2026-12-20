@@ -148,6 +148,17 @@ export const DeliveryReceiptsSchema = z.object({
 });
 export type DeliveryReceipts = z.output<typeof DeliveryReceiptsSchema>;
 
+/**
+ * Why a channel was not delivered. `unauthorized` (401, bad token), `blocked` (403, the chat
+ * blocked the bot) and `rejected` (other 4xx, e.g. an audio format Telegram refused) are
+ * permanent: re-sending the same message to the same chat cannot succeed, so it is not retried.
+ */
+export const DELIVERY_FAILURE_KINDS = ['rate-limited', 'timeout', 'network', 'server', 'unauthorized', 'blocked', 'rejected', 'speech', 'other'] as const;
+export type DeliveryFailureKind = (typeof DELIVERY_FAILURE_KINDS)[number];
+export const PERMANENT_FAILURE_KINDS: readonly DeliveryFailureKind[] = ['unauthorized', 'blocked', 'rejected'];
+export const DeliveryFailuresSchema = z.object({ text: z.enum(DELIVERY_FAILURE_KINDS).optional(), voice: z.enum(DELIVERY_FAILURE_KINDS).optional() });
+export type DeliveryFailures = z.output<typeof DeliveryFailuresSchema>;
+
 export const AlertSchema = z.object({
   fieldId: z.string().min(1),
   ts: UtcTimestampSchema,
@@ -177,6 +188,8 @@ export const AlertSchema = z.object({
   channels: z.object({ text: z.string(), voice: z.string() }).optional(),
   /** Telegram message ids for the channels that were really sent (absent on dry runs and older records). */
   receipts: DeliveryReceiptsSchema.optional(),
+  /** Why each failed channel failed (absent when nothing failed, and on older records). */
+  failures: DeliveryFailuresSchema.optional(),
   attempts: z.number().int().nonnegative().optional(),
   lastError: z.string().optional(),
 });

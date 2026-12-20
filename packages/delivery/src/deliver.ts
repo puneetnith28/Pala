@@ -1,10 +1,11 @@
 import type { AudioCache } from './audio-cache';
-import { synthesizeCached } from './audio-cache';
+import { type CachedSpeech, synthesizeCached } from './audio-cache';
 import type { SpeechSynthesizer } from './polly';
 import { buildSpeech } from './speech';
 import { type TelegramClient, messageIdOf } from './telegram';
 import { type VoiceDeliveryOptions, type VoiceMethod, sendVoiceNote } from './voice';
-import { type RetryOptions, withRetry } from './retry';
+import type { DeliveryFailureKind, DeliveryFailures } from '@pala/core';
+import { type RetryOptions, failureKind, withRetry } from './retry';
 
 /**
  * Sends one alert: Hindi + English text, then a Hindi voice note. Senders are swappable: the
@@ -92,6 +93,8 @@ export interface DeliveryResult {
   status: 'delivered' | 'partial' | 'failed' | 'dry-run';
   /** Only for channels really sent with a message id; never present for a dry run. */
   receipts?: DeliveryReceipts;
+  /** Why each failed channel failed; absent when nothing failed. */
+  failures?: DeliveryFailures;
   channels: { text: ChannelStatus; voice: ChannelStatus };
   voiceMethod?: VoiceMethod | 'dry-run';
   audioRef?: string;
@@ -110,8 +113,10 @@ export function overallStatus(text: ChannelStatus, voice: ChannelStatus, mode: S
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** One delivery attempt (no retries here; see failure handling). */
-export async function deliverOnce(args: {
+/** 401 or 403 on the text means the token or the chat is unusable: the voice note is not tried. */
+const REFUSED_CHAT: readonly DeliveryFailureKind[] = ['unauthorized', 'blocked'];
+
+interface DeliverArgs {
   message: AlertMessage;
   sender: Sender;
   synth: SpeechSynthesizer;
@@ -122,51 +127,74 @@ export async function deliverOnce(args: {
   channels?: { text: boolean; voice: boolean };
   /** Wall clock for the receipts' send times. */
   now?: () => Date;
-}): Promise<DeliveryResult> {
+}
+
+interface ChannelOutcome {
+  status: ChannelStatus;
+  receipt?: ChannelReceipt;
+  failure?: DeliveryFailureKind;
+  error?: string;
+}
+
+async function sendTextChannel(args: DeliverArgs, now: () => Date): Promise<ChannelOutcome> {
+  try {
+    const sent = await withRetry(() => args.sender.sendText(composeText(args.message)), args.retry);
+    if (args.sender.mode === 'dry-run') return { status: 'dry-run' };
+    const receipt = sent && sent.messageId !== undefined ? { messageId: sent.messageId, sentAt: now().toISOString() } : undefined;
+    return { status: 'sent', receipt };
+  } catch (e) {
+    return { status: 'failed', failure: failureKind(e), error: `text: ${errText(e)}` };
+  }
+}
+
+async function sendVoiceChannel(args: DeliverArgs, transcriptHi: string, now: () => Date): Promise<ChannelOutcome & { audio?: CachedSpeech; method?: VoiceMethod | 'dry-run' }> {
+  let audio: CachedSpeech;
+  try {
+    audio = await withRetry(() => synthesizeCached(args.synth, args.cache, transcriptHi, args.expectedVoice ?? { voice: 'Kajal', engine: 'neural' }), args.retry);
+  } catch (e) {
+    return { status: 'failed', failure: 'speech', error: `voice: ${errText(e)}` };
+  }
+  try {
+    const sent = await withRetry(() => args.sender.sendVoice(audio.audio, args.message.headlineHi), args.retry);
+    if (args.sender.mode === 'dry-run' || sent.method === 'dry-run') return { status: 'dry-run', audio, method: sent.method };
+    const receipt = sent.messageId !== undefined ? { messageId: sent.messageId, sentAt: now().toISOString(), method: sent.method } : undefined;
+    return { status: 'sent', audio, method: sent.method, receipt };
+  } catch (e) {
+    return { status: 'failed', audio, failure: failureKind(e), error: `voice: ${errText(e)}` };
+  }
+}
+
+/**
+ * One delivery attempt: text first, then the voice note. Transient errors are retried within
+ * bounds (see withRetry); every failure is caught and reported per channel, never thrown, so a
+ * delivery problem can never stop the prediction loop.
+ */
+export async function deliverOnce(args: DeliverArgs): Promise<DeliveryResult> {
   const now = args.now ?? (() => new Date());
-  const receipts: DeliveryReceipts = {};
   const want = args.channels ?? { text: true, voice: true };
-  const errors: string[] = [];
   const transcriptHi = speechFor(args.message);
-  const ok: ChannelStatus = args.sender.mode === 'dry-run' ? 'dry-run' : 'sent';
-  let text: ChannelStatus = want.text ? 'failed' : 'skipped';
-  if (want.text) {
-    try {
-      const sent = await withRetry(() => args.sender.sendText(composeText(args.message)), args.retry);
-      text = ok;
-      if (args.sender.mode === 'live' && sent && sent.messageId !== undefined) receipts.text = { messageId: sent.messageId, sentAt: now().toISOString() };
-    } catch (e) {
-      errors.push(`text: ${errText(e)}`);
-    }
-  }
+  const skipped: ChannelOutcome = { status: 'skipped' };
 
-  let voice: ChannelStatus = want.voice ? 'failed' : 'skipped';
-  let audio;
-  let voiceMethod: DeliveryResult['voiceMethod'];
-  if (want.voice) {
-    try {
-      const clip = await withRetry(() => synthesizeCached(args.synth, args.cache, transcriptHi, args.expectedVoice ?? { voice: 'Kajal', engine: 'neural' }), args.retry);
-      audio = clip;
-      const sent = await withRetry(() => args.sender.sendVoice(clip.audio, args.message.headlineHi), args.retry);
-      voiceMethod = sent.method;
-      voice = ok;
-      if (args.sender.mode === 'live' && sent.messageId !== undefined && sent.method !== 'dry-run') {
-        receipts.voice = { messageId: sent.messageId, sentAt: now().toISOString(), method: sent.method };
-      }
-    } catch (e) {
-      errors.push(`voice: ${errText(e)}`);
-    }
-  }
+  const text = want.text ? await sendTextChannel(args, now) : skipped;
+  const refused = text.failure && REFUSED_CHAT.includes(text.failure);
+  const voice: Awaited<ReturnType<typeof sendVoiceChannel>> = !want.voice
+    ? skipped
+    : refused
+      ? { status: 'failed', failure: text.failure, error: `voice: not sent: the text was refused (${text.failure === 'blocked' ? 403 : 401})` }
+      : await sendVoiceChannel(args, transcriptHi, now);
 
+  const receipts: DeliveryReceipts = { ...(text.receipt ? { text: text.receipt } : {}), ...(voice.receipt ? { voice: voice.receipt } : {}) };
+  const failures: DeliveryFailures = { ...(text.failure ? { text: text.failure } : {}), ...(voice.failure ? { voice: voice.failure } : {}) };
   return {
-    status: overallStatus(text, voice, args.sender.mode),
+    status: overallStatus(text.status, voice.status, args.sender.mode),
     ...(receipts.text || receipts.voice ? { receipts } : {}),
-    channels: { text, voice },
-    voiceMethod,
-    audioRef: audio?.key,
-    voice: audio?.voice,
-    placeholderAudio: audio?.placeholder,
+    ...(failures.text || failures.voice ? { failures } : {}),
+    channels: { text: text.status, voice: voice.status },
+    voiceMethod: voice.method,
+    audioRef: voice.audio?.key,
+    voice: voice.audio?.voice,
+    placeholderAudio: voice.audio?.placeholder,
     transcriptHi,
-    errors,
+    errors: [text.error, voice.error].filter((e): e is string => e !== undefined),
   };
 }

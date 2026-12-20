@@ -16,13 +16,19 @@ export class TelegramError extends Error {
     readonly status: number,
     readonly description: string,
     readonly retryAfterSec?: number,
+    /** The request hit the client deadline: Telegram may still have delivered it. */
+    readonly timedOut = false,
   ) {
     super(`telegram ${method} failed (${status}): ${description}`);
     this.name = 'TelegramError';
   }
-  /** 429 and 5xx are worth retrying; 400/401/403 (bad chat, bad token, bot blocked) are not. */
+  /**
+   * 429, 5xx and connection errors are worth retrying; 400/401/403 (bad request, bad token, bot
+   * blocked) are not. A timeout is not retried at once: the message may have arrived, and a
+   * second send would duplicate it.
+   */
   get retryable(): boolean {
-    return this.status === 429 || this.status >= 500 || this.status === 0;
+    return this.status === 429 || this.status >= 500 || (this.status === 0 && !this.timedOut);
   }
 }
 
@@ -65,6 +71,8 @@ export function createTelegramClient(opts: TelegramClientOptions) {
   const now = opts.now ?? Date.now;
   const minInterval = opts.minIntervalMs ?? DEFAULT_MIN_INTERVAL_MS;
   let lastSendAt = Number.NEGATIVE_INFINITY;
+  /** Error text from fetch or the API never carries the token, even if it quotes the request URL. */
+  const redact = (text: string) => text.split(opts.token).join('<redacted>');
 
   async function call(method: string, body: string | FormData, json: boolean, timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS): Promise<unknown> {
     const wait = lastSendAt + minInterval - now();
@@ -79,10 +87,11 @@ export function createTelegramClient(opts: TelegramClientOptions) {
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
-      throw new TelegramError(method, 0, err instanceof Error ? err.message : 'network error');
+      if (err instanceof Error && err.name === 'TimeoutError') throw new TelegramError(method, 0, `request timed out after ${timeoutMs / 1000} s`, undefined, true);
+      throw new TelegramError(method, 0, redact(err instanceof Error ? err.message : 'network error'));
     }
     const payload = (await res.json().catch(() => ({}))) as ApiResponse;
-    if (!res.ok || !payload.ok) throw new TelegramError(method, res.status, payload.description ?? 'unknown error', payload.parameters?.retry_after);
+    if (!res.ok || !payload.ok) throw new TelegramError(method, res.status, redact(payload.description ?? 'unknown error'), payload.parameters?.retry_after);
     return payload.result;
   }
 
@@ -152,7 +161,8 @@ export async function waitForChatIds(tg: Pick<TelegramClient, 'getUpdates'>, opt
       const ids = privateChatIds(await tg.getUpdates(undefined, opts.timeoutSec));
       if (ids.length > 0) return ids;
     } catch (err) {
-      if (!(err instanceof TelegramError) || !err.retryable) throw err;
+      // Reading updates is safe to repeat, so a timed-out poll is retried too (sends are not).
+      if (!(err instanceof TelegramError) || !(err.retryable || err.timedOut)) throw err;
       lastError = err;
     }
   }

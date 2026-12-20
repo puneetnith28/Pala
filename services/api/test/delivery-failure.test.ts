@@ -9,6 +9,7 @@ import { createLogger, loadConfig, thresholdsFor } from '@pala/core';
 import { createAudioCache, createMemoryDeadLetterLog, createPlaceholderSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
 import { generateNight } from '@pala/sim';
 import { createMemoryRepo } from '../src/repo/memory-repo';
+import type { Repo } from '../src/repo/repo';
 import { createLocalRuntime } from '../src/runtime';
 import { MAX_DELIVERY_ATTEMPTS } from '../src/services/alerting';
 import { httpEvent, testPrediction } from './helpers';
@@ -37,16 +38,31 @@ const TOKEN = '123456:ABCdefGHIjklMNOpqrSTUvwxYZ_0123';
 /** Prediction runs in the 810-minute test night (one per 30 min of data time). */
 const RUNS_PER_TEST_NIGHT = 28;
 
-function setup(url: string) {
+/** A fake Bot API that refuses every call with one fixed error (e.g. 403, the bot was blocked). */
+function startRefusingTelegram(status: number, description: string) {
+  const calls: string[] = [];
+  const server: Server = createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      calls.push((req.url ?? '').split('/').pop() ?? '');
+      res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: false, error_code: status, description }));
+    });
+  });
+  return new Promise<{ server: Server; url: string; calls: string[] }>((resolve) =>
+    server.listen(0, () => resolve({ server, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, calls })),
+  );
+}
+
+function setup(url: string, opts: { repo?: Repo; logs?: string[] } = {}) {
   const config = loadConfig({ DATA_MODE: 'simulated', DEVICE_API_KEYS: 'sim-farrukhabad:k', ADMIN_API_KEY: 'adm' });
   const table = loadAdvisories();
-  const repo = createMemoryRepo();
+  const repo = opts.repo ?? createMemoryRepo();
   const deadLetter = createMemoryDeadLetterLog();
   const client = createTelegramClient({ token: TOKEN, baseUrl: url, minIntervalMs: 0 });
   const runtime = createLocalRuntime({
     config,
     repo,
-    log: createLogger({ component: 't', sink: () => undefined }),
+    log: createLogger({ component: 't', sink: (line) => void opts.logs?.push(line) }),
     now: () => new Date('2026-12-19T10:00:00Z'),
     prediction: testPrediction(),
     alerting: {
@@ -142,5 +158,44 @@ describe('delivery failure handling through the full pipeline', () => {
     // The DANGER escalation, still current when Telegram returned, was recovered.
     expect(alerts[escalation]).toMatchObject({ delivery: 'delivered', severity: 'DANGER' });
     runtime.stop();
+  });
+  it('records a blocked chat as failed, never re-sends to it, and keeps every prediction run', async () => {
+    const blocked = await startRefusingTelegram(403, 'Forbidden: bot was blocked by the user');
+    try {
+      const logs: string[] = [];
+      const { runtime, repo, deadLetter } = setup(blocked.url, { logs });
+      await playNight(runtime);
+      runtime.stop();
+      const alerts = await repo.listAlerts('field-1', 50);
+      expect(alerts.length).toBeGreaterThan(0);
+      for (const a of alerts) {
+        expect(a).toMatchObject({ delivery: 'failed', channels: { text: 'failed', voice: 'failed' }, failures: { text: 'blocked', voice: 'blocked' }, attempts: 1 });
+        expect(a.receipts).toBeUndefined();
+      }
+      // One sendMessage per alert and nothing else: no retries, no voice note, no recovery re-sends.
+      expect(blocked.calls).toEqual(alerts.map(() => 'sendMessage'));
+      expect(deadLetter.entries).toHaveLength(alerts.length * 2);
+      // The prediction loop carried on to the end of the night.
+      expect((await repo.latestPrediction('field-1'))?.predictedAtTs).toBe('2026-12-19T01:30:00.000Z');
+      expect(logs.join('\n')).not.toContain(TOKEN);
+    } finally {
+      await new Promise<void>((r) => blocked.server.close(() => r()));
+    }
+  });
+
+  it('never stops the prediction loop when storing a delivery outcome throws', async () => {
+    const tg = await startRefusingTelegram(500, 'Internal Server Error');
+    try {
+      const inner = createMemoryRepo();
+      const repo: Repo = { ...inner, putAlert: async () => { throw new Error('table unavailable'); } };
+      const logs: string[] = [];
+      const { runtime } = setup(tg.url, { repo, logs });
+      await playNight(runtime);
+      runtime.stop();
+      expect(logs.some((l) => l.includes('alerting failed; prediction kept'))).toBe(true);
+      expect((await inner.latestPrediction('field-1'))?.predictedAtTs).toBe('2026-12-19T01:30:00.000Z');
+    } finally {
+      await new Promise<void>((r) => tg.server.close(() => r()));
+    }
   });
 });

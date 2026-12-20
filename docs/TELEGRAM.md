@@ -143,6 +143,22 @@ The chat id and the token are never stored in the alert. The dashboard shows eac
 sent" for a partial delivery, "Not sent: delivery failed", or "Dry run: not sent". A dry run or a
 held-back demo message stores no message id and is never shown as sent.
 
+### When Telegram fails
+
+Delivery never stops the prediction loop: every failure is caught per channel and stored on the
+alert (`failures`, see [DATA_MODEL.md](DATA_MODEL.md)), and the dashboard says why.
+
+| What happens | What Pala does | Stored as |
+|---|---|---|
+| Rate limit (429) | Waits Telegram's `retry_after` and retries **once**, only if the wait is 10 s or less. A second 429, or a longer wait, fails now; the next prediction run tries again. | `rate-limited` |
+| Server or connection error (5xx, refused) | Up to 3 tries with backoff, then the next run tries again (newest message only, up to 6 hours). | `server`, `network` |
+| Timeout (15 s) | Not retried at once, because the message may have arrived and a retry would duplicate it. The next run may re-send it. | `timeout` |
+| Voice note refused (400) | The text has already gone out. The existing fallbacks are tried: OGG/Opus via ffmpeg if installed, then a plain audio file. If all are refused, the alert is `partial`. | `rejected` (voice) |
+| Bad token (401) or the chat blocked the bot (403) | Recorded as failed. The voice note is not tried, and the alert is **never re-sent**: a re-send cannot succeed until the token or chat is fixed. | `unauthorized`, `blocked` |
+
+Error text never contains the token: the client scrubs it from every error, including network
+errors that quote the request URL.
+
 ## How it is tested
 
 No test contacts Telegram. `packages/delivery/test/telegram-http.test.ts` runs the client
@@ -153,6 +169,13 @@ against a fake Bot API over real HTTP (`fake-telegram.ts`) and checks:
 - the voice fallbacks, MP3 voice note, then OGG/Opus, then a plain audio file;
 - a rate limit (429) is left to the retry handler, not mistaken for a format problem;
 - the setup test message reaches the configured chat.
+
+`packages/delivery/test/failure-modes.test.ts` runs a whole delivery against the fake API for
+each failure: 429 then success, 429 twice, a `retry_after` longer than the bound, the voice note
+refused, 403, 401 and a timeout. Each case checks the stored outcome, the exact number of calls,
+and that the token is absent from the result. `services/api/test/delivery-failure.test.ts` plays a
+whole night with a blocked chat (one call per alert, no re-sends, every prediction run kept) and
+with a store that throws (the prediction loop carries on).
 
 `services/api/test/delivery-harness.test.ts` plays a whole frost night through the pipeline
 against the fake API. It checks one message per confirmed change with no repeats, text before

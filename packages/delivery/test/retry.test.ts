@@ -26,18 +26,34 @@ describe('withRetry', () => {
     expect(sleeps).toEqual([100, 200]);
   });
 
-  it("honours Telegram's retry_after when it is longer than the backoff, within the cap", async () => {
+  it("honours Telegram's retry_after once, and gives up on a second rate limit", async () => {
     const { sleeps, sleep } = recordSleeps();
     let calls = 0;
-    await withRetry(
-      async () => {
-        if (++calls === 1) throw new TelegramError('sendMessage', 429, 'Too Many Requests', 7);
-        if (calls === 2) throw new TelegramError('sendMessage', 429, 'Too Many Requests', 120);
-        return 'ok';
-      },
-      { baseDelayMs: 100, maxDelayMs: 30_000, sleep },
-    );
-    expect(sleeps).toEqual([7_000, 30_000]);
+    const second = new TelegramError('sendMessage', 429, 'Too Many Requests', 4);
+    await expect(
+      withRetry(
+        async () => {
+          if (++calls === 1) throw new TelegramError('sendMessage', 429, 'Too Many Requests', 7);
+          throw second;
+        },
+        { attempts: 5, baseDelayMs: 100, sleep },
+      ),
+    ).rejects.toBe(second);
+    expect(calls).toBe(2);
+    expect(sleeps).toEqual([7_000]);
+  });
+
+  it('does not wait out a retry_after longer than the bound', async () => {
+    const { sleeps, sleep } = recordSleeps();
+    let calls = 0;
+    await expect(
+      withRetry(async () => {
+        calls++;
+        throw new TelegramError('sendMessage', 429, 'Too Many Requests', 120);
+      }, { sleep }),
+    ).rejects.toMatchObject({ status: 429 });
+    expect(calls).toBe(1);
+    expect(sleeps).toEqual([]);
   });
 
   it('does not retry a permanent error such as a bad request', async () => {

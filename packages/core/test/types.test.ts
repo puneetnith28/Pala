@@ -129,6 +129,11 @@ describe('AlertSchema', () => {
     expect(AlertSchema.safeParse(bad).success).toBe(false);
   });
 
+  it('keeps a known failure reason per channel and rejects an unknown one', () => {
+    expect(AlertSchema.parse({ ...base, delivery: 'failed', failures: { text: 'blocked', voice: 'blocked' } }).failures).toEqual({ text: 'blocked', voice: 'blocked' });
+    expect(AlertSchema.safeParse({ ...base, failures: { text: 'gremlins' } }).success).toBe(false);
+  });
+
   it('drops a chat id or token that slipped into a receipt', () => {
     const alert = AlertSchema.parse({
       ...base,

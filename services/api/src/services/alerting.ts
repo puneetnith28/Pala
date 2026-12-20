@@ -5,7 +5,7 @@ import {
   buildAgentTrace,
   createAlertDrafter,
 } from '@pala/agent';
-import { type Alert, type CropThreshold, type DataMode, type Logger, type Prediction, dataModeBadge, deviceHealth, istDate } from '@pala/core';
+import { type Alert, type CropThreshold, type DataMode, type DeliveryFailures, type Logger, type Prediction, PERMANENT_FAILURE_KINDS, dataModeBadge, deviceHealth, istDate } from '@pala/core';
 import { type AudioCache, type ChannelStatus, type DeadLetterLog, type DemoSendGuard, type MessageKind, type RetryOptions, type Sender, type SpeechSynthesizer, createDryRunSender, decideNotification, deliverOnce, overallStatus } from '@pala/delivery';
 import type { Repo } from '../repo/repo';
 import type { TraceStore } from './agent-trace';
@@ -162,6 +162,7 @@ async function sendAndRecord(
     placeholderAudio: result.placeholderAudio,
     channels: result.channels,
     ...(result.receipts ? { receipts: result.receipts } : {}),
+    ...(result.failures ? { failures: result.failures } : {}),
     attempts: 1,
     ...(result.errors.length ? { lastError: result.errors.join('; ').slice(0, 500) } : {}),
   };
@@ -202,17 +203,30 @@ function newestPerNight(history: readonly Alert[]): Alert[] {
  * cached audio. Only the newest message of its night qualifies: a DANGER warning that a later
  * de-escalation or all-clear replaced is never delivered late.
  */
+/**
+ * A channel worth re-sending: it failed, and not for a reason a re-send cannot fix (a rejected
+ * token, a chat that blocked the bot, or content Telegram refused). Older records without a
+ * reason are retried as before.
+ */
+function shouldResend(a: Alert, channel: 'text' | 'voice'): boolean {
+  if ((a.channels?.[channel] ?? 'failed') !== 'failed') return false;
+  const kind = a.failures?.[channel];
+  return kind === undefined || !PERMANENT_FAILURE_KINDS.includes(kind);
+}
+
 export async function recoverFailedDeliveries(deps: AlertingDeps, nowTs: string): Promise<number> {
   // Demo messages are never re-sent: a failed demo send must not turn into repeated messages.
   if (demoGuardActive(deps)) return 0;
   const pending = newestPerNight(await deps.repo.listAlerts(deps.field.fieldId, 20)).filter(
     (a) =>
       (a.delivery === 'failed' || a.delivery === 'partial') &&
+      (shouldResend(a, 'text') || shouldResend(a, 'voice')) &&
       (a.attempts ?? 1) < MAX_DELIVERY_ATTEMPTS &&
       Date.parse(nowTs) - Date.parse(a.ts) <= RECOVERY_WINDOW_MS,
   );
   for (const a of pending) {
     const prev = a.channels ?? { text: 'failed', voice: 'failed' };
+    const resend = { text: shouldResend(a, 'text'), voice: shouldResend(a, 'voice') };
     const cited = deps.table.filter((x) => a.advisoryIds.includes(x.id));
     const result = await deliverOnce({
       message: { headlineHi: a.headlineHi, bodyHi: a.bodyHi, headlineEn: a.headlineEn, bodyEn: a.bodyEn, sources: cited.map(sourceLine) },
@@ -220,25 +234,30 @@ export async function recoverFailedDeliveries(deps: AlertingDeps, nowTs: string)
       synth: deps.synth,
       cache: deps.cache,
       retry: deps.retry,
-      channels: { text: prev.text === 'failed', voice: prev.voice === 'failed' },
+      channels: resend,
       now: deps.now,
     });
     const receipts = result.receipts ? { ...a.receipts, ...result.receipts } : a.receipts;
     const channels = {
-      text: (prev.text === 'failed' ? result.channels.text : prev.text) as ChannelStatus,
-      voice: (prev.voice === 'failed' ? result.channels.voice : prev.voice) as ChannelStatus,
+      text: (resend.text ? result.channels.text : prev.text) as ChannelStatus,
+      voice: (resend.voice ? result.channels.voice : prev.voice) as ChannelStatus,
     };
+    const textFailure = resend.text ? result.failures?.text : a.failures?.text;
+    const voiceFailure = resend.voice ? result.failures?.voice : a.failures?.voice;
+    const failures: DeliveryFailures = { ...(textFailure ? { text: textFailure } : {}), ...(voiceFailure ? { voice: voiceFailure } : {}) };
+    const { failures: _previousFailures, ...rest } = a;
     const updated: Alert = {
-      ...a,
+      ...rest,
       channels,
       delivery: overallStatus(channels.text, channels.voice, deps.sender.mode),
       attempts: (a.attempts ?? 1) + 1,
       audioRef: a.audioRef ?? result.audioRef,
       ...(receipts ? { receipts } : {}),
+      ...(failures.text || failures.voice ? { failures } : {}),
       ...(result.errors.length ? { lastError: result.errors.join('; ').slice(0, 500) } : {}),
     };
     await deps.repo.putAlert(updated);
-    recordDeadLetters(deps, updated, { text: prev.text === 'failed' ? channels.text : 'skipped', voice: prev.voice === 'failed' ? channels.voice : 'skipped' }, result.errors);
+    recordDeadLetters(deps, updated, { text: resend.text ? channels.text : 'skipped', voice: resend.voice ? channels.voice : 'skipped' }, result.errors);
     deps.log.info('delivery recovery', { fieldId: a.fieldId, alertTs: a.ts, delivery: updated.delivery, attempts: updated.attempts });
   }
   return pending.length;
