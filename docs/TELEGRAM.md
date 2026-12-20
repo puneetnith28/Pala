@@ -59,3 +59,17 @@ The test message is labelled in Hindi and English as a test and "not a frost ale
 time in IST. It goes through the same sender as real alerts. Without `--send` nothing leaves the
 machine, whatever `DELIVERY_MODE` says. If `--send` fails, the error names the Telegram method
 and status, for example `403` when the bot was blocked or never messaged.
+
+## 4. Hear the Hindi voice note
+
+```bash
+npm run speech:sample                      # writes pala-speech-sample.mp3 to the system temp folder
+npm run speech:sample -- --out alert.mp3   # or to a path you choose
+```
+
+It drafts the alert for a real replayed night (2017-01-11, three hours after sunset, a WATCH
+moment) with the cited template, and speaks it exactly the way delivery does. With AWS
+credentials it makes one Amazon Polly request: neural voice Kajal in `POLLY_REGION` (default
+`us-east-1`, because neural Hindi voices are not listed for `ap-south-1`), and standard voice
+Aditi if Kajal fails. Without credentials it writes the placeholder tone and prints
+`PLACEHOLDER`, so a tone is never mistaken for Polly output.
