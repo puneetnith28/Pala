@@ -70,6 +70,7 @@ Status: **pending human review** (no line approved yet, 19 December 2026).
 | `hero.why` | कारण | Why |  |  | pending |
 | `hero.updated` | अनुमान का समय | Estimate for |  |  | pending |
 | `voice.play` | आवाज़ में सुनें | Play voice alert |  |  | pending |
+| `voice.polly` | आवाज़: Amazon Polly | Spoken by Amazon Polly |  |  | pending |
 | `age.lastReading` | आख़िरी रीडिंग | Last reading |  |  | pending |
 | `state.waiting` | पहली रीडिंग का इंतज़ार है | Waiting for the first reading |  |  | pending |
 | `state.apiDown` | Pala सर्वर से संपर्क नहीं हो पा रहा | Cannot reach the Pala server |  |  | pending |

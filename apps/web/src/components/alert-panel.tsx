@@ -2,6 +2,7 @@
 
 import { type Alert, audioUrl } from '@/lib/api';
 import { istClock } from '@/lib/time';
+import { voiceSource } from '@/lib/voice-source';
 import { useLang } from './lang';
 
 const DELIVERY: Record<Alert['delivery'], { label: string; color: string; mark: string }> = {
@@ -77,7 +78,12 @@ export function AlertPanel({ alert, history }: { alert: Alert | undefined; histo
           </p>
           {/* No autoplay: browsers require a click, and so should a farmer's phone. */}
           <audio controls preload="none" src={audioUrl(alert.audioRef)} className="w-full" aria-label="Voice alert in Hindi" />
-          {alert.placeholderAudio && (
+          {voiceSource(alert)?.kind === 'polly' && (
+            <p className="text-sm text-[var(--muted)]" lang={lang}>
+              {tr('voice.polly')} ({alert.voice})
+            </p>
+          )}
+          {voiceSource(alert)?.kind === 'placeholder' && (
             <p className="text-sm" style={{ color: 'var(--risk-watch-ink)' }}>
               Placeholder tone: speech synthesis was not configured when this alert was made. The transcript below is what would be spoken.
             </p>

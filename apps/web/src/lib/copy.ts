@@ -29,6 +29,7 @@ export const COPY = {
   'hero.why': { hi: 'कारण', en: 'Why' },
   'hero.updated': { hi: 'अनुमान का समय', en: 'Estimate for' },
   'voice.play': { hi: 'आवाज़ में सुनें', en: 'Play voice alert' },
+  'voice.polly': { hi: 'आवाज़: Amazon Polly', en: 'Spoken by Amazon Polly' },
   'age.lastReading': { hi: 'आख़िरी रीडिंग', en: 'Last reading' },
   'state.waiting': { hi: 'पहली रीडिंग का इंतज़ार है', en: 'Waiting for the first reading' },
   'state.apiDown': { hi: 'Pala सर्वर से संपर्क नहीं हो पा रहा', en: 'Cannot reach the Pala server' },
