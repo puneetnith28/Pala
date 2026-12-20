@@ -27,18 +27,18 @@ const formatRejected = () => new TelegramError('sendVoice', 400, 'Bad Request: w
 describe('sendVoiceNote', () => {
   it('sends MP3 as a voice note when Telegram accepts it', async () => {
     const f = fakeTg(['ok']);
-    expect(await sendVoiceNote(f.tg, '42', mp3, 'caption')).toBe('voice-mp3');
+    expect(await sendVoiceNote(f.tg, '42', mp3, 'caption')).toMatchObject({ method: 'voice-mp3' });
   });
 
   it('converts to OGG/Opus when MP3 is rejected and ffmpeg is available', async () => {
     const f = fakeTg([formatRejected(), 'ok']);
-    expect(await sendVoiceNote(f.tg, '42', mp3, 'c', { canConvert: () => true, convert: async (a) => a })).toBe('voice-ogg');
+    expect(await sendVoiceNote(f.tg, '42', mp3, 'c', { canConvert: () => true, convert: async (a) => a })).toMatchObject({ method: 'voice-ogg' });
     expect(f.calls).toEqual(['voice:audio/mpeg', 'voice:audio/ogg']);
   });
 
   it('falls back to a plain audio file without ffmpeg', async () => {
     const f = fakeTg([formatRejected()]);
-    expect(await sendVoiceNote(f.tg, '42', mp3, 'c', { canConvert: () => false })).toBe('audio-mp3');
+    expect(await sendVoiceNote(f.tg, '42', mp3, 'c', { canConvert: () => false })).toMatchObject({ method: 'audio-mp3' });
   });
 
   it('lets retryable errors through to the failure handler', async () => {

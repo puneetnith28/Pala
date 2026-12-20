@@ -37,6 +37,6 @@ export async function sendTestMessage(sender: Pick<Sender, 'mode' | 'sendText'>,
  * Sends (or records) a test voice note. A live sender tries a voice note first and falls back as
  * delivery does (OGG/Opus via ffmpeg, then a plain audio file); the method used is returned.
  */
-export function sendTestVoice(sender: Pick<Sender, 'sendVoice'>, mp3: Uint8Array, at: Date): Promise<VoiceMethod | 'dry-run'> {
-  return sender.sendVoice(mp3, testVoiceCaption(at));
+export async function sendTestVoice(sender: Pick<Sender, 'sendVoice'>, mp3: Uint8Array, at: Date): Promise<VoiceMethod | 'dry-run'> {
+  return (await sender.sendVoice(mp3, testVoiceCaption(at))).method;
 }

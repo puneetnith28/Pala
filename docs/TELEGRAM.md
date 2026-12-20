@@ -134,6 +134,15 @@ the alert history, so without it every take would message the phone again.
 DATA_MODE=simulated DELIVERY_MODE=live DEMO_LIVE_SENDS_PER_HOUR=3 npm run dev   # plus the usual keys
 ```
 
+### Proof of delivery on each alert
+
+When the Bot API accepts a message, the alert record keeps Telegram's `message_id` for the text and
+for the voice note, with the time each was sent (`receipts`, see [DATA_MODEL.md](DATA_MODEL.md)).
+The chat id and the token are never stored in the alert. The dashboard shows each alert as
+"Sent to Telegram · 9:05 PM" (from the stored send time), "Text sent to Telegram · …; voice not
+sent" for a partial delivery, "Not sent: delivery failed", or "Dry run: not sent". A dry run or a
+held-back demo message stores no message id and is never shown as sent.
+
 ## How it is tested
 
 No test contacts Telegram. `packages/delivery/test/telegram-http.test.ts` runs the client

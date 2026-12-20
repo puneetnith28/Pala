@@ -137,7 +137,7 @@ async function sendAndRecord(
     uncertaintyNoteEn: undefined as string | undefined,
   };
   const cited = deps.table.filter((a) => draft.advisoryIds.includes(a.id));
-  const result = await deliverOnce({ message: { ...draft, sources: cited.map(sourceLine) }, sender: senderFor(deps, decision.kind), synth: deps.synth, cache: deps.cache, retry: deps.retry });
+  const result = await deliverOnce({ message: { ...draft, sources: cited.map(sourceLine) }, sender: senderFor(deps, decision.kind), synth: deps.synth, cache: deps.cache, retry: deps.retry, now: deps.now });
 
   const alert: Alert = {
     fieldId: deps.field.fieldId,
@@ -161,6 +161,7 @@ async function sendAndRecord(
     voice: result.voice,
     placeholderAudio: result.placeholderAudio,
     channels: result.channels,
+    ...(result.receipts ? { receipts: result.receipts } : {}),
     attempts: 1,
     ...(result.errors.length ? { lastError: result.errors.join('; ').slice(0, 500) } : {}),
   };
@@ -220,7 +221,9 @@ export async function recoverFailedDeliveries(deps: AlertingDeps, nowTs: string)
       cache: deps.cache,
       retry: deps.retry,
       channels: { text: prev.text === 'failed', voice: prev.voice === 'failed' },
+      now: deps.now,
     });
+    const receipts = result.receipts ? { ...a.receipts, ...result.receipts } : a.receipts;
     const channels = {
       text: (prev.text === 'failed' ? result.channels.text : prev.text) as ChannelStatus,
       voice: (prev.voice === 'failed' ? result.channels.voice : prev.voice) as ChannelStatus,
@@ -231,6 +234,7 @@ export async function recoverFailedDeliveries(deps: AlertingDeps, nowTs: string)
       delivery: overallStatus(channels.text, channels.voice, deps.sender.mode),
       attempts: (a.attempts ?? 1) + 1,
       audioRef: a.audioRef ?? result.audioRef,
+      ...(receipts ? { receipts } : {}),
       ...(result.errors.length ? { lastError: result.errors.join('; ').slice(0, 500) } : {}),
     };
     await deps.repo.putAlert(updated);

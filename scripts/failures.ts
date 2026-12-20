@@ -145,7 +145,7 @@ const cases: Case[] = [
       } as unknown as SpeechSynthesizer;
       // A working live sender, so the overall status reflects the failed voice channel.
       const texts: string[] = [];
-      const sender = { mode: 'live', sendText: async (t: string) => void texts.push(t), sendVoice: async () => 'unused' } as unknown as Sender;
+      const sender: Sender = { mode: 'live', sendText: async (t: string) => void texts.push(t), sendVoice: async () => ({ method: 'voice-mp3' as const }) };
       return withStack({ dataMode: 'simulated', synth, sender, retry: NO_WAIT }, async (stack) => {
         await stack.postReadings(night(stack).slice(0, 420));
         const alerts = await api.alerts(50, stack.dashboardFetch);

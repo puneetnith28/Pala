@@ -131,6 +131,23 @@ export type Prediction = z.output<typeof PredictionSchema>;
 
 export const DELIVERY_STATUSES = ['pending', 'delivered', 'partial', 'failed', 'dry-run'] as const;
 
+/**
+ * Proof that Telegram accepted a message: the Bot API's message_id and when it
+ * was sent. Never holds the chat id or the token; unknown keys are stripped.
+ */
+export const DeliveryReceiptSchema = z.object({
+  messageId: z.number().int().positive(),
+  sentAt: UtcTimestampSchema,
+});
+export type DeliveryReceipt = z.output<typeof DeliveryReceiptSchema>;
+
+export const DeliveryReceiptsSchema = z.object({
+  text: DeliveryReceiptSchema.optional(),
+  /** `method` says which voice path Telegram accepted (voice-mp3, voice-ogg, audio-mp3). */
+  voice: DeliveryReceiptSchema.extend({ method: z.string().optional() }).optional(),
+});
+export type DeliveryReceipts = z.output<typeof DeliveryReceiptsSchema>;
+
 export const AlertSchema = z.object({
   fieldId: z.string().min(1),
   ts: UtcTimestampSchema,
@@ -158,6 +175,8 @@ export const AlertSchema = z.object({
   placeholderAudio: z.boolean().optional(),
   /** Per-channel delivery outcome, for the dashboard's status chips. */
   channels: z.object({ text: z.string(), voice: z.string() }).optional(),
+  /** Telegram message ids for the channels that were really sent (absent on dry runs and older records). */
+  receipts: DeliveryReceiptsSchema.optional(),
   attempts: z.number().int().nonnegative().optional(),
   lastError: z.string().optional(),
 });

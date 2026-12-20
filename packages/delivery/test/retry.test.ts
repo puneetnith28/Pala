@@ -97,7 +97,7 @@ describe('deliverOnce failure handling', () => {
       sendText: async () => {
         if (++textCalls === 1) throw new TelegramError('sendMessage', 502, 'Bad Gateway');
       },
-      sendVoice: async () => 'voice-mp3',
+      sendVoice: async () => ({ method: 'voice-mp3' as const }),
     };
     const r = await deliverOnce({ message, sender, synth: createPlaceholderSynthesizer(), cache: cache(), retry: { sleep: async () => undefined } });
     expect(textCalls).toBe(2);

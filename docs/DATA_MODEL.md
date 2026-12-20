@@ -16,7 +16,7 @@ lexicographically, so a time window is a `BETWEEN` on `SK`.
 | Device metadata | `DEV#<deviceId>` | `META` | fieldId, heightCm, calibrationOffsetC, fwVersion?, lastSeenTs?, lastReceivedAt? |
 | Field metadata | `FIELD#<fieldId>` | `META` | siteId, crop, sowingStage?, lat, lon |
 | Prediction | `FIELD#<fieldId>` | `P#<predictedAtTs>` | predictedMinC, bandLowC, bandHighC, minAtTs, modelId, risk, reasons[], degraded, inputsHash, inputs |
-| Alert | `FIELD#<fieldId>` | `A#<ts>` | severity, headline/body (hi, en), advisoryIds[], uncertaintyNote?, predictionInputsHash, audioRef?, delivery |
+| Alert | `FIELD#<fieldId>` | `A#<ts>` | severity, headline/body (hi, en), advisoryIds[], uncertaintyNote?, predictionInputsHash, audioRef?, delivery, channels?, receipts?, attempts?, lastError? |
 | Risk tracker state | `FIELD#<fieldId>` | `STATE#RISK` | confirmed level, pending level, pending count, updatedTs |
 
 Example reading item:
@@ -35,6 +35,21 @@ Example prediction item:
   "risk": "DANGER", "reasons": ["clear sky and calm wind forecast"], "degraded": false,
   "inputsHash": "a1b2c3d4e5f60718" }
 ```
+
+Example alert item after a real Telegram send (`receipts` is optional: dry runs, failed
+channels and alerts stored before it existed have none, and they still load):
+
+```json
+{ "PK": "FIELD#field-1", "SK": "A#2026-12-19T15:35:00.000Z", "severity": "WATCH", "kind": "alert",
+  "delivery": "delivered", "channels": { "text": "sent", "voice": "sent" },
+  "receipts": { "text":  { "messageId": 4, "sentAt": "2026-12-19T15:35:02.000Z" },
+                "voice": { "messageId": 5, "sentAt": "2026-12-19T15:35:04.000Z", "method": "voice-mp3" } } }
+```
+
+`receipts` holds Telegram's `message_id` for each channel the Bot API accepted, and when it was
+sent. It never holds the chat id or the bot token: the schema allows only `messageId`, `sentAt` and
+the voice `method`, and strips any other key. A partial delivery keeps only the channel that went
+out; a later recovery adds the re-sent channel's receipt to the ones already stored.
 
 ## Access patterns
 

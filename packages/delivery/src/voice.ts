@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { TelegramError, type TelegramClient } from './telegram';
+import { TelegramError, type TelegramClient, messageIdOf } from './telegram';
 
 /**
  * Voice-note delivery. Telegram documents MP3, M4A and OGG/Opus for sendVoice. MP3 is tried first;
@@ -9,6 +9,12 @@ import { TelegramError, type TelegramClient } from './telegram';
  */
 
 export type VoiceMethod = 'voice-mp3' | 'voice-ogg' | 'audio-mp3';
+
+/** How the voice note went out, and the message id Telegram gave the call that carried it. */
+export interface VoiceSend {
+  method: VoiceMethod;
+  messageId?: number;
+}
 
 export function ffmpegAvailable(): boolean {
   try {
@@ -46,21 +52,18 @@ export interface VoiceDeliveryOptions {
   convert?: (mp3: Uint8Array) => Promise<Uint8Array>;
 }
 
-export async function sendVoiceNote(tg: Pick<TelegramClient, 'sendVoice' | 'sendAudio'>, chatId: string, mp3: Uint8Array, caption: string, opts: VoiceDeliveryOptions = {}): Promise<VoiceMethod> {
+export async function sendVoiceNote(tg: Pick<TelegramClient, 'sendVoice' | 'sendAudio'>, chatId: string, mp3: Uint8Array, caption: string, opts: VoiceDeliveryOptions = {}): Promise<VoiceSend> {
   try {
-    await tg.sendVoice(chatId, mp3, 'audio/mpeg', caption);
-    return 'voice-mp3';
+    return { method: 'voice-mp3', messageId: messageIdOf(await tg.sendVoice(chatId, mp3, 'audio/mpeg', caption)) };
   } catch (err) {
     if (!(err instanceof TelegramError) || err.status !== 400) throw err;
   }
   if ((opts.canConvert ?? ffmpegAvailable)()) {
     try {
-      await tg.sendVoice(chatId, await (opts.convert ?? mp3ToOggOpus)(mp3), 'audio/ogg', caption);
-      return 'voice-ogg';
+      return { method: 'voice-ogg', messageId: messageIdOf(await tg.sendVoice(chatId, await (opts.convert ?? mp3ToOggOpus)(mp3), 'audio/ogg', caption)) };
     } catch (err) {
       if (err instanceof TelegramError && err.retryable) throw err;
     }
   }
-  await tg.sendAudio(chatId, mp3, caption);
-  return 'audio-mp3';
+  return { method: 'audio-mp3', messageId: messageIdOf(await tg.sendAudio(chatId, mp3, caption)) };
 }

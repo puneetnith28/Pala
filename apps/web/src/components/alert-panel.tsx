@@ -1,16 +1,17 @@
 'use client';
 
 import { type Alert, audioUrl } from '@/lib/api';
+import { type TelegramTone, telegramStatus } from '@/lib/telegram-status';
 import { istClock } from '@/lib/time';
 import { voiceSource } from '@/lib/voice-source';
 import { useLang } from './lang';
 
-const DELIVERY: Record<Alert['delivery'], { label: string; color: string; mark: string }> = {
-  delivered: { label: 'Delivered on Telegram', color: 'var(--risk-green-ink)', mark: '✓' },
-  partial: { label: 'Partly delivered', color: 'var(--risk-watch-ink)', mark: '!' },
-  failed: { label: 'Delivery failed', color: 'var(--risk-danger-ink)', mark: '✕' },
-  'dry-run': { label: 'Dry run: not sent', color: 'var(--badge-replay)', mark: '○' },
-  pending: { label: 'Pending', color: 'var(--muted)', mark: '…' },
+const TONE: Record<TelegramTone, { color: string; mark: string }> = {
+  ok: { color: 'var(--risk-green-ink)', mark: '✓' },
+  warn: { color: 'var(--risk-watch-ink)', mark: '!' },
+  bad: { color: 'var(--risk-danger-ink)', mark: '✕' },
+  'dry-run': { color: 'var(--badge-replay)', mark: '○' },
+  muted: { color: 'var(--muted)', mark: '…' },
 };
 
 const CHANNEL: Record<string, { label: string; color: string }> = {
@@ -40,7 +41,8 @@ function Chip({ color, children }: { color: string; children: React.ReactNode })
 export function AlertPanel({ alert, history }: { alert: Alert | undefined; history: readonly Alert[] }) {
   const { lang, tr } = useLang();
   if (!alert) return null;
-  const d = DELIVERY[alert.delivery];
+  const status = telegramStatus(alert);
+  const d = TONE[status.tone];
 
   return (
     <section aria-labelledby="alert-heading" className="card grid gap-3 p-4" lang="en">
@@ -49,7 +51,7 @@ export function AlertPanel({ alert, history }: { alert: Alert | undefined; histo
           {KIND[alert.kind ?? 'alert'] ?? 'Alert'} · {istClock(alert.ts)}
         </h2>
         <Chip color={d.color}>
-          <span aria-hidden>{d.mark}</span> {d.label}
+          <span aria-hidden>{d.mark}</span> {status.label}
         </Chip>
       </div>
 
@@ -115,14 +117,17 @@ export function AlertPanel({ alert, history }: { alert: Alert | undefined; histo
         <details>
           <summary className="flex min-h-11 cursor-pointer items-center text-sm text-[var(--accent)]">Earlier messages tonight ({history.length - 1})</summary>
           <ol className="grid gap-1 text-sm">
-            {history.slice(1).map((a) => (
-              <li key={a.ts} className="flex flex-wrap gap-x-2 border-t border-[var(--line)] py-1">
-                <span className="tabular">{istClock(a.ts)}</span>
-                <span>{KIND[a.kind ?? 'alert'] ?? 'Alert'}</span>
-                <span className="text-[var(--muted)]">{a.severity}</span>
-                <span style={{ color: DELIVERY[a.delivery].color }}>{DELIVERY[a.delivery].label}</span>
-              </li>
-            ))}
+            {history.slice(1).map((a) => {
+              const st = telegramStatus(a);
+              return (
+                <li key={a.ts} className="flex flex-wrap gap-x-2 border-t border-[var(--line)] py-1">
+                  <span className="tabular">{istClock(a.ts)}</span>
+                  <span>{KIND[a.kind ?? 'alert'] ?? 'Alert'}</span>
+                  <span className="text-[var(--muted)]">{a.severity}</span>
+                  <span style={{ color: TONE[st.tone].color }}>{st.label}</span>
+                </li>
+              );
+            })}
           </ol>
         </details>
       )}

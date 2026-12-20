@@ -21,13 +21,13 @@ describe('telegram test message', () => {
 
   it('passes the text to a live sender once and reports it as sent', async () => {
     const sent: string[] = [];
-    const live: Sender = { mode: 'live', sendText: async (t) => void sent.push(t), sendVoice: async () => 'voice-mp3' };
+    const live: Sender = { mode: 'live', sendText: async (t) => void sent.push(t), sendVoice: async () => ({ method: 'voice-mp3' as const }) };
     await expect(sendTestMessage(live, AT)).resolves.toMatchObject({ mode: 'live' });
     expect(sent).toEqual([testMessageText(AT)]);
   });
 
   it('lets a delivery error reach the caller', async () => {
-    const failing: Sender = { mode: 'live', sendText: async () => { throw new Error('telegram sendMessage failed (403): Forbidden'); }, sendVoice: async () => 'voice-mp3' };
+    const failing: Sender = { mode: 'live', sendText: async () => { throw new Error('telegram sendMessage failed (403): Forbidden'); }, sendVoice: async () => ({ method: 'voice-mp3' as const }) };
     await expect(sendTestMessage(failing, AT)).rejects.toThrow(/403/);
   });
 
@@ -39,7 +39,7 @@ describe('telegram test message', () => {
 
   it('sends the voice note through the sender and reports the method Telegram accepted', async () => {
     const got: { bytes: number; caption: string }[] = [];
-    const live: Sender = { mode: 'live', sendText: async () => undefined, sendVoice: async (mp3, caption) => { got.push({ bytes: mp3.byteLength, caption }); return 'audio-mp3'; } };
+    const live: Sender = { mode: 'live', sendText: async () => undefined, sendVoice: async (mp3, caption) => { got.push({ bytes: mp3.byteLength, caption }); return { method: 'audio-mp3' as const }; } };
     await expect(sendTestVoice(live, new Uint8Array(10), AT)).resolves.toBe('audio-mp3');
     expect(got).toEqual([{ bytes: 10, caption: testVoiceCaption(AT) }]);
   });

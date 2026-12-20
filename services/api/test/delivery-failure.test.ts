@@ -87,6 +87,7 @@ describe('delivery failure handling through the full pipeline', () => {
       if (first) {
         expect(first).toMatchObject({ kind: 'alert', delivery: 'failed', channels: { text: 'failed', voice: 'failed' }, attempts: 1 });
         expect(first.lastError).toMatch(/503/);
+        expect(first.receipts).toBeUndefined(); // nothing reached Telegram yet
         state.down = false; // the outage ends; the next run recovers the alert
       }
     });
@@ -99,6 +100,9 @@ describe('delivery failure handling through the full pipeline', () => {
     const alerts = (await repo.listAlerts('field-1', 50)).reverse();
     const first = alerts[0]!;
     expect(first).toMatchObject({ kind: 'alert', delivery: 'delivered', channels: { text: 'sent', voice: 'sent' }, attempts: 2 });
+    // The recovered alert carries the receipts of the re-send.
+    expect(first.receipts?.text?.messageId).toBeGreaterThan(0);
+    expect(first.receipts?.voice?.messageId).toBeGreaterThan(0);
     expect(alerts.every((a) => a.delivery === 'delivered')).toBe(true);
     runtime.stop();
   });

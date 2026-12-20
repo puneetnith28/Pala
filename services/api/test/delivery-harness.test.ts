@@ -95,6 +95,16 @@ describe('delivery harness: simulated frost night through the full pipeline', ()
     const methods = tg.calls.map((c) => c.method);
     expect(methods).toEqual(alerts.flatMap(() => ['sendMessage', 'sendVoice']));
     expect(tg.calls.find((c) => c.method === 'sendVoice')!.contentType).toMatch(/multipart\/form-data/);
+    // Each alert stores Telegram's message ids (text, then voice) and the send time, never the chat id or token.
+    alerts.forEach((a, i) => {
+      expect(a.receipts).toEqual({
+        text: { messageId: 2 * i + 1, sentAt: '2026-12-19T10:00:00.000Z' },
+        voice: { messageId: 2 * i + 2, sentAt: '2026-12-19T10:00:00.000Z', method: 'voice-mp3' },
+      });
+    });
+    const stored = JSON.stringify(alerts);
+    expect(stored).not.toContain(TOKEN);
+    expect(stored).not.toMatch(/chat_?id/i);
     runtime.stop();
   });
 
@@ -108,6 +118,11 @@ describe('delivery harness: simulated frost night through the full pipeline', ()
       const alerts = await repo.listAlerts('field-1', 50);
       expect(alerts.length).toBeGreaterThan(0);
       for (const a of alerts) expect(a).toMatchObject({ delivery: 'partial', channels: { text: 'sent', voice: 'failed' } });
+      // Only the text was really sent, so only the text has a receipt.
+      for (const a of alerts) {
+        expect(a.receipts?.text?.messageId).toBeGreaterThan(0);
+        expect(a.receipts?.voice).toBeUndefined();
+      }
       // The text goes out exactly once per message, first; recovery only retries the failed voice channel.
       expect(refusing.calls.filter((c) => c.method === 'sendMessage')).toHaveLength(alerts.length);
       expect(refusing.calls[0]!.method).toBe('sendMessage');
@@ -124,6 +139,8 @@ describe('delivery harness: simulated frost night through the full pipeline', ()
     const latest = (await repo.listAlerts('field-1', 1))[0]!;
     expect(latest).toMatchObject({ kind: 'all-clear', delivery: 'dry-run', severity: 'GREEN', predictedMinC: null, channels: { text: 'dry-run', voice: 'dry-run' } });
     expect(latest.placeholderAudio).toBe(true);
+    // A dry run sends nothing, so it stores no receipts.
+    expect((await repo.listAlerts('field-1', 50)).every((a) => a.receipts === undefined)).toBe(true);
     // A later run in the morning sends nothing more: no repeated all-clear.
     const before = sender.records.length;
     await runtime.app(httpEvent('POST', '/admin/run-prediction', { headers: { 'x-admin-key': 'adm' }, body: { nowTs: '2026-12-19T03:30:00Z' } }));

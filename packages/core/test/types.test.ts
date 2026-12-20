@@ -93,6 +93,49 @@ describe('AlertSchema', () => {
     });
     expect(alert.delivery).toBe('pending');
   });
+
+  const base = {
+    fieldId: 'field-1',
+    ts: '2026-12-19T15:35:00Z',
+    severity: 'DANGER',
+    headlineHi: 'आज रात पाला पड़ सकता है',
+    bodyHi: 'हल्की सिंचाई करें।',
+    headlineEn: 'Frost likely tonight',
+    bodyEn: 'Give light irrigation.',
+    advisoryIds: ['potato-light-irrigation-smoke-wup'],
+    predictionInputsHash: 'a1b2c3d4e5f60718',
+  };
+
+  it('loads an older record that has no delivery receipts', () => {
+    const alert = AlertSchema.parse({ ...base, delivery: 'delivered', channels: { text: 'delivered', voice: 'delivered' } });
+    expect(alert.receipts).toBeUndefined();
+  });
+
+  it('keeps Telegram message ids and send times', () => {
+    const alert = AlertSchema.parse({
+      ...base,
+      delivery: 'delivered',
+      receipts: {
+        text: { messageId: 4, sentAt: '2026-12-19T15:35:02.000Z' },
+        voice: { messageId: 5, sentAt: '2026-12-19T15:35:04.000Z', method: 'voice-mp3' },
+      },
+    });
+    expect(alert.receipts?.text?.messageId).toBe(4);
+    expect(alert.receipts?.voice).toEqual({ messageId: 5, sentAt: '2026-12-19T15:35:04.000Z', method: 'voice-mp3' });
+  });
+
+  it('rejects a malformed message id', () => {
+    const bad = { ...base, receipts: { text: { messageId: -1, sentAt: '2026-12-19T15:35:02.000Z' } } };
+    expect(AlertSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it('drops a chat id or token that slipped into a receipt', () => {
+    const alert = AlertSchema.parse({
+      ...base,
+      receipts: { text: { messageId: 4, sentAt: '2026-12-19T15:35:02.000Z', chatId: '123', token: 'x' } },
+    });
+    expect(alert.receipts?.text).toEqual({ messageId: 4, sentAt: '2026-12-19T15:35:02.000Z' });
+  });
 });
 
 describe('time helpers', () => {

@@ -2,8 +2,8 @@ import type { AudioCache } from './audio-cache';
 import { synthesizeCached } from './audio-cache';
 import type { SpeechSynthesizer } from './polly';
 import { buildSpeech } from './speech';
-import type { TelegramClient } from './telegram';
-import { type VoiceMethod, sendVoiceNote } from './voice';
+import { type TelegramClient, messageIdOf } from './telegram';
+import { type VoiceDeliveryOptions, type VoiceMethod, sendVoiceNote } from './voice';
 import { type RetryOptions, withRetry } from './retry';
 
 /**
@@ -23,17 +23,22 @@ export interface AlertMessage {
   sources: string[];
 }
 
-export interface Sender {
-  readonly mode: 'live' | 'dry-run';
-  sendText(text: string): Promise<void>;
-  sendVoice(mp3: Uint8Array, caption: string): Promise<VoiceMethod | 'dry-run'>;
+/** What a send returned: the Telegram message id when the API gave one (never the chat or token). */
+export interface TextSend {
+  messageId?: number;
 }
 
-export function createTelegramSender(client: Pick<TelegramClient, 'sendText' | 'sendVoice' | 'sendAudio'>, chatId: string): Sender {
+export interface Sender {
+  readonly mode: 'live' | 'dry-run';
+  sendText(text: string): Promise<TextSend | void>;
+  sendVoice(mp3: Uint8Array, caption: string): Promise<{ method: VoiceMethod | 'dry-run'; messageId?: number }>;
+}
+
+export function createTelegramSender(client: Pick<TelegramClient, 'sendText' | 'sendVoice' | 'sendAudio'>, chatId: string, voice: VoiceDeliveryOptions = {}): Sender {
   return {
     mode: 'live',
-    sendText: async (text) => void (await client.sendText(chatId, text)),
-    sendVoice: (mp3, caption) => sendVoiceNote(client, chatId, mp3, caption),
+    sendText: async (text) => ({ messageId: messageIdOf(await client.sendText(chatId, text)) }),
+    sendVoice: (mp3, caption) => sendVoiceNote(client, chatId, mp3, caption, voice),
   };
 }
 
@@ -51,7 +56,7 @@ export function createDryRunSender(): Sender & { records: DryRunRecord[] } {
     sendText: async (text) => void records.push({ channel: 'text', text }),
     sendVoice: async (mp3, caption) => {
       records.push({ channel: 'voice', text: caption, bytes: mp3.byteLength });
-      return 'dry-run';
+      return { method: 'dry-run' as const };
     },
   };
 }
@@ -71,8 +76,22 @@ export function speechFor(m: AlertMessage): string {
 
 export type ChannelStatus = 'sent' | 'dry-run' | 'failed' | 'skipped';
 
+/** Proof of a real send for one channel: Telegram's message id and when it was sent (wall clock). */
+export interface ChannelReceipt {
+  messageId: number;
+  sentAt: string;
+  method?: VoiceMethod;
+}
+
+export interface DeliveryReceipts {
+  text?: ChannelReceipt;
+  voice?: ChannelReceipt;
+}
+
 export interface DeliveryResult {
   status: 'delivered' | 'partial' | 'failed' | 'dry-run';
+  /** Only for channels really sent with a message id; never present for a dry run. */
+  receipts?: DeliveryReceipts;
   channels: { text: ChannelStatus; voice: ChannelStatus };
   voiceMethod?: VoiceMethod | 'dry-run';
   audioRef?: string;
@@ -101,7 +120,11 @@ export async function deliverOnce(args: {
   retry?: RetryOptions;
   /** Only (re)send these channels; used when recovering a partly failed alert. */
   channels?: { text: boolean; voice: boolean };
+  /** Wall clock for the receipts' send times. */
+  now?: () => Date;
 }): Promise<DeliveryResult> {
+  const now = args.now ?? (() => new Date());
+  const receipts: DeliveryReceipts = {};
   const want = args.channels ?? { text: true, voice: true };
   const errors: string[] = [];
   const transcriptHi = speechFor(args.message);
@@ -109,8 +132,9 @@ export async function deliverOnce(args: {
   let text: ChannelStatus = want.text ? 'failed' : 'skipped';
   if (want.text) {
     try {
-      await withRetry(() => args.sender.sendText(composeText(args.message)), args.retry);
+      const sent = await withRetry(() => args.sender.sendText(composeText(args.message)), args.retry);
       text = ok;
+      if (args.sender.mode === 'live' && sent && sent.messageId !== undefined) receipts.text = { messageId: sent.messageId, sentAt: now().toISOString() };
     } catch (e) {
       errors.push(`text: ${errText(e)}`);
     }
@@ -123,8 +147,12 @@ export async function deliverOnce(args: {
     try {
       const clip = await withRetry(() => synthesizeCached(args.synth, args.cache, transcriptHi, args.expectedVoice ?? { voice: 'Kajal', engine: 'neural' }), args.retry);
       audio = clip;
-      voiceMethod = await withRetry(() => args.sender.sendVoice(clip.audio, args.message.headlineHi), args.retry);
+      const sent = await withRetry(() => args.sender.sendVoice(clip.audio, args.message.headlineHi), args.retry);
+      voiceMethod = sent.method;
       voice = ok;
+      if (args.sender.mode === 'live' && sent.messageId !== undefined && sent.method !== 'dry-run') {
+        receipts.voice = { messageId: sent.messageId, sentAt: now().toISOString(), method: sent.method };
+      }
     } catch (e) {
       errors.push(`voice: ${errText(e)}`);
     }
@@ -132,6 +160,7 @@ export async function deliverOnce(args: {
 
   return {
     status: overallStatus(text, voice, args.sender.mode),
+    ...(receipts.text || receipts.voice ? { receipts } : {}),
     channels: { text, voice },
     voiceMethod,
     audioRef: audio?.key,

@@ -118,6 +118,19 @@ export function repoContract(name: string, makeRepo: () => Promise<Repo>): void 
       expect((await repo.listAlerts('field-a', 2)).map((a) => a.ts)).toEqual(['2026-12-19T16:00:00.000Z', '2026-12-19T15:00:00.000Z']);
     });
 
+    it('round-trips Telegram receipts, and loads alerts stored without them', async () => {
+      const repo = await makeRepo();
+      const receipts = {
+        text: { messageId: 4, sentAt: '2026-12-19T14:00:02.000Z' },
+        voice: { messageId: 5, sentAt: '2026-12-19T14:00:04.000Z', method: 'voice-mp3' },
+      };
+      await repo.putAlert({ ...alert('field-r', '2026-12-19T14:00:00.000Z'), delivery: 'delivered', channels: { text: 'sent', voice: 'sent' }, receipts });
+      await repo.putAlert(alert('field-r', '2026-12-19T13:00:00.000Z'));
+      const [withReceipts, older] = await repo.listAlerts('field-r', 5);
+      expect(withReceipts!.receipts).toEqual(receipts);
+      expect(older!.receipts).toBeUndefined();
+    });
+
     it('stores and replaces the risk tracker state per field', async () => {
       const repo = await makeRepo();
       expect(await repo.getRiskState('field-r')).toBeUndefined();

@@ -120,6 +120,12 @@ export function createTelegramClient(opts: TelegramClientOptions) {
 
 export type TelegramClient = ReturnType<typeof createTelegramClient>;
 
+/** The `message_id` of a Bot API send result, when it is a positive whole number; otherwise undefined. */
+export function messageIdOf(result: unknown): number | undefined {
+  const id = (result as { message_id?: unknown } | null | undefined)?.message_id;
+  return typeof id === 'number' && Number.isInteger(id) && id > 0 ? id : undefined;
+}
+
 export interface TelegramUpdate {
   update_id: number;
   message?: { chat: { id: number; type: string }; text?: string; from?: { first_name?: string } };

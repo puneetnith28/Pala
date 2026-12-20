@@ -63,7 +63,7 @@ describe('telegram client over HTTP', () => {
 describe('voice note fallbacks over HTTP', () => {
   it('sends the MP3 as a voice note with its caption when Telegram accepts it', async () => {
     const tg = await fake();
-    await expect(sendVoiceNote(tg.client, '42', MP3, 'चेतावनी', { canConvert: () => false })).resolves.toBe('voice-mp3');
+    await expect(sendVoiceNote(tg.client, '42', MP3, 'चेतावनी', { canConvert: () => false })).resolves.toMatchObject({ method: 'voice-mp3' });
     expect(tg.calls.map((c) => c.method)).toEqual(['sendVoice']);
     expect(tg.calls[0]!.contentType).toMatch(/multipart\/form-data/);
     expect(tg.calls[0]!.raw).toMatch(/name="voice"; filename="alert\.mp3"/);
@@ -73,14 +73,14 @@ describe('voice note fallbacks over HTTP', () => {
   it('converts to OGG/Opus and retries the voice note when the MP3 is refused', async () => {
     const tg = await fake((call, i) => (call.method === 'sendVoice' && i === 0 ? errorReply(400, 'Bad Request: wrong file type') : okReply()));
     const method = await sendVoiceNote(tg.client, '42', MP3, 'चेतावनी', { canConvert: () => true, convert: async () => new Uint8Array([0x4f, 0x67, 0x67, 0x53]) });
-    expect(method).toBe('voice-ogg');
+    expect(method).toMatchObject({ method: 'voice-ogg' });
     expect(tg.calls.map((c) => c.method)).toEqual(['sendVoice', 'sendVoice']);
     expect(tg.calls[1]!.raw).toMatch(/filename="alert\.ogg"/);
   });
 
   it('falls back to a plain audio file when the voice note is refused and ffmpeg is unavailable', async () => {
     const tg = await fake((call) => (call.method === 'sendVoice' ? errorReply(400, 'Bad Request: wrong file type') : okReply()));
-    await expect(sendVoiceNote(tg.client, '42', MP3, 'चेतावनी', { canConvert: () => false })).resolves.toBe('audio-mp3');
+    await expect(sendVoiceNote(tg.client, '42', MP3, 'चेतावनी', { canConvert: () => false })).resolves.toMatchObject({ method: 'audio-mp3' });
     expect(tg.calls.map((c) => c.method)).toEqual(['sendVoice', 'sendAudio']);
     expect(tg.calls[1]!.raw).toMatch(/name="audio"; filename="alert\.mp3"/);
   });
