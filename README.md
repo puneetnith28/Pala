@@ -41,7 +41,7 @@ only from cited advisories, mainly ICAR-CRIDA and India Meteorological Departmen
 > one Lambda that runs the whole product, DynamoDB, S3, CloudWatch alarms and the dashboard on its
 > own Lambda.
 > - Answering from outside: the [dashboard](https://dz6v52gxcvvzetjfi3ckaow7tm0vsyrs.lambda-url.us-east-1.on.aws/), the API's `/health` and the key-guarded reads. One prediction from the live Open-Meteo forecast is also there.
-> - Telegram delivery and Amazon Polly speech both ran for real, from the local API on 20 Dec 2026. On AWS, delivery is still a dry run.
+> - Telegram delivery and Amazon Polly speech both ran for real, from the local API on 20 Dec 2026. On AWS, delivery went live the same night, and one all-clear (text and voice note) was sent from AWS.
 > - No field sensor is connected yet, and no reading or alert has been written to the live stack.
 >
 > The [full status table](#what-has-been-verified-on-the-live-stack) and the evidence are below.
@@ -200,8 +200,7 @@ Checked from outside, without any key, on 20 December 2026
 
 | Not yet | Why | How to switch it on |
 |---|---|---|
-| Readings, alerts and Polly clips in S3 on AWS | No reading has been posted to the deployed API | Post a simulated night with the deployed device key: [DEPLOYMENT.md, "Fill the live dashboard"](docs/DEPLOYMENT.md#fill-the-live-dashboard-with-a-simulated-night). The `/demo` controls play in the background, which a frozen Lambda does not do |
-| Telegram from AWS | `DeliveryMode=dry-run`, by design | Put the bot token and chat id in SSM, then redeploy with `DeliveryMode=live` |
+| Automatic frost alerts from AWS, end to end | Live delivery was tested with one admin-triggered all-clear; an alert or escalation sent from AWS because readings arrived has not been | Post readings to the live stack, or connect the probe ([evidence](docs/evidence/aws/stack-verification-2026-12-20.md#live-telegram-delivery-1753-utc)) |
 | `/start` replies from AWS | The deployed Lambda has no Telegram webhook | Not built yet; today only the local API answers `/start`, by long polling |
 | The schedule | `DataMode=simulated` keeps it off, by design | `DataMode=live`, only once a real probe posts |
 | Bedrock drafting | Model discovery works; inference was refused (`Operation not allowed`) for the account ([evidence](docs/evidence/aws/bedrock-access.md)) | Account-level Bedrock access. Until then the cited Hindi template drafts every alert |

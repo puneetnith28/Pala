@@ -104,8 +104,36 @@ change set added the SNS topic `AlarmTopic` and added it as the action of both a
 UPDATE_COMPLETE at 17:39 UTC. One email subscription exists on the topic. Whether alarm emails
 arrive is not claimed here until the owner confirms the subscription email.
 
+## Live Telegram delivery (17:53 UTC)
+
+With the owner's explicit approval the stack was redeployed with `DeliveryMode=live` (the change set
+changed only the function's environment). Checked first:
+
+- **Recipient:** `/pala/telegram-chat-id` is one private chat. The bot token in
+  `/pala/telegram-bot-token` answers Telegram `getMe` as `@ThreeAMAlertDemoBot`. Neither value was
+  printed.
+- **Triggers:** the schedule is off (`DataMode=simulated`), so only posted readings or an admin
+  `POST /admin/run-prediction` can make an alert. The dashboard cannot: its demo controls answer 503
+  (no `DEMO_ACCESS_KEY`), and its proxy forwards only GET (POST answers 405).
+- **Safeguards:** demo-safe mode (first alert, escalation and all-clear only, 3 an hour per
+  container), a DynamoDB claim per night, kind, level and 10-minute window so one alert is sent
+  once, and the policy's no-repeat rules.
+
+After the deploy the function started with `deliveryMode: live` and all 5 SSM values filled. One
+admin run at data time `2026-12-21T02:00:00Z`, just after the simulated night's sunrise, gave a
+GREEN prediction and the all-clear for that night. The stored alert:
+
+```text
+kind all-clear · severity GREEN · delivery delivered · channels text: sent, voice: sent · attempts 1
+voice Kajal (real audio, not the placeholder) · headline "पाले का खतरा टल गया" / "All clear"
+```
+
+`delivered` means the Telegram Bot API accepted the text and the voice note. Whether the phone
+showed them is not recorded here; it was not yet confirmed by the owner when this was written.
+
 ## Still unproven on the deployed stack
 
+- An alert or escalation sent from AWS because readings arrived (the readings path ran with dry-run
+  delivery; the live send was admin-triggered).
 - A reading from the real probe (`DataMode=live`), and the scheduled runs.
-- A real Telegram send from AWS (dry run by design).
-- An alarm notification email arriving.
+- An alarm notification email arriving (the subscription was confirmed by the owner).

@@ -218,7 +218,7 @@
             <h3>Delivered for real</h3><span class="chip chip--leaf">20 Dec 2026</span>
             <p class="card__big"><span class="card__x">×</span>3</p>
             <p class="card__hi">alert, escalation and all-clear reached the phone</p>
-            <p>From a local run on simulated data, in demo-safe mode. On AWS, delivery is still a dry run.</p>
+            <p>From a local run on simulated data, in demo-safe mode. AWS sent its first real all-clear the same night.</p>
           </article>
         </div>
         <div class="track__bar" aria-hidden="true"><span data-track-bar></span></div>
@@ -242,7 +242,7 @@
           <li class="tile"><span class="pill pill--live">Live</span><h3>Polly</h3><p>Kajal voiced five alerts of a simulated night on AWS; the clips sit in S3.</p></li>
           <li class="tile"><span class="pill pill--dep">Deployed</span><h3>CloudWatch</h3><p>Logs, two metrics and two alarms; a third arrives with the live probe. Both fired briefly while testing on 20 Dec, then an alarm email was added.</p></li>
           <li class="tile"><span class="pill pill--off">Off by design</span><h3>Scheduler</h3><p>Every 30 minutes, enabled only once a real probe posts.</p></li>
-          <li class="tile"><span class="pill pill--off">Dry run</span><h3>Telegram</h3><p>Real sends tested from the local API. Off on AWS until live delivery is switched on.</p></li>
+          <li class="tile"><span class="pill pill--live">Live</span><h3>Telegram</h3><p>Live on AWS since 20 Dec: an all-clear, text and voice note, reached the phone. Demo-safe on simulated data.</p></li>
           <li class="tile"><span class="pill pill--blk">Blocked</span><h3>Bedrock</h3><p>Inference refused for the account. The cited Hindi template drafts every alert.</p></li>
           <li class="tile tile--cost"><p class="tile__big">≈ $2.50</p><p>a month for the backend, for one field</p></li>
         </ul>
@@ -326,7 +326,7 @@
           <p data-reveal>The ones people ask most, answered with what the evidence shows.</p>
         </div>
         <div class="acc acc--faq" data-acc data-reveal>
-          <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Is Pala live?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>The backend and the dashboard run on AWS now, in simulated mode. No field sensor is connected yet, and delivery from AWS is a dry run. Real Telegram sends and Polly speech were tested from the local API on 20 December 2026.</p></div></div>
+          <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Is Pala live?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>The backend and the dashboard run on AWS now, in simulated mode. No field sensor is connected yet. Since 20 December 2026, AWS sends alerts to Telegram for real, in demo-safe mode while the data is simulated; one all-clear has gone out so far.</p></div></div>
           <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Is the data real?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>Every screen and message carries a badge: LIVE SENSOR for the probe, SIMULATED for scripted nights, REPLAY for historic ERA5 nights. Simulated nights are never used as evidence of accuracy.</p></div></div>
           <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Where does the advice come from?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>Only from a cited table of ICAR-CRIDA and IMD agromet advisories. A validator rejects any number, dose or action that is not in it, and a fixed Hindi template takes over if the drafter fails.</p></div></div>
           <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Why Hindi, and why a voice note?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>The farmers Pala is for read and speak Hindi, and a voice note works for everyone in the family. Every Hindi line stays pending until a native speaker has read it aloud.</p></div></div>

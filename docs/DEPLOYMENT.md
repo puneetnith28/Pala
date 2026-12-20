@@ -249,6 +249,14 @@ npm run sim -- --scenario calm-clear-frost --speed max \
 
 ## Operations
 
+### Telegram delivery
+
+The stack runs with `DeliveryMode=live` since 20 December 2026. Every command on this page that
+passes `DeliveryMode=dry-run` switches real sends off again; pass `DeliveryMode=live` to keep them.
+While `DataMode` is simulated, demo-safe mode lets only first alerts, escalations and all-clears
+through, at most `DEMO_LIVE_SENDS_PER_HOUR` (default 3) an hour. That count is kept in each Lambda
+container's memory, so a new container starts a fresh count.
+
 ### Disable the schedule (stop all wall-clock runs)
 
 Redeploy with `DataMode=simulated`. The schedule stays defined but is set to DISABLED, and the
