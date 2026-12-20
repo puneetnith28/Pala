@@ -51,9 +51,23 @@ After the check, both functions were updated from the committed tree (`550aeaa`)
   replaced nothing. Afterwards `/health` 200, keyed routes 401 without a key, the schedule still
   DISABLED, no error lines in either function's log, both alarms OK.
 
+## Polly on AWS (17:29 UTC)
+
+One admin `POST /test-voice` with the default test text, through API Gateway to the redeployed
+function, with the admin key read from SSM and not printed. The response:
+
+```json
+{"ok":true,"key":"31c9fc879eac81370b28175756f89b71","bytes":16316,"contentType":"audio/mpeg","audioPath":"/audio/31c9fc879eac81370b28175756f89b71.mp3"}
+```
+
+The bucket then held `audio/31c9fc879eac81370b28175756f89b71.mp3` (16,316 bytes). Downloaded, it
+is MPEG layer III audio, 24 kHz mono, 48 kbps. This proves Polly synthesis and the S3 clip cache
+on the deployed stack. No alert has used them there yet.
+
 ## Still unproven on the deployed stack
 
-- A reading posted to AWS, and so an alert made by the deployed function.
-- Polly speech and the S3 clip cache on AWS.
+- A reading posted to AWS, and so an alert made by the deployed function. The deployed device keys
+  hold only `probe-01`, so the simulated-night flow in DEPLOYMENT.md, which posts as
+  `sim-farrukhabad`, needs that device's key added to `/pala/device-api-keys` first.
 - A real Telegram send from AWS (dry run by design).
 - Alarm notifications (no email set).
