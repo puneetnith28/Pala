@@ -126,6 +126,7 @@ The results are recorded in [docs/E2E.md](docs/E2E.md), [docs/FAILURES.md](docs/
 | Hindi review | [HINDI_REVIEW.md](docs/HINDI_REVIEW.md) |
 | AI tools used | [AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) |
 | API and local runtime | [BACKEND.md](docs/BACKEND.md) |
+| Telegram delivery setup | [TELEGRAM.md](docs/TELEGRAM.md) |
 | Recording the demo | [DEMO.md](docs/DEMO.md), [CAPTURE.md](docs/CAPTURE.md) |
 | Submission writeup | [WRITEUP.md](docs/WRITEUP.md) |
 | Known issues and open items | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |

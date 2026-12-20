@@ -47,8 +47,15 @@ interface ApiResponse {
   parameters?: { retry_after?: number };
 }
 
+const BOT_TOKEN_SHAPE = /^\d+:[A-Za-z0-9_-]{20,}$/;
+
+/** True when the string has the shape @BotFather issues (`<bot id>:<secret>`). Says nothing about validity. */
+export function looksLikeBotToken(token: string): boolean {
+  return BOT_TOKEN_SHAPE.test(token);
+}
+
 export function createTelegramClient(opts: TelegramClientOptions) {
-  if (!/^\d+:[A-Za-z0-9_-]{20,}$/.test(opts.token)) throw new Error('TELEGRAM_BOT_TOKEN does not look like a bot token');
+  if (!looksLikeBotToken(opts.token)) throw new Error('TELEGRAM_BOT_TOKEN does not look like a bot token');
   const doFetch = opts.fetch ?? (globalThis.fetch as unknown as FetchLike);
   const base = `${opts.baseUrl ?? 'https://api.telegram.org'}/bot${opts.token}`;
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));

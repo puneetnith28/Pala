@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type FetchLike, TELEGRAM_TEXT_LIMIT, TelegramError, createTelegramClient, startChatIds } from '../src/telegram';
+import { type FetchLike, TELEGRAM_TEXT_LIMIT, TelegramError, createTelegramClient, looksLikeBotToken, startChatIds } from '../src/telegram';
 
 const TOKEN = '123456:ABCdefGHIjklMNOpqrSTUvwxYZ_0123';
 
@@ -55,6 +55,14 @@ describe('telegram client', () => {
     await tg.sendText('42', 'a');
     await tg.sendText('42', 'b');
     expect(waits).toEqual([1100]);
+  });
+
+  it('recognises the shape of a bot token without calling Telegram', () => {
+    expect(looksLikeBotToken(TOKEN)).toBe(true);
+    expect(looksLikeBotToken('')).toBe(false);
+    expect(looksLikeBotToken('replace-with-your-token')).toBe(false);
+    expect(looksLikeBotToken('123456:short')).toBe(false);
+    expect(looksLikeBotToken(` ${TOKEN}`)).toBe(false);
   });
 
   it('rejects a malformed token early', () => {

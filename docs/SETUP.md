@@ -21,7 +21,7 @@ commit them, and never paste them into issues or logs.
 |---|---|---|
 | AWS Builder Center student verification and event check-in | Prize eligibility | Done by each team member themselves |
 | AWS account with local credentials | Amazon Polly (Hindi voice), later deployment | Check which Bedrock models are enabled in your region before relying on one |
-| Telegram bot token from @BotFather | Telegram delivery (optional) | Message the bot once from your phone so the chat id can be read |
+| Telegram bot token from @BotFather | Telegram delivery (optional) | Step by step in [TELEGRAM.md](TELEGRAM.md) |
 | Gemini API key | Optional LLM provider for the agent | The `template` provider needs no key and is the demo default |
 
 ## Hardware (optional)
