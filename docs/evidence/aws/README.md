@@ -8,6 +8,12 @@ paths left out. A service that has no file here has not run for real yet.
 | 2026-12-20 | Amazon Polly (Kajal, neural, us-east-1) | [polly-speech-sample.md](polly-speech-sample.md), clip [polly-kajal-watch-2017-01-11.mp3](polly-kajal-watch-2017-01-11.mp3) | A real Hindi voice note for a replayed WATCH night, and Polly audio on every alert of a simulated night served to the dashboard. Telegram was a dry run |
 | 2026-12-20 | Telegram Bot API, with Amazon Polly voice notes | [telegram-real-send.md](telegram-real-send.md) | Verified with a real message: a test text and Polly voice note (Bot API ok, message ids 4 and 5), and real alerts through the policy in demo-safe mode on a simulated night |
 
+## Attempted, no model ran
+
+| Date | Service | Record | What it shows |
+|---|---|---|---|
+| 2026-12-20 | Amazon Bedrock (us-east-1), through the Strands agent | [bedrock-access.md](bedrock-access.md) | First attempt refused by IAM. After an IAM policy was added, model discovery worked (Claude Sonnet 4.6 inference profiles active), but every inference call, including Amazon Nova Lite, failed with `ValidationException: Operation not allowed`. No model output, no tool calls, no evals |
+
 ## Local emulation (no AWS account)
 
 | Date | Tooling | Record | What it shows |

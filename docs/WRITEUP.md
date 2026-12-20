@@ -60,7 +60,7 @@ unverified placeholders, and the Hindi copy is awaiting a native-speaker review.
 | API | Amazon API Gateway (HTTP API) + AWS Lambda, defined with AWS SAM | Ingest, queries, admin and demo routes | Verified locally with `sam local start-api`; **[after deployment]** live URL |
 | Storage | Amazon DynamoDB (single table, on demand) | Readings, predictions, risk state, alerts | Tested against DynamoDB Local; **[after deployment]** |
 | Schedule | Amazon EventBridge Scheduler | A prediction run every 30 minutes for a live probe | **[after deployment]** |
-| Agent | Strands Agents SDK (AWS open source), with Amazon Bedrock as a model provider | Drafting the cited Hindi alert | Built and tested offline with a scripted model; **[after deployment]** Bedrock model id |
+| Agent | Strands Agents SDK (AWS open source), with Amazon Bedrock as a model provider | Drafting the cited Hindi alert | Built and tested offline with a scripted model. A Bedrock run on 20 Dec 2026 was refused at inference (`Operation not allowed`), so no model has run ([evidence](evidence/aws/bedrock-access.md)); **[after deployment]** Bedrock model id |
 | Voice | Amazon Polly, neural Hindi voice Kajal | Spoken alert | Real Hindi clips produced from the local API ([evidence](evidence/aws/polly-speech-sample.md)); not deployed |
 | Dashboard | AWS Amplify Hosting | Serving the Next.js dashboard | **[after deployment]** |
 

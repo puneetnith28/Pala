@@ -59,7 +59,7 @@ cloud paths cannot drift apart.
 | HTTP API | API Gateway (HTTP API) + Lambda, `template.yaml` | Express adapter | Verified on 20 Dec 2026 under `sam local start-api` (SAM CLI 1.175.0, `nodejs22.x`) against DynamoDB Local, with `npm run aws:local` and its smoke test ([evidence](evidence/aws/sam-local-stack.md)); `sam validate --lint` and `sam build` pass. Deployment planned. |
 | Storage | DynamoDB single table, on demand | In-memory repository | Repository tested against DynamoDB Local (`npm run test:ddb`), and the emulated Lambda's data persists there across restarts (20 Dec 2026). AWS table planned. |
 | Prediction schedule | EventBridge Scheduler, every 30 min | In-process interval or data-time scheduler | Planned |
-| Alert drafting | Amazon Bedrock through the Strands Agents SDK (Gemini is also supported) | Cited template drafter | Code path written and tested with a scripted model; never run against a live model |
+| Alert drafting | Amazon Bedrock through the Strands Agents SDK (Gemini is also supported) | Cited template drafter | Code path written and tested with a scripted model; never run against a live model. On 20 Dec 2026 Bedrock model discovery worked but inference was refused (`ValidationException: Operation not allowed`) ([evidence](evidence/aws/bedrock-access.md)) |
 | Hindi speech | Amazon Polly, neural voice Kajal (us-east-1) | Labelled placeholder MP3 | Ran for real on 20 Dec 2026 from the local API, every alert of a simulated night ([evidence](evidence/aws/polly-speech-sample.md)) |
 | Audio cache | Not chosen yet: Lambda's disk is temporary, so clips need durable storage before deployment | `var/audio` on disk | Open (see KNOWN_ISSUES.md) |
 | Secrets | Lambda environment or SSM Parameter Store | `.env` (gitignored) | Planned |
