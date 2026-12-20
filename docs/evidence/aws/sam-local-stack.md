@@ -86,9 +86,10 @@ readings were answered `200` as duplicates. They were already stored, and none w
 
 - **No deployment.** No stack, table or function exists in AWS; real IAM, API Gateway throttling
   and Lambda cold starts on AWS are not exercised.
-- **Predictions run outside the Lambda.** `template.yaml` has no scheduled prediction function
-  yet, so the smoke test runs the same prediction + alert code in-process against the same
-  DynamoDB Local table. The Lambda serves the stored results. A scheduled function (EventBridge)
-  is still planned.
+- **Predictions ran outside the Lambda (at the time of this run).** `template.yaml` had no
+  scheduled prediction function yet, so the smoke test ran the same prediction + alert code
+  in-process against the same DynamoDB Local table. Later the same day the Lambda took over the
+  whole product and an EventBridge schedule was added: see
+  [sam-full-product.md](sam-full-product.md).
 - **Simulated data and dry-run delivery.** The readings are SIMULATED; nothing was sent to
   Telegram; the voice note was the labelled placeholder (no Polly call here).

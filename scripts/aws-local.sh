@@ -55,7 +55,7 @@ serve() {
   say "API (sam local start-api) on http://localhost:$API_PORT; Ctrl-C to stop"
   exec sam local start-api --region us-east-1 --port "$API_PORT" --docker-network "$NETWORK" \
     --warm-containers EAGER \
-    --parameter-overrides "DdbEndpoint=http://$DDB:8000 DeviceApiKeys=$DEVICE_KEYS"
+    --parameter-overrides "DdbEndpoint=http://$DDB:8000 SecretsSource=parameters Speech=placeholder DeviceApiKeys=$DEVICE_KEYS"
 }
 
 case "${1:-up}" in

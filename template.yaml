@@ -1,27 +1,107 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  Pala API: API Gateway HTTP API + one Lambda function wrapping the same router as the local
-  Express server. Used with `sam local start-api` for local emulation. Deployment is a separate,
-  later step and is not configured by this template's defaults.
+  Pala: API Gateway HTTP API + one Lambda function running the whole product (ingest, prediction,
+  Hindi alert drafting, Polly speech, Telegram delivery, dashboard routes), with an EventBridge
+  Scheduler schedule for wall-clock prediction runs. Used today with `sam local start-api`; it has
+  not been deployed. Every default is the safe one: simulated data, dry-run delivery, template
+  drafter, secrets from SSM Parameter Store.
 
 Parameters:
+  DataMode:
+    Type: String
+    Default: simulated
+    AllowedValues: [simulated, replay, live]
+    Description: >
+      Data source the dashboard badges. live means a real probe; then the schedule runs a
+      prediction every PredictionIntervalMinutes. simulated and replay run on data time instead.
+  DeliveryMode:
+    Type: String
+    Default: dry-run
+    AllowedValues: [dry-run, live]
+    Description: dry-run logs alerts and sends nothing. live sends through Telegram (needs the bot token and chat id).
+  LlmProvider:
+    Type: String
+    Default: template
+    AllowedValues: [template, gemini, bedrock]
+    Description: >
+      Alert drafter. template needs nothing. gemini needs the Gemini key. bedrock adds the
+      BedrockInvoke policy (see docs/evidence/aws/bedrock-access.md: inference was refused for
+      this account when last tried).
+  PollyRegion:
+    Type: String
+    Default: us-east-1
+    AllowedPattern: '^[a-z]{2}(-[a-z]+)+-\d$'
+    Description: Region for Amazon Polly (the Hindi neural voice Kajal is offered in us-east-1).
+  Speech:
+    Type: String
+    Default: polly
+    AllowedValues: [polly, placeholder]
+    Description: polly speaks each alert with Amazon Polly. placeholder uses the labelled tone (sam local, which has no real credentials).
+  PredictionIntervalMinutes:
+    Type: Number
+    Default: 30
+    MinValue: 5
+    MaxValue: 60
+    Description: Minutes between scheduled prediction runs (live sensor mode only).
+  SecretsSource:
+    Type: String
+    Default: ssm
+    AllowedValues: [ssm, parameters]
+    Description: >
+      ssm (for deployment): the function reads SecureString parameters under SsmParameterPrefix
+      at cold start. parameters (for sam local): the NoEcho parameters below are passed as
+      environment variables, where anyone who can read the function's configuration can see them.
+  SsmParameterPrefix:
+    Type: String
+    Default: /pala/
+    AllowedPattern: '^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*/$'
+    Description: >
+      Parameter Store path holding device-api-keys, admin-api-key, telegram-bot-token,
+      telegram-chat-id and gemini-api-key (each optional; only the ones in use are needed).
   DeviceApiKeys:
     Type: String
     NoEcho: true
     Default: ''
-    Description: Comma-separated deviceId:key pairs (never commit real keys).
+    Description: SecretsSource=parameters only. Comma-separated deviceId:key pairs (never commit real keys).
+  AdminApiKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: SecretsSource=parameters only. Key for the admin and demo routes.
+  TelegramBotToken:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: SecretsSource=parameters only. Needed for DeliveryMode=live.
+  TelegramChatId:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: SecretsSource=parameters only. Needed for DeliveryMode=live.
+  GeminiApiKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: SecretsSource=parameters only. Needed for LlmProvider=gemini.
   DdbEndpoint:
     Type: String
     Default: ''
-    Description: Override endpoint for DynamoDB Local; leave empty for real DynamoDB.
+    Description: DynamoDB Local endpoint for sam local; leave empty for real DynamoDB.
+
+Conditions:
+  LiveSensor: !Equals [!Ref DataMode, live]
+  UseBedrock: !Equals [!Ref LlmProvider, bedrock]
+  SecretsFromSsm: !Equals [!Ref SecretsSource, ssm]
 
 Globals:
   Function:
     Runtime: nodejs22.x
     Architectures: [x86_64]
-    Timeout: 15
-    MemorySize: 256
+    # Ingest waits for the prediction run and alerting it triggers: forecast fetch, Polly, and up
+    # to two 8 s language-model attempts before the template fallback.
+    Timeout: 30
+    MemorySize: 512
 
 Resources:
   PalaTable:
@@ -56,17 +136,110 @@ Resources:
       Environment:
         Variables:
           REPO: ddb
+          # The literal name, as in PalaTable's TableName: sam local resolves !Ref PalaTable to
+          # the logical id, which is not a table that exists in DynamoDB Local.
           DDB_TABLE: pala
-          AWS_ENDPOINT_URL: !Ref DdbEndpoint
+          # Not AWS_ENDPOINT_URL: the AWS SDK would send Polly and SSM calls there too. Plain !Ref
+          # only in this block: sam local does not resolve Fn::If here and would blank the value.
+          PALA_DDB_ENDPOINT: !Ref DdbEndpoint
+          DATA_MODE: !Ref DataMode
+          DELIVERY_MODE: !Ref DeliveryMode
+          LLM_PROVIDER: !Ref LlmProvider
+          POLLY_REGION: !Ref PollyRegion
+          PALA_SPEECH: !Ref Speech
+          PALA_SECRETS_SOURCE: !Ref SecretsSource
+          PALA_SSM_PREFIX: !Ref SsmParameterPrefix
+          # Empty unless SecretsSource=parameters; a value set here wins over SSM.
           DEVICE_API_KEYS: !Ref DeviceApiKeys
-          DATA_MODE: simulated
+          ADMIN_API_KEY: !Ref AdminApiKey
+          TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
+          TELEGRAM_CHAT_ID: !Ref TelegramChatId
+          GEMINI_API_KEY: !Ref GeminiApiKey
       Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref PalaTable
+        # Exactly the item operations services/api/src/repo/dynamo-repo.ts sends; the table is
+        # created and configured by scripts, not by the function.
+        - Statement:
+            - Sid: TableItems
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query]
+              Resource: !GetAtt PalaTable.Arn
+        # SynthesizeSpeech has no resource-level permissions (only lexicons), so the resource is *;
+        # the region condition keeps it to the configured Polly region.
+        - Statement:
+            - Sid: PollySpeech
+              Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  aws:RequestedRegion: !Ref PollyRegion
       Events:
         Proxy:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: '/{proxy+}', Method: ANY }
+        PredictionSchedule:
+          Type: ScheduleV2
+          Properties:
+            Description: Wall-clock prediction run for a live sensor (simulated and replay nights run on data time).
+            ScheduleExpression: !Sub 'rate(${PredictionIntervalMinutes} minutes)'
+            State: !If [LiveSensor, ENABLED, DISABLED]
+            Input: '{"pala":"run-prediction"}'
+            # A missed run is replaced by the next one; a retry could only duplicate it.
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+
+  # Read the SecureString parameters under the prefix and nothing else. Parameters encrypted with
+  # the default aws/ssm key need no KMS statement; a customer-managed key would need kms:Decrypt.
+  SsmSecretsPolicy:
+    Type: AWS::IAM::Policy
+    Condition: SecretsFromSsm
+    Properties:
+      PolicyName: pala-ssm-secrets
+      Roles: [!Ref ApiFnRole]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadPalaSecrets
+            Effect: Allow
+            Action: ssm:GetParameters
+            Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SsmParameterPrefix}*'
+
+  # Only with LlmProvider=bedrock. The Strands BedrockModel default the code uses is the global
+  # inference profile global.anthropic.claude-sonnet-4-6, called with ConverseStream (and Converse).
+  # AWS documents three statements for a global profile: the profile, the in-region model, and the
+  # region-less model, each tied to the profile.
+  BedrockInvokePolicy:
+    Type: AWS::IAM::Policy
+    Condition: UseBedrock
+    Properties:
+      PolicyName: pala-bedrock-invoke
+      Roles: [!Ref ApiFnRole]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: GlobalProfile
+            Effect: Allow
+            Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+            Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-4-6'
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: !Ref AWS::Region
+          - Sid: InRegionModel
+            Effect: Allow
+            Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+            Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/anthropic.claude-sonnet-4-6'
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: !Ref AWS::Region
+                bedrock:InferenceProfileArn: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-4-6'
+          - Sid: GlobalModel
+            Effect: Allow
+            Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+            Resource: !Sub 'arn:${AWS::Partition}:bedrock:::foundation-model/anthropic.claude-sonnet-4-6'
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: unspecified
+                bedrock:InferenceProfileArn: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.anthropic.claude-sonnet-4-6'
 
 Outputs:
   ApiUrl:

@@ -2,32 +2,26 @@
  * Smoke test for the local AWS stack (`npm run aws:local`): the Lambda behind `sam local
  * start-api`, with DynamoDB Local as its store. Nothing touches AWS.
  *
- *   npm run aws:local:smoke                # readings, prediction runs, the four routes, raw table check
+ *   npm run aws:local:smoke                # readings, the Lambda's prediction runs, routes, table
  *   npm run aws:local:smoke -- --restart   # also restart DynamoDB Local and read everything back
  *
  * 1. Posts the first six hours of a SIMULATED frost night through the Lambda (POST /readings),
  *    signed with the local device key, exactly as the probe would.
- * 2. Runs the prediction + alert cycle every 30 minutes of data time. The deployed stack has no
- *    scheduled prediction function yet, so this script runs the same code in-process against the
- *    same DynamoDB Local table. Delivery is forced to dry run: nothing is sent to Telegram.
- * 3. Reads everything back through the Lambda (GET /readings/latest, /predictions/latest,
- *    /alerts) and straight from DynamoDB Local, to show the data is stored there.
+ * 2. The Lambda itself runs the prediction + alert cycle as data time crosses each 30-minute
+ *    boundary (simulated mode), with the stack's dry-run delivery: nothing is sent to Telegram.
+ * 3. Reads back through the Lambda (GET /readings/latest, /predictions/latest, /alerts) and
+ *    straight from DynamoDB Local, counting the night's readings, predictions and alerts there.
+ *    For a night stored by an earlier run the readings are duplicates and start no new runs.
  *
  * Reads PALA_LOCAL_API_URL (default http://127.0.0.1:3002) and PALA_LOCAL_DDB_URL (default
  * http://localhost:8000). Exits non-zero on the first failed check.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { SYSTEM_PROMPT, createAlertDrafter, loadAdvisories } from '@pala/agent';
-import { addMinutes, createLogger, findSite, loadConfig, nightWindow, parseSites, thresholdsFor } from '@pala/core';
-import { createAudioCache, createDryRunSender, createMemoryDeadLetterLog, createPlaceholderSynthesizer } from '@pala/delivery';
+import { loadConfig, nightWindow } from '@pala/core';
 import { generateNight } from '@pala/sim';
-import { createDocumentClient, createDynamoRepo } from '../services/api/src/repo/dynamo-repo';
-import { createLocalRuntime } from '../services/api/src/runtime';
+import { createDocumentClient } from '../services/api/src/repo/dynamo-repo';
 import { currentEvening } from '../services/api/src/services/demo';
 import { loadPredictionSetup } from '../services/api/src/prediction-setup';
 
@@ -78,12 +72,19 @@ const config = loadConfig({
 });
 const doc = createDocumentClient(config);
 
-async function countItems(pk: string, skPrefix: string): Promise<number> {
+/** Items under `pk` whose sort key is `${prefix}${from}` … `${prefix}${to}` (ISO times sort as text). */
+async function countItems(pk: string, prefix: string, from = '', to = '\uffff'): Promise<number> {
   let count = 0;
   let start: Record<string, unknown> | undefined;
   do {
     const out = await doc.send(
-      new QueryCommand({ TableName: TABLE, KeyConditionExpression: 'PK = :pk AND begins_with(SK, :sk)', ExpressionAttributeValues: { ':pk': pk, ':sk': skPrefix }, Select: 'COUNT', ExclusiveStartKey: start }),
+      new QueryCommand({
+        TableName: TABLE,
+        KeyConditionExpression: 'PK = :pk AND SK BETWEEN :lo AND :hi',
+        ExpressionAttributeValues: { ':pk': pk, ':lo': prefix + from, ':hi': prefix + to },
+        Select: 'COUNT',
+        ExclusiveStartKey: start,
+      }),
     );
     count += out.Count ?? 0;
     start = out.LastEvaluatedKey;
@@ -91,35 +92,11 @@ async function countItems(pk: string, skPrefix: string): Promise<number> {
   return count;
 }
 
-/** The prediction + alert cycle, in-process, on the same table; dry-run delivery only. */
-function predictionRuntime() {
-  const site = findSite(parseSites(JSON.parse(readFileSync('data/sites.json', 'utf8'))), config.siteId);
-  const table = loadAdvisories();
-  return createLocalRuntime({
-    config,
-    repo: createDynamoRepo(doc, TABLE),
-    log: createLogger({ component: 'smoke', level: 'warn' }),
-    now: () => new Date(),
-    // No network forecast: the sensor curve alone, as when Open-Meteo is unreachable.
-    prediction: { ...loadPredictionSetup(config), getForecast: async () => undefined },
-    alerting: {
-      field: { fieldId: config.fieldId, siteName: site.name, crop: site.crop, advisoryRegion: site.advisoryRegion },
-      thresholds: thresholdsFor(site.crop),
-      table,
-      drafter: createAlertDrafter({ table, systemPrompt: SYSTEM_PROMPT }),
-      sender: createDryRunSender(),
-      synth: createPlaceholderSynthesizer(),
-      cache: createAudioCache(mkdtempSync(join(tmpdir(), 'pala-smoke-audio-'))),
-      deadLetter: createMemoryDeadLetterLog(),
-    },
-  });
-}
-
-async function readBack(lastReadingTs: string, lastRunTs: string): Promise<void> {
+async function readBack(): Promise<void> {
   const latest = await api('GET', `/readings/latest?deviceId=${DEVICE_ID}&limit=5`);
-  check(latest.status === 200 && latest.json.items.at(-1)?.ts === lastReadingTs, `GET /readings/latest: 200, newest reading ${lastReadingTs}`);
+  check(latest.status === 200 && latest.json.items.length > 0, `GET /readings/latest: 200, newest reading ${latest.json?.items.at(-1)?.ts}`);
   const prediction = await api('GET', `/predictions/latest?fieldId=${config.fieldId}`);
-  check(prediction.status === 200 && prediction.json.predictedAtTs === lastRunTs, `GET /predictions/latest: 200, run at ${lastRunTs}, risk ${prediction.json?.risk}, min ${prediction.json?.predictedMinC} °C`);
+  check(prediction.status === 200 && !!prediction.json?.predictedAtTs, `GET /predictions/latest: 200, run at ${prediction.json?.predictedAtTs}, risk ${prediction.json?.risk}, min ${prediction.json?.predictedMinC} °C`);
   const alerts = await api('GET', `/alerts?fieldId=${config.fieldId}&limit=20`);
   const items: { ts: string; kind?: string; severity: string; delivery: string }[] = alerts.json?.items ?? [];
   check(alerts.status === 200 && items.length > 0, `GET /alerts: 200, ${items.length} alerts: ${[...items].reverse().map((a) => `${a.kind}/${a.severity}`).join(', ')}`);
@@ -133,6 +110,8 @@ async function main(): Promise<void> {
   const health = await api('GET', '/health');
   check(health.status === 200 && health.json?.status === 'ok', 'GET /health through sam local: 200');
 
+  // The latest night that has begun: alerting reads history newest first, so posting a night older
+  // than one already stored would look like a new night on every run.
   const evening = currentEvening(new Date());
   const site = loadPredictionSetup(config).site;
   const window = nightWindow(evening, site.lat, site.lon);
@@ -151,33 +130,25 @@ async function main(): Promise<void> {
   const bad = await fetch(`${API}/readings`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': 'wrong' }, body: JSON.stringify(emissions[0]!.payload) });
   check(bad.status === 401, 'POST /readings with a wrong device key: 401');
 
-  const runtime = predictionRuntime();
-  let lastRunTs = '';
-  for (let m = 60; m <= HOURS_OF_DATA * 60; m += RUN_EVERY_MIN) {
-    lastRunTs = addMinutes(window.sunsetTs, m);
-    const res = await runtime.app({
-      rawPath: '/admin/run-prediction',
-      requestContext: { http: { method: 'POST', path: '/admin/run-prediction' } },
-      headers: { 'x-admin-key': 'local-smoke-admin-key', 'content-type': 'application/json' },
-      body: JSON.stringify({ nowTs: lastRunTs }),
-    });
-    if (res.statusCode >= 300) throw new SmokeError(`prediction run at ${lastRunTs} failed (${res.statusCode}): ${res.body}`);
-  }
-  await runtime.idle();
-  runtime.stop();
-  console.log(`Ran the prediction + alert cycle every ${RUN_EVERY_MIN} min of data time up to ${lastRunTs} (in-process, dry-run delivery).`);
-
+  const firstReadingTs = emissions[0]!.payload.ts;
   const lastReadingTs = emissions.at(-1)!.payload.ts;
+  const freshNight = statuses['202'] === emissions.length;
+  // The Lambda runs once per 30-minute bucket of data time that the night's readings enter.
+  const buckets = new Set(emissions.map((e) => Math.floor(Date.parse(e.payload.ts) / (RUN_EVERY_MIN * 60_000)))).size;
   console.log('Reading back through the Lambda:');
-  await readBack(lastReadingTs, lastRunTs);
+  await readBack();
 
-  console.log('Reading the table directly in DynamoDB Local:');
-  const readings = await countItems(`DEV#${DEVICE_ID}`, 'R#');
-  const predictions = await countItems(`FIELD#${config.fieldId}`, 'P#');
-  const alertItems = await countItems(`FIELD#${config.fieldId}`, 'A#');
-  check(readings >= emissions.length, `table ${TABLE}: ${readings} reading items (R#) for ${DEVICE_ID}`);
-  check(predictions > 0, `table ${TABLE}: ${predictions} prediction items (P#) for ${config.fieldId}`);
-  check(alertItems > 0, `table ${TABLE}: ${alertItems} alert items (A#) for ${config.fieldId}`);
+  console.log(`Reading the table directly in DynamoDB Local (the night ${firstReadingTs} → ${lastReadingTs}):`);
+  const readings = await countItems(`DEV#${DEVICE_ID}`, 'R#', firstReadingTs, lastReadingTs);
+  const predictions = await countItems(`FIELD#${config.fieldId}`, 'P#', firstReadingTs, lastReadingTs);
+  const alertItems = await countItems(`FIELD#${config.fieldId}`, 'A#', firstReadingTs, lastReadingTs);
+  check(readings === emissions.length, `table ${TABLE}: ${readings} reading items (R#) for ${DEVICE_ID} this night`);
+  if (freshNight) {
+    check(predictions === buckets, `table ${TABLE}: ${predictions} prediction items (P#) this night, one per ${RUN_EVERY_MIN}-minute bucket (${buckets}), made by the Lambda`);
+  } else {
+    check(predictions > 0, `table ${TABLE}: ${predictions} prediction items (P#) this night (stored by an earlier run; duplicates start no new runs)`);
+  }
+  check(alertItems > 0, `table ${TABLE}: ${alertItems} alert items (A#) this night`);
 
   if (values.restart) {
     console.log('Restarting DynamoDB Local (docker restart pala-ddb), then reading back again:');
@@ -187,8 +158,8 @@ async function main(): Promise<void> {
       if (await fetch(DDB).then(() => true, () => false)) break;
       await new Promise((res) => setTimeout(res, 1000));
     }
-    await readBack(lastReadingTs, lastRunTs);
-    check((await countItems(`DEV#${DEVICE_ID}`, 'R#')) === readings, `after the restart: still ${readings} reading items`);
+    await readBack();
+    check((await countItems(`DEV#${DEVICE_ID}`, 'R#', firstReadingTs, lastReadingTs)) === readings, `after the restart: still ${readings} reading items this night`);
   }
   console.log('Smoke test passed.');
 }

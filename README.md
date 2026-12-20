@@ -111,12 +111,47 @@ how each part maps to AWS.
 
 | Part | AWS service | Status |
 |---|---|---|
-| API | API Gateway + Lambda (`template.yaml`) | Verified locally on 20 Dec 2026 with `sam local start-api` and DynamoDB Local (`npm run aws:local`, [evidence](docs/evidence/aws/sam-local-stack.md)); deployment planned |
+| API | API Gateway + one Lambda running the whole product (`template.yaml`) | Run locally on 20 Dec 2026 with `sam local start-api` and DynamoDB Local (`npm run aws:local`, [evidence](docs/evidence/aws/sam-full-product.md)); **not deployed** |
 | Storage | DynamoDB single table | Tested against DynamoDB Local, including data written through the emulated Lambda; AWS table planned |
-| Schedule | EventBridge Scheduler | Planned |
+| Schedule | EventBridge Scheduler | Defined in `template.yaml` (every 30 min, live sensor only) and invoked locally with `sam local invoke`; **not deployed** |
 | Alert drafting | Amazon Bedrock via the Strands Agents SDK | Code written and tested offline with a scripted model. Bedrock tried on 20 Dec 2026: model discovery works, inference refused (`Operation not allowed`), so no model has run ([evidence](docs/evidence/aws/bedrock-access.md)) |
 | Hindi voice | Amazon Polly (neural Kajal) | **Ran for real** on 20 Dec 2026, from the local API with AWS credentials ([evidence](docs/evidence/aws/polly-speech-sample.md)); not deployed |
 | Dashboard | AWS Amplify Hosting | Planned |
+
+### Deployment: not yet deployed
+
+**`sam deploy` has not been run. No Pala stack, function, table or schedule exists in AWS.**
+`template.yaml` is ready for a deployment and runs locally under `sam local`
+([evidence](docs/evidence/aws/sam-full-product.md)):
+
+- **One Lambda behind an HTTP API.** It runs the same product as `npm run dev`: ingest,
+  prediction, alert drafting, Polly speech, delivery and the dashboard routes. API Gateway
+  throttling stays at burst 20, 10 requests per second.
+- **Safe defaults.** `DataMode=simulated`, `DeliveryMode=dry-run`, `LlmProvider=template`.
+  `DATA_MODE` is a parameter now, not a fixed value.
+- **An EventBridge Scheduler schedule** runs a prediction every `PredictionIntervalMinutes` (30).
+  It is enabled only with `DataMode=live`; simulated and replayed nights run on data time.
+- **Least-privilege IAM.**
+  - DynamoDB: `GetItem`, `PutItem`, `UpdateItem` and `Query` on the table.
+  - Polly: `SynthesizeSpeech` in `PollyRegion`.
+  - SSM: `GetParameters` under the secrets prefix.
+  - Bedrock, only with `LlmProvider=bedrock`: invoke on the `global.anthropic.claude-sonnet-4-6`
+    profile and its model. Bedrock inference is still refused for this account, so that path has
+    never run ([evidence](docs/evidence/aws/bedrock-access.md)).
+- **Secrets are never in the template.** By default (`SecretsSource=ssm`) the function reads
+  SecureString parameters at cold start: `/pala/device-api-keys`, `/pala/admin-api-key`,
+  `/pala/telegram-bot-token`, `/pala/telegram-chat-id` and `/pala/gemini-api-key`, each only if
+  used. The NoEcho parameters exist for `sam local`. A value passed that way lands in the
+  function's environment, so do not use them for a real deployment.
+
+The intended steps, which are untested:
+
+1. Create the SecureString parameters.
+2. Run `npm run build:lambda && sam build`.
+3. Run `sam deploy --guided`.
+
+Before relying on a deployment, check the open items in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). In
+particular, the audio cache needs durable storage.
 
 ### Real, simulated and replayed
 

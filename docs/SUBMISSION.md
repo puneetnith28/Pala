@@ -13,7 +13,7 @@ Open items are marked as open. They are not hidden.
 | Writeup: problem, build, where AWS fits, AI tools | Done | [WRITEUP.md](WRITEUP.md). Its figures are checked against [CLAIMS.md](CLAIMS.md) by a test |
 | README states what is real, simulated and replayed | Done | The README's "Real, simulated and replayed" table and [PROVENANCE.md](PROVENANCE.md). Every dashboard page carries the badge |
 | Demo video (up to 3 min, shows AWS) | **Open** | Not recorded yet. Capture-ready states and commands are in [CAPTURE.md](CAPTURE.md) and [DEMO.md](DEMO.md) |
-| AWS deployment | **Open** | Not deployed. The SAM template passes `sam validate --lint` and `sam build`, and the API runs under `sam local` on DynamoDB Local (`npm run aws:local`, verified 20 Dec 2026, [evidence](evidence/aws/sam-local-stack.md)). See [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) |
+| AWS deployment | **Open** | Not deployed. The SAM template passes `sam validate --lint` and `sam build`, and the whole product runs in its Lambda under `sam local` on DynamoDB Local, with an EventBridge schedule, least-privilege IAM and secrets from SSM defined (verified 20 Dec 2026, [evidence](evidence/aws/sam-full-product.md)). `sam deploy` has not been run. See [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) |
 | Builder Center verification and form | **Open** | The author does these |
 
 ## Judging criteria

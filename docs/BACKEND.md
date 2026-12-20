@@ -118,10 +118,11 @@ npm run aws:local:down                 # stop DynamoDB Local; keeps the data (--
 
 `aws:local` needs Docker running and AWS SAM CLI. It uses the dummy credentials `local` for every
 AWS client, so no AWS account is touched. DynamoDB Local keeps its data on the Docker volume
-`pala-ddb-local`. The smoke test posts six hours of a SIMULATED night through the Lambda, runs
-the prediction + alert cycle in-process against the same table (the template has no scheduled
-prediction function yet), and reads everything back through `GET /readings/latest`,
-`/predictions/latest` and `/alerts` and straight from the table.
+`pala-ddb-local`. The smoke test posts six hours of a SIMULATED night through the Lambda, which
+runs the prediction + alert cycle itself as data time crosses each 30-minute boundary, then reads
+everything back through `GET /readings/latest`, `/predictions/latest` and `/alerts` and straight
+from the table. The local stack passes `SecretsSource=parameters` and `Speech=placeholder`, so the
+function calls no AWS service but DynamoDB Local.
 
 Verified on 20 December 2026 with SAM CLI 1.175.0, the `nodejs22.x` runtime image and DynamoDB
 Local: `sam validate --lint` and `sam build` pass, every check of the smoke test passes, and the
@@ -131,8 +132,17 @@ data survives a restart and a removal of the DynamoDB Local container
 Notes:
 - `sam local` runs the HTTP layer on Flask, which keeps header names in mixed case. The router
   lower-cases header names so `x-api-key` is found under every front end.
-- `template.yaml` also describes the table and the IAM policy for a later deployment. Running
-  it locally deploys nothing.
+- `template.yaml` also describes the table, the schedule and the IAM policies for a later
+  deployment. Running it locally deploys nothing.
+- The Lambda (`services/api/src/lambda.ts`) builds the same product as `npm run dev`
+  (`services/api/src/compose.ts`). Its files sit in the package (`npm run build:lambda` copies
+  `data/sites.json`, the models, the advisories and the placeholder tone); it writes only under
+  `/tmp/pala`. An HTTP request waits for any prediction run it started, because Lambda freezes
+  the container when the handler returns.
+- The schedule sends `{"pala":"run-prediction"}` (`events/scheduled-prediction.json`). It is
+  enabled only with `DataMode=live`; a simulated or replayed stack skips the event, because those
+  nights run on data time. Try it with
+  `sam local invoke ApiFn -e events/scheduled-prediction.json --parameter-overrides DataMode=live ...`.
 
 ## Prediction runs
 `runPrediction` calls the pure prediction engine (see MODEL.md) for the field's device
@@ -150,5 +160,5 @@ After each stored run, alerting decides, drafts and delivers. In order:
 See [ARCHITECTURE.md](ARCHITECTURE.md) and [FAILURES.md](FAILURES.md).
 
 ## Planned
-- Deployment of `template.yaml` to AWS (Lambda, API Gateway, DynamoDB) and an EventBridge
-  schedule for live prediction runs. Nothing is deployed yet.
+- Deployment of `template.yaml` to AWS (Lambda, API Gateway, DynamoDB, the EventBridge
+  schedule). The template is ready; nothing is deployed yet.

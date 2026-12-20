@@ -36,4 +36,28 @@ describe('local runtime scheduling', () => {
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(res.body).result).toMatchObject({ nowTs: '2023-01-16T15:00:00.000Z', reason: 'manual' });
   });
+
+  it('with external scheduling (Lambda) starts no timer and runs one wall-clock prediction per scheduled call', async () => {
+    const lines: string[] = [];
+    const log = createLogger({ component: 'test', sink: (l) => lines.push(l) });
+    const config = loadConfig({ DATA_MODE: 'live', DEVICE_API_KEYS: 'pala-dev-1:a-long-enough-test-device-key-0123' });
+    const repo = createMemoryRepo();
+    const runtime = createLocalRuntime({ config, repo, log, now: () => new Date('2026-12-19T20:00:00Z'), prediction: testPrediction(), scheduling: 'external', intervalMin: 0.0001 });
+    await new Promise((r) => setTimeout(r, 50)); // a 6 ms in-process timer would have fired by now
+    expect(lines.some((l) => l.includes('prediction stored'))).toBe(false);
+
+    await runtime.runScheduled('2026-12-19T20:00:00.000Z');
+    const runs = lines.map((l) => JSON.parse(l)).filter((e) => e.msg === 'prediction stored');
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ nowTs: '2026-12-19T20:00:00.000Z', reason: 'interval' });
+    runtime.stop();
+  });
+
+  it('rejects a scheduled run that fails, instead of only logging it', async () => {
+    const config = loadConfig({ DATA_MODE: 'live' });
+    const repo = { ...createMemoryRepo(), queryReadings: async () => Promise.reject(new Error('table unavailable')) };
+    const runtime = createLocalRuntime({ config, repo, log: createLogger({ component: 't', sink: () => undefined }), now: () => new Date('2026-12-19T20:00:00Z'), prediction: testPrediction(), scheduling: 'external' });
+    await expect(runtime.runScheduled('2026-12-19T20:00:00.000Z')).rejects.toThrow('table unavailable');
+    runtime.stop();
+  });
 });

@@ -20,6 +20,13 @@ export interface ProviderSettings {
   bedrockModelId?: string;
 }
 
+/**
+ * The Bedrock model, pinned: the global cross-Region inference profile for Claude Sonnet 4.6 (the
+ * SDK's own default, which it says may change). template.yaml scopes the function's Bedrock IAM to
+ * exactly this profile and model; a test keeps the two in step.
+ */
+export const BEDROCK_MODEL_ID = 'global.anthropic.claude-sonnet-4-6';
+
 /** Builds the model for a provider. Gemini needs an API key; Bedrock needs AWS credentials and model access. */
 export async function createModel(s: ProviderSettings): Promise<Model> {
   if (s.provider === 'gemini') {
@@ -27,7 +34,7 @@ export async function createModel(s: ProviderSettings): Promise<Model> {
     const { GoogleModel } = await import('@strands-agents/sdk/models/google');
     return new GoogleModel({ apiKey: s.geminiApiKey, ...(s.geminiModelId ? { modelId: s.geminiModelId } : {}), params: { temperature: 0.2, maxOutputTokens: 1024 } });
   }
-  return new BedrockModel({ region: s.bedrockRegion ?? 'us-east-1', ...(s.bedrockModelId ? { modelId: s.bedrockModelId } : {}), temperature: 0.2, maxTokens: 1024 });
+  return new BedrockModel({ region: s.bedrockRegion ?? 'us-east-1', modelId: s.bedrockModelId ?? BEDROCK_MODEL_ID, temperature: 0.2, maxTokens: 1024 });
 }
 
 export interface ToolTraceEntry {

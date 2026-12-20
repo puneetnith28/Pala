@@ -81,6 +81,9 @@ export function createDynamoRepo(doc: DynamoDBDocumentClient, table: string): Re
     },
 
     async queryReadings(deviceId, fromTs, toTs, limit) {
+      // An empty window (a daytime run asks from tonight's sunset up to now): DynamoDB rejects a
+      // BETWEEN whose bounds are reversed, so answer it here, as the in-memory store does.
+      if (fromTs > toTs) return [];
       const items = await queryAll(
         {
           KeyConditionExpression: 'PK = :pk AND SK BETWEEN :from AND :to',

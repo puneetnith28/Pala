@@ -67,6 +67,12 @@ export function repoContract(name: string, makeRepo: () => Promise<Repo>): void 
       expect(limited.map((r) => r.tempC)).toEqual([1, 2]);
     });
 
+    it('returns no readings for an empty window (from after to), as a daytime run before sunset asks', async () => {
+      const repo = await makeRepo();
+      await repo.putReadingIdempotent(reading('dev-e', '2026-12-19T13:01:00.000Z', 1));
+      expect(await repo.queryReadings('dev-e', '2026-12-19T13:05:00.000Z', '2026-12-19T13:00:00.000Z', 100)).toEqual([]);
+    });
+
     it('returns the newest N readings in ascending order and isolates devices', async () => {
       const repo = await makeRepo();
       for (const m of [1, 2, 3]) await repo.putReadingIdempotent(reading('dev-c', `2026-12-19T13:0${m}:00.000Z`, m));

@@ -19,3 +19,4 @@ paths left out. A service that has no file here has not run for real yet.
 | Date | Tooling | Record | What it shows |
 |---|---|---|---|
 | 2026-12-20 | AWS SAM CLI 1.175.0 (`sam local start-api`) and DynamoDB Local | [sam-local-stack.md](sam-local-stack.md) | `sam validate --lint` and `sam build` pass; POST /readings, GET /readings/latest, /predictions/latest and /alerts through the emulated Lambda; data persists in DynamoDB Local across restarts. Nothing deployed |
+| 2026-12-20 | AWS SAM CLI 1.175.0 (`sam local start-api`, `sam local invoke`) and DynamoDB Local | [sam-full-product.md](sam-full-product.md) | The template runs the whole product in its Lambda: a fresh SIMULATED night gave 13 predictions and 1 dry-run alert made by the function; the scheduled event runs in live mode and is skipped otherwise; least-privilege IAM and SSM secrets defined. Nothing deployed |

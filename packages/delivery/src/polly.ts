@@ -58,8 +58,8 @@ export function createPollySynthesizer(opts: { region: string; client?: PollyLik
 const PLACEHOLDER_PATH = new URL('../assets/placeholder-alert.mp3', import.meta.url);
 
 /** Short generated tone, used only when Polly is not configured; always flagged as a placeholder. */
-export function createPlaceholderSynthesizer(): SpeechSynthesizer {
-  const audio = new Uint8Array(readFileSync(PLACEHOLDER_PATH));
+export function createPlaceholderSynthesizer(path: string | URL = PLACEHOLDER_PATH): SpeechSynthesizer {
+  const audio = new Uint8Array(readFileSync(path));
   return { synthesize: async () => ({ audio, mime: 'audio/mpeg', voice: 'placeholder', engine: 'none', placeholder: true }) };
 }
 
@@ -73,6 +73,7 @@ export function awsCredentialsAvailable(env: Record<string, string | undefined> 
   return Boolean((env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY) || env.AWS_PROFILE || env.AWS_WEB_IDENTITY_TOKEN_FILE || existsSync(credentialsFile));
 }
 
-export function createSpeechSynthesizer(opts: { region: string; env?: Record<string, string | undefined> }): SpeechSynthesizer {
-  return awsCredentialsAvailable(opts.env) ? createPollySynthesizer({ region: opts.region }) : createPlaceholderSynthesizer();
+/** `placeholderPath` overrides where the placeholder tone is read from (the Lambda bundle ships its own copy). */
+export function createSpeechSynthesizer(opts: { region: string; env?: Record<string, string | undefined>; placeholderPath?: string }): SpeechSynthesizer {
+  return awsCredentialsAvailable(opts.env) ? createPollySynthesizer({ region: opts.region }) : createPlaceholderSynthesizer(opts.placeholderPath);
 }

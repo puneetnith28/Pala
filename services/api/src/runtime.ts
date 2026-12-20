@@ -19,6 +19,12 @@ export interface LocalRuntime {
   idle(): Promise<void>;
   /** Present when demo controls are enabled. */
   demo?: DemoController;
+  /**
+   * One wall-clock prediction run, as the in-process interval timer would make it. Used by an
+   * external scheduler (EventBridge Scheduler on AWS). Waits for any run in progress, then runs;
+   * rejects if the run fails, so the scheduler's invocation shows as failed.
+   */
+  runScheduled(nowTs: string): Promise<void>;
   stop(): void;
 }
 
@@ -38,6 +44,11 @@ export function createLocalRuntime(opts: {
   now: () => Date;
   prediction: PredictionSetup;
   intervalMin?: number;
+  /**
+   * Who fires wall-clock runs in live mode: an in-process timer (default, the local server) or an
+   * external scheduler calling `runScheduled` (Lambda, where a timer would not survive a freeze).
+   */
+  scheduling?: 'in-process' | 'external';
   /** Alert drafting and delivery after each stored prediction run (optional). */
   alerting?: Omit<AlertingDeps, 'repo' | 'log' | 'now' | 'deviceId' | 'dataMode' | 'traceStore' | 'cache'> & { traceStore?: TraceStore; cache: AudioCache };
   /**
@@ -68,7 +79,8 @@ export function createLocalRuntime(opts: {
     (err, req) => log.error('prediction run failed', { nowTs: req.nowTs, reason: req.reason, err }),
   );
 
-  const interval = config.dataMode === 'live' ? createIntervalScheduler({ trigger: runner.trigger, intervalMin: opts.intervalMin, now }) : undefined;
+  const inProcessTimer = config.dataMode === 'live' && opts.scheduling !== 'external';
+  const interval = inProcessTimer ? createIntervalScheduler({ trigger: runner.trigger, intervalMin: opts.intervalMin, now }) : undefined;
   const dataTime = config.dataMode === 'live' ? undefined : createDataTimeScheduler({ trigger: runner.trigger, intervalMin: opts.intervalMin });
   interval?.start();
 
@@ -175,6 +187,10 @@ export function createLocalRuntime(opts: {
     app,
     idle: runner.idle,
     demo,
+    runScheduled: async (nowTs) => {
+      await runner.idle();
+      await runOnce({ nowTs, reason: 'interval' });
+    },
     stop: () => {
       interval?.stop();
       void demo?.stop();
