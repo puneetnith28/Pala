@@ -61,7 +61,7 @@ unverified placeholders, and the Hindi copy is awaiting a native-speaker review.
 | Storage | Amazon DynamoDB (single table, on demand) | Readings, predictions, risk state, alerts | Tested against DynamoDB Local; **[after deployment]** |
 | Schedule | Amazon EventBridge Scheduler | A prediction run every 30 minutes for a live probe | **[after deployment]** |
 | Agent | Strands Agents SDK (AWS open source), with Amazon Bedrock as a model provider | Drafting the cited Hindi alert | Built and tested offline with a scripted model; **[after deployment]** Bedrock model id |
-| Voice | Amazon Polly, neural Hindi voice Kajal | Spoken alert | Built and tested with a fake; **[after deployment]** real clip |
+| Voice | Amazon Polly, neural Hindi voice Kajal | Spoken alert | Real Hindi clips produced from the local API ([evidence](evidence/aws/polly-speech-sample.md)); not deployed |
 | Dashboard | AWS Amplify Hosting | Serving the Next.js dashboard | **[after deployment]** |
 
 ## Evidence

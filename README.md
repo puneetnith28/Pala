@@ -46,8 +46,9 @@ PALA_API_URL=http://localhost:3000 DEMO_ACCESS_KEY=local-demo-access-key ADMIN_A
 # 5. Watch it: open http://localhost:3001 (Tonight), then /why and /evidence.
 ```
 
-Everything you see in this demo is badged **SIMULATED**. Delivery is a dry run, and the voice
-note is a labelled placeholder tone. To replay a real historic night instead, start the API with
+Everything you see in this demo is badged **SIMULATED**. Delivery is a dry run. The voice note
+is a labelled placeholder tone, unless AWS credentials are configured: then Amazon Polly speaks
+every alert ([evidence](docs/evidence/aws/polly-speech-sample.md)). To replay a real historic night instead, start the API with
 `DATA_MODE=replay DEVICE_API_KEYS=replay-farrukhabad:local-device-key` and pick a night on the
 demo page. Replays are badged **REPLAY**.
 
@@ -85,7 +86,7 @@ how each part maps to AWS.
 | Storage | DynamoDB single table | Tested against DynamoDB Local; table planned |
 | Schedule | EventBridge Scheduler | Planned |
 | Alert drafting | Amazon Bedrock via the Strands Agents SDK | Code written and tested offline; not run live |
-| Hindi voice | Amazon Polly (neural Kajal) | Code written and tested with a fake; not run live |
+| Hindi voice | Amazon Polly (neural Kajal) | **Ran for real** on 20 Dec 2026, from the local API with AWS credentials ([evidence](docs/evidence/aws/polly-speech-sample.md)); not deployed |
 | Dashboard | AWS Amplify Hosting | Planned |
 
 ### Real, simulated and replayed

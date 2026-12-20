@@ -60,7 +60,7 @@ cloud paths cannot drift apart.
 | Storage | DynamoDB single table, on demand | In-memory repository | Repository tested against DynamoDB Local (`npm run test:ddb`). AWS table planned. |
 | Prediction schedule | EventBridge Scheduler, every 30 min | In-process interval or data-time scheduler | Planned |
 | Alert drafting | Amazon Bedrock through the Strands Agents SDK (Gemini is also supported) | Cited template drafter | Code path written and tested with a scripted model; never run against a live model |
-| Hindi speech | Amazon Polly, neural voice Kajal (us-east-1) | Labelled placeholder MP3 | Client written and tested with a fake; no AWS credentials on the build machine |
+| Hindi speech | Amazon Polly, neural voice Kajal (us-east-1) | Labelled placeholder MP3 | Ran for real on 20 Dec 2026 from the local API, every alert of a simulated night ([evidence](evidence/aws/polly-speech-sample.md)) |
 | Audio cache | Not chosen yet: Lambda's disk is temporary, so clips need durable storage before deployment | `var/audio` on disk | Open (see KNOWN_ISSUES.md) |
 | Secrets | Lambda environment or SSM Parameter Store | `.env` (gitignored) | Planned |
 | Dashboard hosting | AWS Amplify Hosting (planned) | `npm run dev:web` on port 3001 | Planned |

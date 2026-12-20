@@ -9,7 +9,7 @@ demo are fixed. Each item says what is true now, so nobody presents more than ex
 |---|---|---|
 | **Nothing is deployed to AWS.** `template.yaml` (API Gateway, Lambda, DynamoDB) is validated and runs under `sam local`, but no stack exists. There is no EventBridge schedule or Amplify hosting yet. | Every run is local; say "planned", not "live on AWS" | [ARCHITECTURE.md](docs/ARCHITECTURE.md#aws-mapping) |
 | **No hardware in hand.** The firmware compiles but has never run in a field, and the calibration log is empty. | No LIVE SENSOR footage, and no "works with a real probe" claim | [HARDWARE.md](docs/HARDWARE.md), [CALIBRATION.md](docs/CALIBRATION.md) |
-| **No live run of Polly, Telegram or an LLM.** There are no AWS credentials, bot token or Gemini key on the build machine. Each path is tested against a fake or a scripted model only. | The demo voice note is a labelled placeholder tone, delivery is a dry run, and drafting uses the cited template | [FAILURES.md](docs/FAILURES.md), [SECURITY.md](docs/SECURITY.md) |
+| **No live run of Telegram or an LLM.** There is no bot token, Gemini key or Bedrock model access on the build machine. Both paths are tested against a fake or a scripted model only. Polly has run for real since 20 December ([evidence](docs/evidence/aws/polly-speech-sample.md)). | Delivery is a dry run and drafting uses the cited template. Without AWS credentials the voice note is a labelled placeholder tone | [FAILURES.md](docs/FAILURES.md), [SECURITY.md](docs/SECURITY.md) |
 | **Audio clips need durable storage for Lambda.** The cache is a local directory (`var/audio`). | Must be decided before deployment | [ARCHITECTURE.md](docs/ARCHITECTURE.md#aws-mapping) |
 
 ## Honesty limits of the evidence

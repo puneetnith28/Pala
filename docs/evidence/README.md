@@ -13,6 +13,7 @@ Regenerate everything with `npm run evidence` (backtest, then reports). Revision
 | [METRICS.md](METRICS.md) | Metric definitions, fixed before results |
 | [SPLIT.md](SPLIT.md) | Time split and automated leakage audit |
 | [drills.md](drills.md) | Failure-mode drills for the prediction engine, each an automated test |
+| [aws/](aws/README.md) | Real AWS runs (Amazon Polly so far), with account details left out |
 | [agent-evals.md](agent-evals.md) | Agent evaluation results (`npm run agent:evals`) |
 | [charts/mae-by-hour.svg](charts/mae-by-hour.svg) | Error vs hours after sunset |
 | [charts/band-coverage.svg](charts/band-coverage.svg) | Band coverage vs hours after sunset |
