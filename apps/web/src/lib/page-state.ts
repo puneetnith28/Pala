@@ -53,3 +53,16 @@ export function pageState(input: {
   else mode = 'waiting';
   return { mode, banners };
 }
+
+export type SectionState = 'loading' | 'empty' | 'ready';
+
+/**
+ * State of one optional section (an endpoint that answers `null` for "none yet").
+ * `undefined` with no error means the request is still in flight: show a placeholder,
+ * never "nothing yet", or the page briefly claims there is no estimate when there is one.
+ */
+export function sectionState(data: unknown, error: unknown): SectionState {
+  if (data) return 'ready';
+  if (data === undefined && !error) return 'loading';
+  return 'empty';
+}

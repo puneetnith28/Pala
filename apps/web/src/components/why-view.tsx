@@ -3,6 +3,7 @@
 import { DATA_ATTRIBUTION } from '@pala/core/attribution';
 import type { AdvisoryView, AgentTrace, ApiStatus, Prediction } from '@/lib/api';
 import { useAdvisories, useStatus, useTonight, useTrace } from '@/lib/hooks';
+import { sectionState } from '@/lib/page-state';
 import { istClock } from '@/lib/time';
 import { ApiError } from '@/lib/api';
 import { StateBanners } from './state-banners';
@@ -108,11 +109,11 @@ function Estimate({ p }: { p: Prediction }) {
   );
 }
 
-function Trace({ trace }: { trace: AgentTrace | null | undefined }) {
+function Trace({ trace, loading }: { trace: AgentTrace | null | undefined; loading: boolean }) {
   return (
     <Section id="agent" title="How the alert was written">
       {!trace ? (
-        <p className="text-[var(--muted)]">No alert has been drafted yet tonight.</p>
+        <p className="text-[var(--muted)]" aria-busy={loading}>{loading ? 'Loading\u2026' : 'No alert has been drafted yet tonight.'}</p>
       ) : (
         <>
           <p>
@@ -182,13 +183,21 @@ export function WhyView() {
   const { prediction } = useTonight(status.data);
   const trace = useTrace(status.data);
   const advisories = useAdvisories();
+  const estimateLoading = sectionState(prediction.data, prediction.error ?? status.error) === 'loading';
+  const traceLoading = sectionState(trace.data, trace.error ?? status.error) === 'loading';
   const down = [status.error, prediction.error, trace.error].some((e) => e instanceof ApiError && e.isUnreachable);
   return (
     <div className="grid gap-4" lang="en">
       <h1 className="text-2xl font-bold">Why Pala says what it says</h1>
       {down && <StateBanners banners={[{ kind: 'api-down' }]} />}
-      {prediction.data ? <Estimate p={prediction.data} /> : <p className="card p-4 text-[var(--muted)]">No estimate yet tonight.</p>}
-      <Trace trace={trace.data} />
+      {prediction.data ? (
+        <Estimate p={prediction.data} />
+      ) : (
+        <p className="card p-4 text-[var(--muted)]" aria-busy={estimateLoading}>
+          {estimateLoading ? 'Loading tonight\u2019s estimate\u2026' : 'No estimate yet tonight.'}
+        </p>
+      )}
+      <Trace trace={trace.data} loading={traceLoading} />
       <Sources status={status.data} advisories={advisories.data ?? []} />
     </div>
   );

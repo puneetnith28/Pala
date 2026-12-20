@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../src/lib/api';
-import { pageState } from '../src/lib/page-state';
+import { pageState, sectionState } from '../src/lib/page-state';
 import { prediction, reading } from './fixtures';
 
 const NOW = Date.parse('2026-12-18T16:00:00.000Z');
@@ -42,5 +42,20 @@ describe('Tonight page states', () => {
   it('reports a schema drift or server error distinctly from an outage', () => {
     expect(pageState({ ...base, errors: [new ApiError(422, 'unexpected response')] }).banners).toEqual([{ kind: 'bad-response' }]);
     expect(pageState({ ...base, errors: [new ApiError(404, 'none'), undefined] }).banners).toEqual([]);
+  });
+});
+
+describe('optional section state (Why page)', () => {
+  it('is loading while the answer has not arrived, so the page does not claim there is nothing', () => {
+    expect(sectionState(undefined, undefined)).toBe('loading');
+  });
+
+  it('is empty only when the API answered with nothing', () => {
+    expect(sectionState(null, undefined)).toBe('empty');
+  });
+
+  it('is ready when data arrived, and empty rather than loading when the request failed', () => {
+    expect(sectionState(prediction(), undefined)).toBe('ready');
+    expect(sectionState(undefined, new ApiError(502, 'Pala API unreachable'))).toBe('empty');
   });
 });
