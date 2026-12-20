@@ -14,16 +14,16 @@ const c = (n: number) => n.toFixed(2);
 
 export default function EvidencePage() {
   return (
-    <article className="grid gap-5" lang="en">
+    <article className="grid grid-cols-[minmax(0,1fr)] gap-5" lang="en">
       <header>
-        <h1 className="text-2xl font-bold">What we tested</h1>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">What we tested</h1>
         <p className="mt-1 text-[var(--muted)]">
           A backtest on {summary.testNights} held-out nights ({summary.testWinters.join(', ')} winters) for one grid cell ({summary.site}), using
           only data available up to each hour after sunset.
         </p>
       </header>
 
-      <section aria-labelledby="caveat" className="rounded-[var(--radius)] border-2 border-[var(--risk-watch)] p-4">
+      <section aria-labelledby="caveat" className="rise rounded-[var(--radius-lg)] border-2 border-[var(--risk-watch)] bg-[color-mix(in_srgb,var(--risk-watch)_7%,var(--surface))] p-5 sm:p-6">
         <h2 id="caveat" className="font-bold text-[var(--risk-watch-ink)]">
           Read this first
         </h2>
@@ -41,30 +41,30 @@ export default function EvidencePage() {
         <h2 id="headline" className="sr-only">
           Headline results
         </h2>
-        <div className="card p-4">
+        <div className="card rise p-5 sm:p-6">
           <p className="text-sm text-[var(--muted)]">Average error, sunset → {h.last.cutoffH} h later</p>
-          <p className="text-3xl font-extrabold tabular">
+          <p className="font-[family-name:var(--font-display)] text-4xl font-medium tracking-tight tabular">
             {c(h.first.pala)} → {c(h.last.pala)} °C
           </p>
           <p className="text-sm text-[var(--muted)]">{h.first.n} nights</p>
         </div>
-        <div className="card p-4">
+        <div className="card rise p-5 sm:p-6">
           <p className="text-sm text-[var(--muted)]">Lower error than a forecast issued a day earlier</p>
-          <p className="text-3xl font-extrabold tabular">
+          <p className="font-[family-name:var(--font-display)] text-4xl font-medium tracking-tight tabular">
             {h.first.skillPct}% → {h.last.skillPct}%
           </p>
           <p className="text-sm text-[var(--muted)]">paired on the same {h.first.n} nights</p>
         </div>
-        <div className="card p-4">
+        <div className="card rise p-5 sm:p-6">
           <p className="text-sm text-[var(--muted)]">Inside the uncertainty band</p>
-          <p className="text-3xl font-extrabold tabular">{h.pooledCoverage.pct}%</p>
+          <p className="font-[family-name:var(--font-display)] text-4xl font-medium tracking-tight tabular">{h.pooledCoverage.pct}%</p>
           <p className="text-sm text-[var(--muted)]">
             {h.pooledCoverage.covered} of {h.pooledCoverage.n} night-and-hour checks; at most {h.maxColderPct}% colder than the band
           </p>
         </div>
       </section>
 
-      <section aria-labelledby="by-hour" className="card p-4">
+      <section aria-labelledby="by-hour" className="card rise p-5 sm:p-6">
         <h2 id="by-hour" className="font-bold">
           Average error by hours after sunset
         </h2>
@@ -74,8 +74,11 @@ export default function EvidencePage() {
             : 'Pala does not pull ahead of the fresher stitched forecast in this backtest.'}
         </p>
         <LazyEvidenceChart rows={rows} />
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-right text-sm tabular">
+        <p className="mt-3 text-xs text-[var(--muted)] sm:hidden" aria-hidden>
+          Swipe the table sideways to see every column →
+        </p>
+        <div className="mt-2 -mx-5 overflow-x-auto px-5 sm:mx-0 sm:mt-3 sm:px-0">
+          <table className="w-full min-w-[34rem] text-right text-sm tabular [&_td]:whitespace-nowrap [&_td]:pl-3">
             <caption className="sr-only">Mean absolute error in °C and band coverage by hours after sunset, with night counts</caption>
             <thead className="text-[var(--muted)]">
               <tr>

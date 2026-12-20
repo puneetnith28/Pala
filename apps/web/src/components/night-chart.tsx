@@ -48,7 +48,7 @@ export function NightChart({ model, badge }: { model: ChartModel; badge: ApiStat
   const labelSize = lang === 'hi' ? 14 : 11;
 
   return (
-    <figure className="card p-3 sm:p-4">
+    <figure className="card rise rise-2 p-4 sm:p-5">
       <figcaption className="sr-only">{model.summary}</figcaption>
       <div className="h-72 w-full sm:h-96" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">

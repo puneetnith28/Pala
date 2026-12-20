@@ -31,7 +31,7 @@ const KIND: Record<string, string> = {
 
 function Chip({ color, children }: { color: string; children: React.ReactNode }) {
   return (
-    <span className="inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold" style={{ borderColor: color, color }}>
+    <span className="inline-flex min-h-7 items-center gap-1 rounded-full border px-3 text-xs font-semibold" style={{ borderColor: color, color, background: `color-mix(in srgb, ${color} 10%, transparent)` }}>
       {children}
     </span>
   );
@@ -45,9 +45,9 @@ export function AlertPanel({ alert, history }: { alert: Alert | undefined; histo
   const d = TONE[status.tone];
 
   return (
-    <section aria-labelledby="alert-heading" className="card grid gap-3 p-4" lang="en">
+    <section aria-labelledby="alert-heading" className="card rise rise-3 grid gap-4 p-5 sm:p-6" lang="en">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id="alert-heading" className="mr-auto text-lg font-bold">
+        <h2 id="alert-heading" className="mr-auto text-xl font-semibold">
           {KIND[alert.kind ?? 'alert'] ?? 'Alert'} · {istClock(alert.ts)}
         </h2>
         <Chip color={d.color}>
@@ -55,8 +55,8 @@ export function AlertPanel({ alert, history }: { alert: Alert | undefined; histo
         </Chip>
       </div>
 
-      <div>
-        <p lang="hi" className="text-lg font-semibold">
+      <div className="rounded-[var(--radius)] border-l-[3px] border-[var(--accent)] bg-[var(--surface-2)]/60 px-4 py-3">
+        <p lang="hi" className="text-lg font-semibold text-[var(--accent)]">
           {alert.headlineHi}
         </p>
         <p lang="hi" className="mt-1 whitespace-pre-line">
@@ -74,7 +74,7 @@ export function AlertPanel({ alert, history }: { alert: Alert | undefined; histo
       </div>
 
       {alert.audioRef && (
-        <div className="grid gap-2 rounded-[var(--radius)] bg-[var(--surface-2)] p-3">
+        <div className="grid gap-2 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface-2)] p-4">
           <p className="text-sm font-semibold" lang={lang}>
             {tr('voice.play')}
           </p>

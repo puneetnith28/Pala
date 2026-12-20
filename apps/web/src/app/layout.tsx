@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0b1f33',
+  themeColor: '#0a0e17',
   width: 'device-width',
   initialScale: 1,
 };
@@ -22,13 +22,22 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="hi">
+      <head>
+        {/* Display, body and serif faces shared with the landing site; Devanagari stays self-hosted. */}
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* One family per request: a combined Fontshare request can drop one of the two. */}
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&display=swap" />
+      </head>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[var(--accent-ink)]">
           Skip to content
         </a>
         <LangProvider>
           <SiteHeader />
-          <main id="main" className="mx-auto max-w-[90rem] px-4 pt-4">
+          <main id="main" className="mx-auto max-w-[90rem] px-4 pt-6 sm:px-6">
             {children}
           </main>
           <SiteFooter />

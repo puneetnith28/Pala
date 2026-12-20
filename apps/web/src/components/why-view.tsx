@@ -18,8 +18,8 @@ const MODEL_NAMES: Record<string, string> = {
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="card p-4">
-      <h2 id={id} className="text-lg font-bold">
+    <section aria-labelledby={id} className="card rise p-5 sm:p-6">
+      <h2 id={id} className="text-xl font-semibold">
         {title}
       </h2>
       <div className="mt-2">{children}</div>
@@ -187,13 +187,13 @@ export function WhyView() {
   const traceLoading = sectionState(trace.data, trace.error ?? status.error) === 'loading';
   const down = [status.error, prediction.error, trace.error].some((e) => e instanceof ApiError && e.isUnreachable);
   return (
-    <div className="grid gap-4" lang="en">
-      <h1 className="text-2xl font-bold">Why Pala says what it says</h1>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4" lang="en">
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Why Pala says what it says</h1>
       {down && <StateBanners banners={[{ kind: 'api-down' }]} />}
       {prediction.data ? (
         <Estimate p={prediction.data} />
       ) : (
-        <p className="card p-4 text-[var(--muted)]" aria-busy={estimateLoading}>
+        <p className="card p-5 text-[var(--muted)] sm:p-6" aria-busy={estimateLoading}>
           {estimateLoading ? 'Loading tonight\u2019s estimate\u2026' : 'No estimate yet tonight.'}
         </p>
       )}

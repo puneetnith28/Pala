@@ -55,20 +55,28 @@ export function HeroCard({ hero, thresholdsVerified }: { hero: HeroModel; thresh
   return (
     <section
       aria-labelledby="hero-heading"
-      className="rounded-[var(--radius)] border-2 p-4 sm:p-5"
+      className="rise relative overflow-hidden rounded-[var(--radius-lg)] border-2 p-5 sm:p-6"
       style={{ borderColor: style.fill, background: `color-mix(in srgb, ${style.fill} 14%, var(--surface))` }}
     >
-      <div className="flex items-center gap-3">
-        <RiskIcon risk={hero.risk} />
+      {/* A soft glow in the risk colour; decoration only. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-30 blur-3xl"
+        style={{ background: style.fill }}
+      />
+      <div className="relative flex items-center gap-4">
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--bg)]/40">
+          <RiskIcon risk={hero.risk} />
+        </span>
         <h1 id="hero-heading" className="leading-tight">
-          <span className="block text-sm font-semibold text-[var(--muted)]" lang={lang}>
+          <span className="eyebrow block" lang={lang}>
             {tr('hero.title')}
           </span>
-          <span className="block text-3xl font-extrabold sm:text-4xl" style={{ color: style.ink }} lang={lang}>
+          <span className="mt-1 block text-4xl font-semibold leading-[1.05] sm:text-5xl" style={{ color: style.ink }} lang={lang}>
             {riskWord}
           </span>
           {lang === 'hi' && (
-            <span className="block text-sm font-semibold tracking-wider text-[var(--muted)]" lang="en">
+            <span className="mt-1 block font-sans text-xs font-bold tracking-[0.14em] text-[var(--muted)]" lang="en">
               {hero.risk}
             </span>
           )}
@@ -76,37 +84,37 @@ export function HeroCard({ hero, thresholdsVerified }: { hero: HeroModel; thresh
       </div>
 
       {hero.provisional && (
-        <p className="mt-3 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm" lang={lang}>
+        <p className="relative mt-4 rounded-2xl bg-[var(--surface-2)]/80 px-3.5 py-2.5 text-sm" lang={lang}>
           {tr('hero.provisional')}
         </p>
       )}
       {hero.rising && (
-        <p className="mt-3 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-sm" lang={lang}>
+        <p className="relative mt-4 rounded-2xl bg-[var(--surface-2)]/80 px-3.5 py-2.5 text-sm" lang={lang}>
           ↑ {tr('hero.rising')}
         </p>
       )}
 
       {hero.minC !== null ? (
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
-          <div className="col-span-2">
-            <dt className="text-sm text-[var(--muted)]" lang={lang}>
+        <dl className="relative mt-6 grid grid-cols-2 gap-x-4 gap-y-4">
+          <div className="col-span-2 border-b border-[var(--line)] pb-4">
+            <dt className="eyebrow" lang={lang}>
               {tr('hero.lowest')}
             </dt>
-            <dd className="text-5xl font-extrabold tabular">{fmt(hero.minC)}</dd>
+            <dd className="mt-1 font-[family-name:var(--font-display)] text-6xl font-medium leading-none tracking-tight tabular sm:text-7xl">{fmt(hero.minC)}</dd>
           </div>
           {hero.lowC !== null && hero.highC !== null && (
             <div>
-              <dt className="text-sm text-[var(--muted)]" lang={lang}>
+              <dt className="eyebrow" lang={lang}>
                 {tr('hero.range')}
               </dt>
-              <dd className="text-lg font-semibold tabular">
+              <dd className="mt-0.5 text-lg font-semibold tabular">
                 {fmt(hero.lowC)} – {fmt(hero.highC)}
               </dd>
             </div>
           )}
           {hero.minAtTs && (
             <div>
-              <dt className="text-sm text-[var(--muted)]" lang={lang}>
+              <dt className="eyebrow" lang={lang}>
                 {tr('hero.at')}
               </dt>
               <dd className="text-lg font-semibold" lang={lang}>
@@ -115,8 +123,8 @@ export function HeroCard({ hero, thresholdsVerified }: { hero: HeroModel; thresh
             </div>
           )}
           {hero.forecastMinC !== null && (
-            <div className="col-span-2">
-              <dt className="text-sm text-[var(--muted)]" lang={lang}>
+            <div className="col-span-2 border-t border-[var(--line)] pt-4">
+              <dt className="eyebrow" lang={lang}>
                 {tr('hero.forecast')}
               </dt>
               <dd className="text-lg font-semibold tabular" style={{ color: 'var(--forecast)' }}>
@@ -145,7 +153,7 @@ export function HeroCard({ hero, thresholdsVerified }: { hero: HeroModel; thresh
           ⚠ {tr('state.degraded')}
         </p>
       )}
-      <p className="mt-3 text-xs text-[var(--muted)]" lang={lang}>
+      <p className="relative mt-4 text-xs text-[var(--muted)]" lang={lang}>
         {hero.predictedAtTs && (
           <>
             {tr('hero.updated')} {istClock(hero.predictedAtTs)}
@@ -162,8 +170,8 @@ export function ActionsCard({ hero }: { hero: HeroModel }) {
   const { lang, tr } = useLang();
   if (hero.risk === 'UNKNOWN') return null;
   return (
-    <section aria-labelledby="actions-heading" className="card p-4">
-      <h2 id="actions-heading" className="text-lg font-bold" lang={lang}>
+    <section aria-labelledby="actions-heading" className="card rise rise-2 p-5 sm:p-6">
+      <h2 id="actions-heading" className="text-xl font-semibold" lang={lang}>
         {tr('actions.title')}
       </h2>
       {hero.actions.length === 0 ? (
@@ -171,10 +179,10 @@ export function ActionsCard({ hero }: { hero: HeroModel }) {
           {hero.risk === 'GREEN' ? tr('actions.none') : tr('actions.kvk')}
         </p>
       ) : (
-        <ol className="mt-2 grid gap-3">
+        <ol className="mt-4 grid gap-4">
           {hero.actions.map((a, i) => (
             <li key={a.id} className="flex gap-3">
-              <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)] text-sm font-bold">
+              <span aria-hidden className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--accent-ink)]">
                 {i + 1}
               </span>
               <div>

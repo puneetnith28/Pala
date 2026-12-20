@@ -76,29 +76,29 @@ export function DemoPanel() {
   const state = demo.data?.state;
   const running = state?.status === 'running';
   const pct = state && state.total > 0 ? Math.round((state.sent / state.total) * 100) : 0;
-  const button = 'min-h-11 rounded-[var(--radius)] px-4 font-semibold disabled:opacity-50';
+  const button = 'min-h-11 rounded-full px-5 font-semibold transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0';
 
   return (
-    <div className="mx-auto grid max-w-2xl gap-4" lang="en">
-      <h1 className="text-2xl font-bold">Demo controls</h1>
+    <div className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)] gap-4" lang="en">
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Demo controls</h1>
       <p className="text-sm text-[var(--muted)]">
         Data mode: <strong>{status.data?.badge ?? '…'}</strong>. Simulated scenarios and historic replays are always labelled as such on every page. Press{' '}
         <kbd className="rounded border border-[var(--line)] px-1">R</kbd> to reset between takes.
       </p>
 
       {demo.data && !demo.data.enabled ? (
-        <p role="alert" className="card p-4">
+        <p role="alert" className="card rise p-5 sm:p-6">
           Demo controls are off: {demo.data.disabledReason ?? 'not available'}.
         </p>
       ) : (
         <form
-          className="card grid gap-4 p-4"
+          className="card rise grid grid-cols-[minmax(0,1fr)] gap-5 p-5 sm:p-6"
           onSubmit={(e) => {
             e.preventDefault();
             void run('start');
           }}
         >
-          <label className="grid gap-1">
+          <label className="grid grid-cols-[minmax(0,1fr)] gap-1">
             <span className="text-sm font-semibold">Demo access key</span>
             <input
               type="password"
@@ -108,9 +108,9 @@ export function DemoPanel() {
               className="min-h-11 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--bg)] px-3"
             />
           </label>
-          <label className="grid gap-1">
+          <label className="grid grid-cols-[minmax(0,1fr)] gap-1">
             <span className="text-sm font-semibold">{status.data?.dataMode === 'replay' ? 'Historic night (ERA5 replay)' : 'Scenario'}</span>
-            <select value={source} onChange={(e) => setSource(e.target.value)} className="min-h-11 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--bg)] px-3" disabled={running}>
+            <select value={source} onChange={(e) => setSource(e.target.value)} className="min-h-11 w-full min-w-0 truncate rounded-[var(--radius)] border border-[var(--line)] bg-[var(--bg)] px-3" disabled={running}>
               {sources.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.id}: {s.label}
@@ -143,7 +143,7 @@ export function DemoPanel() {
         </form>
       )}
 
-      <section aria-labelledby="progress-heading" className="card grid gap-2 p-4" aria-live="polite">
+      <section aria-labelledby="progress-heading" className="card rise grid gap-3 p-5 sm:p-6" aria-live="polite">
         <h2 id="progress-heading" className="font-semibold">
           Progress
         </h2>
