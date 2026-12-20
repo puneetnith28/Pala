@@ -49,24 +49,6 @@ only from cited advisories, mainly ICAR-CRIDA and India Meteorological Departmen
 
 ---
 
-## Contents
-
-- [The problem](#the-problem)
-- [The idea](#the-idea)
-- [Try it now](#try-it-now)
-- [How it works](#how-it-works)
-- [Pala on AWS](#pala-on-aws)
-- [The Telegram bot](#the-telegram-bot)
-- [The hardware](#the-hardware)
-- [The evidence](#the-evidence)
-- [Run it locally (five commands)](#run-it-locally-five-commands)
-- [Checks](#checks)
-- [Documents](#documents)
-- [What comes next](#what-comes-next)
-- [Data attribution and licence](#data-attribution-and-licence)
-
----
-
 ## The problem
 
 <img src="docs/images/film/threat-grid-zoom.jpg" alt="One forecast grid cell holds many fields; Pala watches this field, tonight" width="100%">

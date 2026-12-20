@@ -7,24 +7,6 @@ sent. So the bar here is not only "does it work" but also "is it true, and is it
 This guide explains how to set up, what the project expects, and how to get a change merged.
 By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Contents
-
-- [Ways to contribute](#ways-to-contribute)
-- [Before you start](#before-you-start)
-- [Set up](#set-up)
-- [Where things live](#where-things-live)
-- [Everyday commands](#everyday-commands)
-- [The rules that matter most](#the-rules-that-matter-most)
-- [Writing code](#writing-code)
-- [Testing](#testing)
-- [Docs and evidence](#docs-and-evidence)
-- [Area guides](#area-guides)
-- [Security and secrets](#security-and-secrets)
-- [Commits](#commits)
-- [Pull requests](#pull-requests)
-- [Licence](#licence)
-- [Getting help](#getting-help)
-
 ## Ways to contribute
 
 You do not have to write TypeScript to help. Some of the most valuable contributions are not code.
