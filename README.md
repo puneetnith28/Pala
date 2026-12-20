@@ -498,6 +498,8 @@ The results are recorded in [docs/E2E.md](docs/E2E.md), [docs/FAILURES.md](docs/
 | Known issues and open items | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
 | Submission checklist | [SUBMISSION.md](docs/SUBMISSION.md) |
 | Testing with five people (protocol, no results yet) | [USER_TESTING.md](docs/USER_TESTING.md) |
+| How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Code of conduct | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
 ## What comes next
 
