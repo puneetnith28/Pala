@@ -60,7 +60,7 @@
     "hindi:sync": "tsx scripts/sync-hindi-review.ts"
   },
   "devDependencies": {
-    "@types/node": "22.20.8",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "tsx": "4.23.16",
