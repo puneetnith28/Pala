@@ -64,10 +64,48 @@ The bucket then held `audio/31c9fc879eac81370b28175756f89b71.mp3` (16,316 bytes)
 is MPEG layer III audio, 24 kHz mono, 48 kbps. This proves Polly synthesis and the S3 clip cache
 on the deployed stack. No alert has used them there yet.
 
+## A simulated night on the deployed stack (17:34 to 17:46 UTC)
+
+The deployed device keys held only `probe-01`. A new random key for `sim-farrukhabad` was added to
+`/pala/device-api-keys` (SecureString, version 2; `probe-01` unchanged), with the owner's approval.
+
+- **First run:** all 811 readings got 401, because warm containers still held the old key list.
+- **Restart:** a description-only update to `pala-prod-api` (no code, setting or mode change)
+  started fresh containers.
+- **Second run:** `npm run sim -- --scenario calm-clear-frost --speed 240 --start
+  2026-12-20T11:51:00Z --device sim-farrukhabad --url <API>/readings`. All 811 readings were
+  accepted (`{"202":811}`).
+
+What the deployed function then stored (all SIMULATED):
+
+| Items | Count |
+|---|---|
+| Readings | 811 |
+| Predictions | 30 (the latest: DANGER, predicted minimum −0.86 °C, model M3) |
+| Alerts | 5, every one `delivery: dry-run`, voice Kajal, real audio (not the placeholder) |
+
+| Alert time (UTC) | Kind | Severity | Predicted minimum |
+|---|---|---|---|
+| 15:30 | alert | WATCH | 3.73 °C |
+| 17:00 | update | WATCH | 2.51 °C |
+| 18:00 | escalation | DANGER | 1.82 °C |
+| 19:30 | update | DANGER | 0.53 °C |
+| 23:00 | update | DANGER | −0.53 °C |
+
+The S3 bucket then held five more clips, 100 to 134 KB each, one per alert. The dashboard proxy
+served the new prediction. No error lines in the function log; both alarms stayed OK. Nothing was
+sent to Telegram. These readings expire after 7 days; do not switch `field-1` to `DataMode=live`
+while they remain.
+
+## Alarm email (17:39 UTC)
+
+The stack was redeployed with `AlarmEmail` set to the owner's address and no other change. The
+change set added the SNS topic `AlarmTopic` and added it as the action of both alarms;
+UPDATE_COMPLETE at 17:39 UTC. One email subscription exists on the topic. Whether alarm emails
+arrive is not claimed here until the owner confirms the subscription email.
+
 ## Still unproven on the deployed stack
 
-- A reading posted to AWS, and so an alert made by the deployed function. The deployed device keys
-  hold only `probe-01`, so the simulated-night flow in DEPLOYMENT.md, which posts as
-  `sim-farrukhabad`, needs that device's key added to `/pala/device-api-keys` first.
+- A reading from the real probe (`DataMode=live`), and the scheduled runs.
 - A real Telegram send from AWS (dry run by design).
-- Alarm notifications (no email set).
+- An alarm notification email arriving.

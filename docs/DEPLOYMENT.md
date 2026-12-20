@@ -229,10 +229,12 @@ freezes between requests, so that path is **not expected to work on the deployed
 
 Posting readings works in a Lambda: each reading that crosses into a new 30-minute bucket of
 data time runs a prediction, and alerts follow. This was shown under `sam local`
-([evidence](evidence/aws/sam-full-product.md)), not yet on the live stack.
+([evidence](evidence/aws/sam-full-product.md)), and on the live stack on 20 December 2026
+([evidence](evidence/aws/stack-verification-2026-12-20.md#a-simulated-night-on-the-deployed-stack)).
 
 From a machine whose `.env` has the **deployed** device key for `sim-farrukhabad` in
-`DEVICE_API_KEYS` (the value in `/pala/device-api-keys`):
+`DEVICE_API_KEYS` (the value in `/pala/device-api-keys`). A new key added to that parameter only
+reaches warm Lambda containers after they restart, so readings are refused with 401 until then:
 
 ```bash
 # Tonight's scripted frost night (badged SIMULATED), from today's sunset (about 17:21 IST).

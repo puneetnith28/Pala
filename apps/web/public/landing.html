@@ -237,10 +237,10 @@
           <li class="tile"><span class="pill pill--live">Live</span><h3>Lambda</h3><p>One function runs the whole product. A prediction ran from the live forecast.</p></li>
           <li class="tile"><span class="pill pill--live">Live</span><h3>Dashboard</h3><p>A Lambda function URL. Its server adds the read key, which never reaches a browser.</p></li>
           <li class="tile"><span class="pill pill--live">Live</span><h3>Open-Meteo</h3><p>The forecast feeds model M3: GREEN, 8.45 °C, at 09:57 UTC on 20 Dec.</p></li>
-          <li class="tile"><span class="pill pill--dep">Deployed</span><h3>DynamoDB</h3><p>Single table, on-demand, TTL and point-in-time recovery. No reading posted yet.</p></li>
+          <li class="tile"><span class="pill pill--dep">Deployed</span><h3>DynamoDB</h3><p>Single table, on-demand, TTL and point-in-time recovery. Holds a simulated night; no sensor reading yet.</p></li>
           <li class="tile"><span class="pill pill--dep">Deployed</span><h3>S3</h3><p>Private, encrypted, TLS-only voice clips that expire after 30 days.</p></li>
-          <li class="tile"><span class="pill pill--dep">Tested on AWS</span><h3>Polly</h3><p>Kajal spoke real alerts from the local API. On AWS, the voice test saved a real clip to S3; no alert there yet.</p></li>
-          <li class="tile"><span class="pill pill--dep">Deployed</span><h3>CloudWatch</h3><p>Logs, two metrics and two alarms; a third arrives with the live probe. No alarm email yet. Both fired briefly while testing on 20 Dec.</p></li>
+          <li class="tile"><span class="pill pill--live">Live</span><h3>Polly</h3><p>Kajal voiced five alerts of a simulated night on AWS; the clips sit in S3.</p></li>
+          <li class="tile"><span class="pill pill--dep">Deployed</span><h3>CloudWatch</h3><p>Logs, two metrics and two alarms; a third arrives with the live probe. Both fired briefly while testing on 20 Dec, then an alarm email was added.</p></li>
           <li class="tile"><span class="pill pill--off">Off by design</span><h3>Scheduler</h3><p>Every 30 minutes, enabled only once a real probe posts.</p></li>
           <li class="tile"><span class="pill pill--off">Dry run</span><h3>Telegram</h3><p>Real sends tested from the local API. Off on AWS until live delivery is switched on.</p></li>
           <li class="tile"><span class="pill pill--blk">Blocked</span><h3>Bedrock</h3><p>Inference refused for the account. The cited Hindi template drafts every alert.</p></li>
