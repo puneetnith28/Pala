@@ -69,7 +69,7 @@ describe('telegram client', () => {
     expect(() => createTelegramClient({ token: 'not-a-token' })).toThrow(/bot token/);
   });
 
-  it('finds private chats that sent any message, newest last, and ignores groups and channel posts', () => {
+  it('finds private chats that sent any message, in first-seen order, and ignores groups and updates without a message', () => {
     expect(privateChatIds([
       { update_id: 1, message: { chat: { id: 42, type: 'private' }, text: 'hello' } },
       { update_id: 2, message: { chat: { id: -100123, type: 'supergroup' }, text: '/start' } },
@@ -109,5 +109,21 @@ describe('telegram client', () => {
     const tg = createTelegramClient({ token: TOKEN, fetch: f.fetch, ...noWait });
     await expect(waitForChatIds(tg, { polls: 2, timeoutSec: 1 })).resolves.toEqual([]);
     expect(f.calls).toHaveLength(2);
+  });
+
+  it('keeps waiting through a transient failure but stops at a permanent one', async () => {
+    const flaky = fakeFetch([
+      { status: 502, body: { ok: false, description: 'Bad Gateway' } },
+      { status: 200, body: { ok: true, result: [{ update_id: 1, message: { chat: { id: 42, type: 'private' }, text: 'hi' } }] } },
+    ]);
+    await expect(waitForChatIds(createTelegramClient({ token: TOKEN, fetch: flaky.fetch, ...noWait }), { polls: 3, timeoutSec: 1 })).resolves.toEqual(['42']);
+
+    const webhook = fakeFetch([{ status: 409, body: { ok: false, description: 'Conflict: can\'t use getUpdates method while webhook is active' } }]);
+    await expect(waitForChatIds(createTelegramClient({ token: TOKEN, fetch: webhook.fetch, ...noWait }), { polls: 3, timeoutSec: 1 })).rejects.toMatchObject({ status: 409 });
+    expect(webhook.calls).toHaveLength(1);
+
+    const down = fakeFetch([{ status: 503, body: { ok: false, description: 'Service Unavailable' } }]);
+    await expect(waitForChatIds(createTelegramClient({ token: TOKEN, fetch: down.fetch, ...noWait }), { polls: 2, timeoutSec: 1 })).rejects.toMatchObject({ status: 503 });
+    expect(down.calls).toHaveLength(2);
   });
 });

@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 import { loadConfig } from '@pala/core';
 import {
   createDryRunSender,
+  createPlaceholderSynthesizer,
   createSpeechSynthesizer,
   createTelegramClient,
   createTelegramSender,
@@ -36,8 +37,10 @@ function liveSender(): Sender {
 }
 
 async function sendVoice(sender: Sender, at: Date): Promise<void> {
-  const clip = await createSpeechSynthesizer({ region: loadConfig().pollyRegion }).synthesize(TEST_SPEECH_HI);
-  const voice = clip.placeholder ? 'PLACEHOLDER tone (no AWS credentials, not Polly output)' : `Amazon Polly ${clip.voice} (${clip.engine})`;
+  // A dry run stays offline: no Polly request, the placeholder clip stands in.
+  const synth = sender.mode === 'dry-run' ? createPlaceholderSynthesizer() : createSpeechSynthesizer({ region: loadConfig().pollyRegion });
+  const clip = await synth.synthesize(TEST_SPEECH_HI);
+  const voice = clip.placeholder ? 'PLACEHOLDER tone (not Polly output)' : `Amazon Polly ${clip.voice} (${clip.engine})`;
   const method = await sendTestVoice(sender, clip.audio, at);
   process.stdout.write(`Voice: ${voice}, ${clip.audio.byteLength} bytes, delivered as ${METHOD_NOTE[method] ?? method}.\n`);
 }

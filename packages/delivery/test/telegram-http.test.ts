@@ -39,8 +39,18 @@ describe('telegram client over HTTP', () => {
     expect(String((err as Error).message)).not.toContain(TOKEN);
   });
 
+  it('reports a network failure without the token in the error', async () => {
+    const tg = await fake();
+    await tg.close();
+    close = undefined;
+    const err = await tg.client.sendText('42', 'x').catch((e: unknown) => e);
+    expect(err).toMatchObject({ method: 'sendMessage', status: 0, retryable: true });
+    expect(String((err as Error).message)).not.toContain(TOKEN);
+    expect(String((err as Error).message)).not.toContain(TOKEN.split(':')[1]!);
+  });
+
   it('keeps a long poll open past the normal request deadline', async () => {
-    const server = await startFakeTelegram(() => ({ ...okReply([{ update_id: 1, message: { chat: { id: 42, type: 'private' }, text: 'hi' } }]), delayMs: 300 }));
+    const server = await startFakeTelegram(() => ({ ...okReply([{ update_id: 1, message: { chat: { id: 42, type: 'private' }, text: 'hi' } }]), delayMs: 600 }));
     close = server.close;
     const client = createTelegramClient({ token: TOKEN, baseUrl: server.url, minIntervalMs: 0, timeoutMs: 100 });
     await expect(waitForChatIds(client, { polls: 1, timeoutSec: 1 })).resolves.toEqual(['42']);

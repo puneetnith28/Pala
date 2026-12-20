@@ -26,7 +26,8 @@ async function main(): Promise<void> {
     strict: true,
   });
   const hours = Number(values.hours);
-  if (!Number.isFinite(hours) || hours < 0 || hours > 14) throw new Error('--hours must be between 0 and 14');
+  if (values.hours.trim() === '' || !Number.isFinite(hours) || hours < 0 || hours > 14) throw new Error('--hours must be between 0 and 14');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(values.evening)) throw new Error('--evening must be YYYY-MM-DD, one of the nights in docs/REPLAYS.md');
 
   const config = loadConfig();
   const snapshot = exampleSnapshot(values.evening, hours);

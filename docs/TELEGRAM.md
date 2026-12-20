@@ -48,6 +48,10 @@ TELEGRAM_CHAT_ID=<your chat id>
 
 `npm run doctor` then shows the chat id as `set`. The API refuses a chat id that is not a number.
 
+A brief network failure or Telegram server error only uses up one poll. If the bot has a webhook
+set, Telegram answers `getUpdates` with `409 Conflict` and the script stops: Pala does not use
+webhooks, so remove it with the Bot API's `deleteWebhook` method and run the script again.
+
 ## 3. Send a test message
 
 ```bash
@@ -57,7 +61,8 @@ npm run telegram:test -- --send    # delivers it to TELEGRAM_CHAT_ID
 
 The test message is labelled in Hindi and English as a test and "not a frost alert", with the
 time in IST. It goes through the same sender as real alerts. Without `--send` nothing leaves the
-machine, whatever `DELIVERY_MODE` says. If `--send` fails, the error names the Telegram method
+machine, whatever `DELIVERY_MODE` says, and `--voice` without `--send` uses the placeholder
+clip instead of calling Polly. If `--send` fails, the error names the Telegram method
 and status, for example `403` when the bot was blocked or never messaged.
 
 ## 4. Hear the Hindi voice note

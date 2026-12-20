@@ -135,12 +135,21 @@ export function privateChatIds(updates: readonly TelegramUpdate[]): string[] {
 
 /**
  * Long-polls up to `polls` times until a private chat has messaged the bot. Updates are not
- * acknowledged (no offset), so running it again shows the same chats.
+ * acknowledged (no offset), so running it again shows the same chats. A transient failure
+ * (network, 429, 5xx) uses up that poll and the wait goes on; a permanent one (bad token,
+ * webhook set) is thrown at once.
  */
 export async function waitForChatIds(tg: Pick<TelegramClient, 'getUpdates'>, opts: { polls: number; timeoutSec: number }): Promise<string[]> {
+  let lastError: TelegramError | undefined;
   for (let i = 0; i < opts.polls; i += 1) {
-    const ids = privateChatIds(await tg.getUpdates(undefined, opts.timeoutSec));
-    if (ids.length > 0) return ids;
+    try {
+      const ids = privateChatIds(await tg.getUpdates(undefined, opts.timeoutSec));
+      if (ids.length > 0) return ids;
+    } catch (err) {
+      if (!(err instanceof TelegramError) || !err.retryable) throw err;
+      lastError = err;
+    }
   }
+  if (lastError) throw lastError;
   return [];
 }
