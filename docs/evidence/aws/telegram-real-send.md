@@ -74,6 +74,43 @@ What this shows:
   all-clear, each as text plus a Polly voice note. The repeat take sent nothing. The server does
   not log Telegram message ids, so these three sends have stored statuses but no ids.
 
+## 4. An unintended run at about 10:25 IST
+
+This was not part of the planned verification. On 20 December 2026, at about 10:25 IST, the local
+API was started to check the demo commands (`demo:budget`, `demo:reset`, `demo:seed`). Live
+delivery was still set in `.env` (`DELIVERY_MODE=live`), so real sends went out. It ran on
+**simulated** data, in demo-safe mode with 3 real sends per hour.
+
+One simulated frost night was played. It sent three real notifications to the configured chat,
+each as text plus a voice note:
+
+```text
+  alert       WATCH   delivered
+  update      WATCH   dry-run
+  escalation  DANGER  delivered
+  update      DANGER  dry-run
+  update      DANGER  dry-run
+  all-clear   GREEN   delivered
+```
+
+The demo-safe limit kept the other three notifications as dry runs. The server log held 3
+`demo-safe: message kept as a dry run` lines, and no warnings or errors. The token was not in the
+log. `demo:budget` then showed `0 of 3 real sends left this hour`.
+
+**No message ids for this run.** By then the alert record kept Telegram's message ids. They were
+in the in-memory store of the local API only, and the following `demo:reset` cleared them before
+anyone recorded them. The server log does not include them. The Telegram Bot API cannot list
+messages a bot has already sent, so the ids cannot be recovered. None are given here.
+`DELIVERY_MODE` has since been set back to `dry-run`.
+
+## Summary of real sends on 20 December 2026
+
+| Batch | Time (IST) | What reached the chat | Message ids |
+|---|---|---|---|
+| Test message (section 2) | about 09:45 to 09:55 | Labelled test text and Polly voice note | text `4`, voice `5` (from the Bot API response) |
+| Demo-safe take 1 (section 3) | about 09:45 to 09:55 | Alert, escalation, all-clear (text and voice each) | Not recorded: the server did not store or log ids then |
+| Unintended run (section 4) | about 10:25 | Alert, escalation, all-clear (text and voice each) | Lost: held in memory only, cleared by `demo:reset` |
+
 ## Limits
 
 - **Simulated data.** The readings were simulated and badged SIMULATED; no field sensor was involved.
