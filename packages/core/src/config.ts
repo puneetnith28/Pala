@@ -38,6 +38,8 @@ const EnvSchema = z
     TELEGRAM_CHAT_ID: optionalString.pipe(z.string().regex(/^-?\d{1,20}$/, 'must be a numeric chat id').optional()),
     /** dry-run (default) logs messages instead of sending; live sends through Telegram. */
     DELIVERY_MODE: z.enum(['dry-run', 'live']).default('dry-run'),
+    /** Demo-safe mode: real sends allowed per hour while playing simulated or replayed nights. */
+    DEMO_LIVE_SENDS_PER_HOUR: z.coerce.number().int().min(0).max(20).default(3),
     DEVICE_API_KEYS: z.string().default(''),
     ADMIN_API_KEY: optionalString,
     SITE_ID: z.string().trim().min(1).default('farrukhabad'),
@@ -76,6 +78,8 @@ export interface Config {
   readonly telegramBotToken?: string;
   readonly telegramChatId?: string;
   readonly deliveryMode: 'dry-run' | 'live';
+  /** Demo-safe budget of real sends per hour on simulated or replayed data (0 sends none). */
+  readonly demoLiveSendsPerHour: number;
   /** Maps an API key to the single device it authenticates. */
   readonly deviceKeys: ReadonlyMap<string, string>;
   readonly adminApiKey?: string;
@@ -152,6 +156,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     telegramBotToken: e.TELEGRAM_BOT_TOKEN,
     telegramChatId: e.TELEGRAM_CHAT_ID,
     deliveryMode: e.DELIVERY_MODE,
+    demoLiveSendsPerHour: e.DEMO_LIVE_SENDS_PER_HOUR,
     deviceKeys: checkKeyStrength(parseDeviceKeys(e.DEVICE_API_KEYS), e.ADMIN_API_KEY, e.DATA_MODE),
     adminApiKey: e.ADMIN_API_KEY,
     siteId: e.SITE_ID,

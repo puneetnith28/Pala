@@ -9,6 +9,7 @@ import { createLogger, findSite, loadConfig, parseSites, thresholdsFor } from '@
 import { createAudioCache, createDeadLetterLog, createDryRunSender, createSpeechSynthesizer, createTelegramClient, createTelegramSender } from '@pala/delivery';
 import { createMemoryTraceStore } from './services/agent-trace';
 import { createExpressApp } from './http/express-adapter';
+import { demoSendGuardFor } from './delivery-setup';
 import { createMemoryRepo, createRepo } from './repo';
 import { loadPredictionSetup } from './prediction-setup';
 import { createLocalRuntime } from './runtime';
@@ -31,7 +32,8 @@ const sender =
     ? createTelegramSender(createTelegramClient({ token: config.telegramBotToken }), config.telegramChatId)
     : createDryRunSender();
 const synth = createSpeechSynthesizer({ region: config.pollyRegion });
-log.info('delivery configured', { deliveryMode: sender.mode, llmProvider: config.llmProvider });
+const demoSendGuard = demoSendGuardFor(config);
+log.info('delivery configured', { deliveryMode: sender.mode, llmProvider: config.llmProvider, demoSafe: demoSendGuard ? `${config.demoLiveSendsPerHour} real sends per hour` : 'off' });
 
 // The demo controller may only reset the in-memory store, never a DynamoDB table.
 const memoryRepo = config.repo === 'memory' ? createMemoryRepo() : undefined;
@@ -52,6 +54,7 @@ const runtime = createLocalRuntime({
     cache: createAudioCache('var/audio'),
     deadLetter: createDeadLetterLog('var/dead-letter.ndjson'),
     traceStore: createMemoryTraceStore(),
+    demoSendGuard,
   },
   demo: {
     site: { lat: site.lat, lon: site.lon },

@@ -1,10 +1,13 @@
 /**
  * Checks Telegram delivery end to end with one labelled test message.
  *   npm run telegram:test                     dry run: prints the message, sends nothing
- *   npm run telegram:test -- --send           sends it to TELEGRAM_CHAT_ID from .env
- *   npm run telegram:test -- --send --voice   also sends a test voice note and reports whether
+ *   DELIVERY_MODE=live npm run telegram:test -- --send
+ *                                             sends it to TELEGRAM_CHAT_ID from .env
+ *   DELIVERY_MODE=live npm run telegram:test -- --send --voice
+ *                                             also sends a test voice note and reports whether
  *                                             Telegram took it as MP3, OGG/Opus or a plain audio file
- * The token and chat id are never printed.
+ * A real send needs both --send and DELIVERY_MODE=live (in the shell or .env): dry run is the
+ * default. Only the message ids from the Bot API are printed, never the token or chat id.
  */
 import { parseArgs } from 'node:util';
 import { loadConfig } from '@pala/core';
@@ -14,6 +17,7 @@ import {
   createSpeechSynthesizer,
   createTelegramClient,
   createTelegramSender,
+  type TelegramClient,
   sendTestMessage,
   sendTestVoice,
   type Sender,
@@ -28,12 +32,31 @@ const METHOD_NOTE: Record<string, string> = {
   'dry-run': 'dry run, nothing sent',
 };
 
+/** Message ids the Bot API returned, in send order (no other part of the response is kept). */
+const sent: { method: string; messageId: number | undefined }[] = [];
+
+function recording(client: TelegramClient): TelegramClient {
+  const note = (method: string) => (result: unknown) => {
+    sent.push({ method, messageId: (result as { message_id?: number } | undefined)?.message_id });
+    return result;
+  };
+  return {
+    ...client,
+    sendText: (chatId, text) => client.sendText(chatId, text).then(note('sendMessage')),
+    sendVoice: (chatId, audio, mime, caption) => client.sendVoice(chatId, audio, mime, caption).then(note('sendVoice')),
+    sendAudio: (chatId, audio, caption) => client.sendAudio(chatId, audio, caption).then(note('sendAudio')),
+  };
+}
+
 function liveSender(): Sender {
   const config = loadConfig();
+  if (config.deliveryMode !== 'live') {
+    throw new Error('Real sends are opt-in: set DELIVERY_MODE=live (in the shell or .env) as well as passing --send');
+  }
   if (!config.telegramBotToken || !config.telegramChatId) {
     throw new Error('--send needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env (see docs/TELEGRAM.md)');
   }
-  return createTelegramSender(createTelegramClient({ token: config.telegramBotToken }), config.telegramChatId);
+  return createTelegramSender(recording(createTelegramClient({ token: config.telegramBotToken })), config.telegramChatId);
 }
 
 async function sendVoice(sender: Sender, at: Date): Promise<void> {
@@ -56,6 +79,7 @@ async function main(): Promise<void> {
     process.stdout.write('Sent. Check your phone for the Pala test message.\n');
   }
   if (values.voice) await sendVoice(sender, at);
+  for (const s of sent) process.stdout.write(`Bot API ok: ${s.method} message_id=${s.messageId ?? 'missing'}\n`);
 }
 
 main().catch((err: unknown) => {

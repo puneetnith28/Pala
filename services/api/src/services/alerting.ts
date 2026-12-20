@@ -6,7 +6,7 @@ import {
   createAlertDrafter,
 } from '@pala/agent';
 import { type Alert, type CropThreshold, type DataMode, type Logger, type Prediction, dataModeBadge, deviceHealth, istDate } from '@pala/core';
-import { type AudioCache, type ChannelStatus, type DeadLetterLog, type MessageKind, type RetryOptions, type Sender, type SpeechSynthesizer, decideNotification, deliverOnce, overallStatus } from '@pala/delivery';
+import { type AudioCache, type ChannelStatus, type DeadLetterLog, type DemoSendGuard, type MessageKind, type RetryOptions, type Sender, type SpeechSynthesizer, createDryRunSender, decideNotification, deliverOnce, overallStatus } from '@pala/delivery';
 import type { Repo } from '../repo/repo';
 import type { TraceStore } from './agent-trace';
 
@@ -33,6 +33,18 @@ export interface AlertingDeps {
   now: () => Date;
   deadLetter?: DeadLetterLog;
   retry?: RetryOptions;
+  /** Demo-safe mode for live delivery on simulated or replayed data; ignored for a live sensor. */
+  demoSendGuard?: DemoSendGuard;
+}
+
+/** The guard only ever applies to demo data; a live sensor's alerts always use the real sender. */
+const demoGuardActive = (deps: AlertingDeps) => deps.dataMode !== 'live' && deps.sender.mode === 'live' && deps.demoSendGuard !== undefined;
+
+/** The live sender, unless demo-safe mode keeps this message as a dry run. */
+function senderFor(deps: AlertingDeps, kind: MessageKind): Sender {
+  if (!demoGuardActive(deps) || deps.demoSendGuard!.take(kind)) return deps.sender;
+  deps.log.info('demo-safe: message kept as a dry run', { fieldId: deps.field.fieldId, kind, remainingThisHour: deps.demoSendGuard!.remaining() });
+  return createDryRunSender();
 }
 
 /**
@@ -125,7 +137,7 @@ async function sendAndRecord(
     uncertaintyNoteEn: undefined as string | undefined,
   };
   const cited = deps.table.filter((a) => draft.advisoryIds.includes(a.id));
-  const result = await deliverOnce({ message: { ...draft, sources: cited.map(sourceLine) }, sender: deps.sender, synth: deps.synth, cache: deps.cache, retry: deps.retry });
+  const result = await deliverOnce({ message: { ...draft, sources: cited.map(sourceLine) }, sender: senderFor(deps, decision.kind), synth: deps.synth, cache: deps.cache, retry: deps.retry });
 
   const alert: Alert = {
     fieldId: deps.field.fieldId,
@@ -190,6 +202,8 @@ function newestPerNight(history: readonly Alert[]): Alert[] {
  * de-escalation or all-clear replaced is never delivered late.
  */
 export async function recoverFailedDeliveries(deps: AlertingDeps, nowTs: string): Promise<number> {
+  // Demo messages are never re-sent: a failed demo send must not turn into repeated messages.
+  if (demoGuardActive(deps)) return 0;
   const pending = newestPerNight(await deps.repo.listAlerts(deps.field.fieldId, 20)).filter(
     (a) =>
       (a.delivery === 'failed' || a.delivery === 'partial') &&
