@@ -8,6 +8,8 @@ paths left out. A service that has no file here has not run for real yet.
 | 2026-12-20 | Amazon Polly (Kajal, neural, us-east-1) | [polly-speech-sample.md](polly-speech-sample.md), clip [polly-kajal-watch-2017-01-11.mp3](polly-kajal-watch-2017-01-11.mp3) | A real Hindi voice note for a replayed WATCH night, and Polly audio on every alert of a simulated night served to the dashboard. Telegram was a dry run |
 | 2026-12-20 | Telegram Bot API, with Amazon Polly voice notes | [telegram-real-send.md](telegram-real-send.md) | Verified with a real message: a test text and Polly voice note (Bot API ok, message ids 4 and 5), and real alerts through the policy in demo-safe mode on a simulated night |
 
+| 2026-12-20 | The deployed stack, every service, read-only from inside the account | [stack-verification-2026-12-20.md](stack-verification-2026-12-20.md) | Each AWS claim on the landing page checked against the account. All held except CloudWatch: 2 alarms (not 3), no SNS topic, and both alarms fired briefly during testing. No reading, Polly call or Telegram send on AWS yet |
+
 ## Attempted, did not run
 
 | Date | Service | Record | What it shows |
