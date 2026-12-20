@@ -85,8 +85,8 @@ how each part maps to AWS.
 
 | Part | AWS service | Status |
 |---|---|---|
-| API | API Gateway + Lambda (`template.yaml`) | Runs under `sam local`; deployment planned |
-| Storage | DynamoDB single table | Tested against DynamoDB Local; table planned |
+| API | API Gateway + Lambda (`template.yaml`) | Verified locally on 20 Dec 2026 with `sam local start-api` and DynamoDB Local (`npm run aws:local`, [evidence](docs/evidence/aws/sam-local-stack.md)); deployment planned |
+| Storage | DynamoDB single table | Tested against DynamoDB Local, including data written through the emulated Lambda; AWS table planned |
 | Schedule | EventBridge Scheduler | Planned |
 | Alert drafting | Amazon Bedrock via the Strands Agents SDK | Code written and tested offline; not run live |
 | Hindi voice | Amazon Polly (neural Kajal) | **Ran for real** on 20 Dec 2026, from the local API with AWS credentials ([evidence](docs/evidence/aws/polly-speech-sample.md)); not deployed |

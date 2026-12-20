@@ -344,7 +344,7 @@ writeFileSync(
     '| [METRICS.md](METRICS.md) | Metric definitions, fixed before results |',
     '| [SPLIT.md](SPLIT.md) | Time split and automated leakage audit |',
     '| [drills.md](drills.md) | Failure-mode drills for the prediction engine, each an automated test |',
-    '| [aws/](aws/README.md) | Real runs: Amazon Polly, and Telegram with Polly voice notes, with credentials and ids left out |',
+    '| [aws/](aws/README.md) | Real runs: Amazon Polly, and Telegram with Polly voice notes, with credentials and ids left out; plus the local SAM + DynamoDB Local stack |',
     '| [agent-evals.md](agent-evals.md) | Agent evaluation results (`npm run agent:evals`) |',
     '| [charts/mae-by-hour.svg](charts/mae-by-hour.svg) | Error vs hours after sunset |',
     '| [charts/band-coverage.svg](charts/band-coverage.svg) | Band coverage vs hours after sunset |',

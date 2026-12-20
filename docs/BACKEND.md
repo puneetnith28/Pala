@@ -110,16 +110,23 @@ docker run -d --rm --name pala-dynamodb-local --network pala-net -p 8000:8000 \
 AWS_ENDPOINT_URL=http://localhost:8000 npm run db:create-table
 REPO=ddb AWS_ENDPOINT_URL=http://localhost:8000 DEVICE_API_KEYS=sim-farrukhabad:dev-key npm run dev
 
-# 3. Optional: API Gateway + Lambda emulation with AWS SAM CLI (needs Docker)
-npm run build:lambda
-echo '{"ApiFn":{"DEVICE_API_KEYS":"sim-farrukhabad:dev-key","AWS_ENDPOINT_URL":"http://pala-dynamodb-local:8000"}}' > /tmp/sam-env.json
-sam local start-api --port 3002 --docker-network pala-net --env-vars /tmp/sam-env.json
+# 3. Optional: the whole local AWS stack, API Gateway + Lambda (SAM CLI) on DynamoDB Local
+npm run aws:local                      # DynamoDB Local + table + build + sam local start-api on :3002
+npm run aws:local:smoke -- --restart   # another terminal: routes, persistence, restart check
+npm run aws:local:down                 # stop DynamoDB Local; keeps the data (-- --purge deletes it)
 ```
 
-Verified on 19 December 2026 with SAM CLI 1.175.0 and the `nodejs22.x` runtime image:
-through `sam local start-api`, POST /readings returned 202, then 200 for the duplicate and 401
-for a wrong key, and the readings and health queries returned the stored data from DynamoDB
-Local. `sam validate --lint` passes.
+`aws:local` needs Docker running and AWS SAM CLI. It uses the dummy credentials `local` for every
+AWS client, so no AWS account is touched. DynamoDB Local keeps its data on the Docker volume
+`pala-ddb-local`. The smoke test posts six hours of a SIMULATED night through the Lambda, runs
+the prediction + alert cycle in-process against the same table (the template has no scheduled
+prediction function yet), and reads everything back through `GET /readings/latest`,
+`/predictions/latest` and `/alerts` and straight from the table.
+
+Verified on 20 December 2026 with SAM CLI 1.175.0, the `nodejs22.x` runtime image and DynamoDB
+Local: `sam validate --lint` and `sam build` pass, every check of the smoke test passes, and the
+data survives a restart and a removal of the DynamoDB Local container
+([evidence](evidence/aws/sam-local-stack.md)). Nothing is deployed.
 
 Notes:
 - `sam local` runs the HTTP layer on Flask, which keeps header names in mixed case. The router

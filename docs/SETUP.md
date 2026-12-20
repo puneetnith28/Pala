@@ -11,6 +11,7 @@ Run `npm run doctor` at any time. It reports what is present without printing se
 | Tool | Used for | Fallback when missing |
 |---|---|---|
 | Docker | DynamoDB Local, `sam local` | In-memory repository and Express dev server |
+| AWS SAM CLI | `npm run aws:local` (Lambda + API Gateway emulation on DynamoDB Local) | Express dev server (`npm run dev`) |
 | ffmpeg | Converting voice notes to OGG/Opus | Send the MP3 as audio instead of a voice note |
 
 ## Accounts and credentials
