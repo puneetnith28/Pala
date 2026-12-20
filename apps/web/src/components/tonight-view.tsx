@@ -43,7 +43,7 @@ export function TonightView() {
   if (state.mode === 'waiting') return <WaitingPanel offerDemo={status.data !== undefined && status.data.badge !== 'LIVE SENSOR'} />;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <StateBanners banners={state.banners} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
       <div className="grid gap-4">
@@ -61,14 +61,18 @@ export function TonightView() {
         )}
       </div>
       <div className="grid gap-4">
-        <section aria-labelledby="latest-heading" className="card flex flex-wrap items-baseline gap-x-3 px-4 py-3">
-          <h2 id="latest-heading" className="text-sm font-semibold text-[var(--muted)]" lang={lang}>
+        <section aria-labelledby="latest-heading" className="card rise flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4">
+          <span aria-hidden className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--frost)] opacity-50" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--frost)]" />
+          </span>
+          <h2 id="latest-heading" className="eyebrow font-sans" lang={lang}>
             {tr('age.lastReading')}
           </h2>
           {latest ? (
-            <p className="text-2xl font-bold tabular">
+            <p className="font-[family-name:var(--font-display)] text-3xl font-medium tabular">
               {latest.tempC.toFixed(1)} °C{' '}
-              <span className="text-sm font-normal text-[var(--muted)]">
+              <span className="font-sans text-sm font-normal text-[var(--muted)]">
                 {istClock(latest.ts)} · {ageLabel(minutesBetween(latest.receivedAt, now), lang)}
               </span>
             </p>

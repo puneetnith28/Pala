@@ -44,7 +44,7 @@ export function useLang(): LangState {
 export function LangToggle() {
   const { lang, setLang } = useLang();
   return (
-    <div role="group" aria-label="Language / भाषा" className="flex rounded-[var(--radius)] border border-[var(--line)] p-0.5">
+    <div role="group" aria-label="Language / भाषा" className="flex rounded-full border border-[var(--line)] bg-[var(--surface)]/70 p-1">
       {(['hi', 'en'] as const).map((l) => (
         <button
           key={l}
@@ -52,7 +52,7 @@ export function LangToggle() {
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
           lang={l}
-          className={`min-h-11 min-w-11 rounded-[calc(var(--radius)-2px)] px-3 text-sm font-semibold transition-colors ${
+          className={`min-h-11 min-w-11 rounded-full px-3.5 text-sm font-semibold transition-colors duration-300 ${
             lang === l ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'
           }`}
         >

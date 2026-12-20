@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pala · पाला: a field-level frost alert for potato farmers</title>
+  <meta name="description" content="Pala reads one potato field's evening cooling curve, estimates tonight's minimum hours before dawn, and warns the farmer in Hindi by text and voice on Telegram. Live on AWS in simulated mode.">
+  <meta name="theme-color" content="#0A0E17">
+  <meta property="og:title" content="Pala · पाला: frost alerts for potato farmers">
+  <meta property="og:description" content="One cold night. One field. One warning, in Hindi.">
+  <meta property="og:image" content="assets/img/hero-cold-open.jpg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@300,400,500,600,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script type="module" src="assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Navigation: full bar at the top, collapses into a centred pill once the page scrolls. -->
+  <header class="nav" data-nav>
+    <a class="logo" href="#top" aria-label="Pala, back to top">
+      <span class="logo__word">Pala</span><span class="logo__dot" aria-hidden="true"></span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#night">One night</a>
+      <a href="#aws">AWS</a>
+      <a href="#telegram">Telegram</a>
+      <a href="#probe">Probe</a>
+    </nav>
+    <a class="btn btn--amber nav__cta" href="/tonight">
+      Live dashboard <span class="btn__arrow" aria-hidden="true">→</span>
+    </a>
+    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
+      Menu <span class="nav__burger" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </header>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+    <button class="menu__close" type="button" data-menu-close>Close <span aria-hidden="true">×</span></button>
+    <ol class="menu__list">
+      <li><a href="#how" data-menu-link><span>01</span>How it works</a></li>
+      <li><a href="#night" data-menu-link><span>02</span>One night</a></li>
+      <li><a href="#aws" data-menu-link><span>03</span>Live on AWS</a></li>
+      <li><a href="#telegram" data-menu-link><span>04</span>Telegram</a></li>
+      <li><a href="#probe" data-menu-link><span>05</span>The probe</a></li>
+      <li><a href="#faq" data-menu-link><span>06</span>Questions</a></li>
+    </ol>
+    <div class="menu__foot">
+      <a class="btn btn--amber" href="/tonight">Live dashboard <span class="btn__arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="https://t.me/ThreeAMAlertDemoBot" target="_blank" rel="noopener">Telegram bot <span class="btn__arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- Hero: a sticky scene. The card inside the headline grows to fill the screen as you scroll. -->
+    <section class="hero" id="top" data-hero aria-label="Pala">
+      <div class="hero__scene">
+        <div class="hero__title">
+          <p class="hero__kicker" data-split>The frost alert where</p>
+          <h1 class="hero__h1">
+            <span class="hero__row">
+              <span class="hero__word" data-hero-left>Field</span>
+              <span class="hero__slot" aria-hidden="true">
+                <span class="plate plate--frost"><svg viewBox="0 0 100 100"><use href="#s-flake"/></svg></span>
+                <span class="plate plate--amber"><svg viewBox="0 0 100 100"><use href="#s-star"/></svg></span>
+                <span class="plate plate--leaf"><svg viewBox="0 0 100 100"><use href="#s-clover"/></svg></span>
+                <span class="plate plate--lav"><svg viewBox="0 0 100 100"><use href="#s-seal"/></svg></span>
+                <span class="hero__card" data-hero-card>
+                  <img src="assets/img/hero-cold-open.jpg" alt="" class="is-on">
+                  <img src="assets/img/threat-grid-zoom.jpg" alt="">
+                  <img src="assets/img/night-simulated.jpg" alt="">
+                  <img src="assets/img/telegram-bot.jpg" alt="">
+                  <span class="hero__card-cap" data-hero-cap>One cold night. One field. <em>One warning.</em></span>
+                </span>
+              </span>
+              <span class="hero__word" data-hero-right>meets</span>
+            </span>
+            <span class="hero__row hero__row--serif">forecast<span class="star" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#s-star"/></svg></span></span>
+          </h1>
+          <p class="hero__hi" lang="hi">आलू के खेत के लिए पाले की चेतावनी</p>
+        </div>
+        <ul class="ticker" aria-label="At a glance">
+          <li>Farrukhabad, UP <b data-clock>--:--</b> IST</li>
+          <li>Watch <span class="hi-t" lang="hi">सतर्क</span> <b>≤ 4 °C</b></li>
+          <li>Danger <span class="hi-t" lang="hi">खतरा</span> <b>≤ 2 °C</b></li>
+          <li>Data <b>Simulated</b></li>
+          <li>AWS <b>us-east-1</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Belief + numbers: a paper sheet that slides over the hero. -->
+    <section class="sec paper sheet" aria-labelledby="believe-h">
+      <div class="wrap">
+        <p class="hi-k" lang="hi" data-reveal>जाँच के नतीजे</p>
+        <h2 class="h2" id="believe-h" data-split>We believe a warning should arrive <em class="serif">before</em> the frost<span class="dot" aria-hidden="true">.</span></h2>
+        <div class="believe">
+          <div class="believe__txt" data-reveal>
+            <p class="lead">District forecasts cover a whole grid cell and are issued a day earlier. A light irrigation, or smoke around the field, needs a few hours of warning for <em>this</em> field.</p>
+            <p>Pala reads the field's own cooling curve from sunset, firms up tonight's minimum as the night goes on, and warns the farmer in Hindi. Every action it suggests is cited from ICAR-CRIDA and IMD advisories.</p>
+            <a class="lnk" href="#how">How it works <span aria-hidden="true">→</span></a>
+          </div>
+          <dl class="stats" data-reveal>
+            <div class="stat"><dt><span class="stat__n" data-count="0.57" data-decimals="2">0.57</span><span class="stat__u">°C</span></dt><dd>Average error 12 h after sunset, down from 1.16 °C at sunset</dd></div>
+            <div class="stat"><dt><span class="stat__p">−</span><span class="stat__n" data-count="61">61</span><span class="stat__u">%</span></dt><dd>Lower error than a forecast issued a day earlier, by night's end (−20% at sunset)</dd></div>
+            <div class="stat"><dt><span class="stat__n" data-count="250">250</span></dt><dd>Held-out nights in the backtest against ERA5 reanalysis</dd></div>
+            <div class="stat"><dt><span class="stat__n" data-count="690">690</span></dt><dd>Automated tests pass, plus an offline end-to-end chain</dd></div>
+          </dl>
+        </div>
+        <p class="fine" data-reveal>No field sensor has been tested yet, and no held-out night reached frost. The thresholds are unverified placeholders awaiting agronomist review.</p>
+      </div>
+    </section>
+
+    <!-- How it works: an accordion paired with a media card. -->
+    <section class="sec" id="how" aria-labelledby="how-h">
+      <div class="wrap">
+        <p class="hi-k" lang="hi" data-reveal>अनुमान कैसे बना</p>
+        <h2 class="h2" id="how-h" data-split>How Pala <em class="serif">works</em><span class="dot" aria-hidden="true">.</span></h2>
+        <div class="how" data-how>
+          <div class="acc" data-acc>
+            <div class="acc__item is-open" data-acc-item data-img="assets/img/probe-design.jpg" data-cap="The probe design" data-tag="Firmware v1">
+              <h3><button type="button" aria-expanded="true"><span class="acc__ico ico--leaf"><svg viewBox="0 0 100 100"><use href="#s-clover"/></svg></span>Reads the field<span class="acc__pm" aria-hidden="true"></span></button></h3>
+              <div class="acc__body">
+                <p class="acc__list">A reading every 60 s <i>/</i> UTC time from NTP <i>/</i> Six hours buffered <i>/</i> Resent in order</p>
+                <a class="acc__lnk" href="#probe">An ESP32 and a waterproof DS18B20 in a white-plate shield <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <div class="acc__item" data-acc-item data-img="assets/img/night-simulated.jpg" data-cap="A scripted frost night" data-tag="Simulated">
+              <h3><button type="button" aria-expanded="false"><span class="acc__ico ico--frost"><svg viewBox="0 0 100 100"><use href="#s-flake"/></svg></span>Estimates tonight<span class="acc__pm" aria-hidden="true"></span></button></h3>
+              <div class="acc__body">
+                <p class="acc__list">Cooling-curve fit <i>/</i> Regression <i>/</i> Open-Meteo forecast <i>/</i> An honest range</p>
+                <a class="acc__lnk" href="#night">A level counts only after two runs agree <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <div class="acc__item" data-acc-item data-img="assets/img/telegram-bot.jpg" data-cap="The warning on Telegram" data-tag="Hindi">
+              <h3><button type="button" aria-expanded="false"><span class="acc__ico ico--amber"><svg viewBox="0 0 100 100"><use href="#s-star"/></svg></span>Warns in Hindi<span class="acc__pm" aria-hidden="true"></span></button></h3>
+              <div class="acc__body">
+                <p class="acc__list">Telegram text <i>/</i> Polly voice note <i>/</i> Cited advice only <i>/</i> Never a repeat</p>
+                <a class="acc__lnk" href="#telegram">Built only from ICAR-CRIDA and IMD advisories <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <div class="acc__item" data-acc-item data-img="assets/img/aws-architecture.svg" data-cap="Pala on AWS" data-tag="us-east-1" data-contain>
+              <h3><button type="button" aria-expanded="false"><span class="acc__ico ico--lav"><svg viewBox="0 0 100 100"><use href="#s-seal"/></svg></span>Runs on AWS<span class="acc__pm" aria-hidden="true"></span></button></h3>
+              <div class="acc__body">
+                <p class="acc__list">API Gateway <i>/</i> Lambda <i>/</i> DynamoDB <i>/</i> S3 <i>/</i> Polly <i>/</i> CloudWatch</p>
+                <a class="acc__lnk" href="#aws">One SAM template, deployed 20 Dec 2026 <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </div>
+          <figure class="media" data-cursor="View">
+            <div class="media__frame"><img src="assets/img/probe-design.jpg" alt="" data-media-img></div>
+            <figcaption class="media__cap"><span class="label" data-media-tag>Firmware v1</span><span data-media-cap>The probe design</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- One night: a pinned track that scrolls sideways. -->
+    <section class="sec track" id="night" data-track aria-labelledby="night-h">
+      <div class="track__pin">
+        <div class="track__rail" data-track-rail>
+          <header class="track__intro">
+            <p class="hi-k" lang="hi">आज रात</p>
+            <h2 class="h2" id="night-h">One night, five kinds of <em class="serif">message</em><span class="dot" aria-hidden="true">.</span></h2>
+            <p>Pala's notification policy decides what to send, and when. It sends worse news only, and never the same message twice.</p>
+            <p class="label">An illustrative sequence, not a recorded night</p>
+          </header>
+          <article class="card card--stat">
+            <h3>1 · Alert</h3><span class="chip chip--amber">WATCH</span>
+            <p class="card__big"><span class="card__x">≤</span>4<small>°C</small></p>
+            <p class="card__hi">the predicted minimum, confirmed over two runs</p>
+            <p>So one noisy reading cannot wake a farmer at 2 a.m.</p>
+          </article>
+          <article class="card card--img" data-cursor="View">
+            <div class="card__frame"><img src="assets/img/night-simulated.jpg" alt="Chart of a scripted frost night: WATCH at 22:00, DANGER at 00:00" loading="lazy"></div>
+            <p class="label"><span class="chip chip--line">Simulated</span> A scripted frost night</p>
+            <h3>WATCH at 22:00, DANGER at 00:00</h3>
+            <p>The dashboard and the alerts badge every simulated reading as SIMULATED.</p>
+          </article>
+          <article class="card card--stat">
+            <h3>2 · Escalation</h3><span class="chip chip--red">DANGER</span>
+            <p class="card__big">at once</p>
+            <p class="card__hi">from WATCH to DANGER</p>
+            <p>Sent immediately, even inside the 45-minute cooldown.</p>
+          </article>
+          <article class="card card--stat">
+            <h3>3 · Update</h3><span class="chip chip--red">Worse news</span>
+            <p class="card__big"><span class="card__x">≥</span>1<small>°C</small></p>
+            <p class="card__hi">colder than the coldest already announced</p>
+            <p>And at least 45 minutes after the last message.</p>
+          </article>
+          <article class="card card--img" data-cursor="View">
+            <div class="card__frame"><img src="assets/img/telegram-bot.jpg" alt="A Hindi WATCH message and a voice note in a Telegram chat" loading="lazy"></div>
+            <p class="label"><span class="chip chip--tg">Telegram</span> Text plus voice</p>
+            <h3>Every message is Hindi text and a voice note</h3>
+            <p>Spoken by Amazon Polly (Kajal), cached by a hash of the text.</p>
+          </article>
+          <article class="card card--stat">
+            <h3>4 · De-escalation</h3><span class="chip chip--amber">WATCH</span>
+            <p class="card__big">0.5<small>°C</small></p>
+            <p class="card__hi">margin before a level drops</p>
+            <p>A lower level must be confirmed, so the warning does not flicker.</p>
+          </article>
+          <article class="card card--stat">
+            <h3>5 · All-clear</h3><span class="chip chip--leaf">GREEN</span>
+            <p class="card__big">sunrise</p>
+            <p class="card__hi">one all-clear, only if a warning went out</p>
+            <p>The night ends with one message, not silence.</p>
+          </article>
+          <article class="card card--stat card--proof">
+            <h3>Delivered for real</h3><span class="chip chip--leaf">20 Dec 2026</span>
+            <p class="card__big"><span class="card__x">×</span>3</p>
+            <p class="card__hi">alert, escalation and all-clear reached the phone</p>
+            <p>From a local run on simulated data, in demo-safe mode. On AWS, delivery is still a dry run.</p>
+          </article>
+        </div>
+        <div class="track__bar" aria-hidden="true"><span data-track-bar></span></div>
+      </div>
+    </section>
+
+    <!-- Live on AWS: honest status tiles. -->
+    <section class="sec paper" id="aws" aria-labelledby="aws-h">
+      <div class="wrap">
+        <div class="head">
+          <h2 class="h2" id="aws-h" data-split>Live on AWS, <em class="serif">honestly</em><span class="dot" aria-hidden="true">.</span></h2>
+          <p data-reveal>One SAM template, deployed to us-east-1 on 20 December 2026. It runs in simulated mode, the template's safe default. Each tile says what has really happened.</p>
+        </div>
+        <ul class="tiles" data-reveal>
+          <li class="tile"><span class="pill pill--live">Live</span><h3>API Gateway</h3><p>HTTP API, throttled at burst 20, 10 req/s. <code>/health</code> answers; every read needs a key.</p></li>
+          <li class="tile"><span class="pill pill--live">Live</span><h3>Lambda</h3><p>One function runs the whole product. A prediction ran from the live forecast.</p></li>
+          <li class="tile"><span class="pill pill--live">Live</span><h3>Dashboard</h3><p>A Lambda function URL. Its server adds the read key, which never reaches a browser.</p></li>
+          <li class="tile"><span class="pill pill--live">Live</span><h3>Open-Meteo</h3><p>The forecast feeds model M3: GREEN, 8.45 °C, at 09:57 UTC on 20 Dec.</p></li>
+          <li class="tile"><span class="pill pill--dep">Deployed</span><h3>DynamoDB</h3><p>Single table, on-demand, TTL and point-in-time recovery. No reading posted yet.</p></li>
+          <li class="tile"><span class="pill pill--dep">Deployed</span><h3>S3</h3><p>Private, encrypted, TLS-only voice clips that expire after 30 days.</p></li>
+          <li class="tile"><span class="pill pill--dep">Ran locally</span><h3>Polly</h3><p>Neural voice Kajal spoke real alerts from the local API. Not yet on AWS.</p></li>
+          <li class="tile"><span class="pill pill--dep">Deployed</span><h3>CloudWatch</h3><p>Logs, two metrics and three alarms to SNS. No alarm has fired.</p></li>
+          <li class="tile"><span class="pill pill--off">Off by design</span><h3>Scheduler</h3><p>Every 30 minutes, enabled only once a real probe posts.</p></li>
+          <li class="tile"><span class="pill pill--off">Dry run</span><h3>Telegram</h3><p>Real sends tested from the local API. Off on AWS until live delivery is switched on.</p></li>
+          <li class="tile"><span class="pill pill--blk">Blocked</span><h3>Bedrock</h3><p>Inference refused for the account. The cited Hindi template drafts every alert.</p></li>
+          <li class="tile tile--cost"><p class="tile__big">≈ $2.50</p><p>a month for the backend, for one field</p></li>
+        </ul>
+        <figure class="diagram" data-reveal data-cursor="Zoom">
+          <img src="assets/img/aws-architecture.svg" alt="Pala's AWS architecture, with the honest status of every service" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <!-- Tonight, hour by hour: columns with a live "now" marker. -->
+    <section class="sec" aria-labelledby="hours-h">
+      <div class="wrap">
+        <div class="head">
+          <p class="hi-k" lang="hi" data-reveal>सूर्यास्त · सूर्योदय</p>
+          <h2 class="h2" id="hours-h" data-split>In <em class="serif">your</em> field, on <em class="serif">its</em> time<span class="dot" aria-hidden="true">.</span></h2>
+          <p data-reveal>A scripted frost night, played through the real engine (SIMULATED). The marker follows the clock in India.</p>
+        </div>
+        <ol class="hours" data-hours data-reveal>
+          <li class="hour" data-from="17:21" data-to="22:00"><span class="hour__t">17:21</span><h3>Sunset <span class="hour__hi" lang="hi">सूर्यास्त</span></h3><p>The probe starts reading the cooling curve.</p><span class="hour__now">Now · <span lang="hi">अभी</span></span></li>
+          <li class="hour" data-from="22:00" data-to="00:00"><span class="hour__t hour__t--amber">22:00</span><h3>Watch <span class="hour__hi" lang="hi">सतर्क रहें</span></h3><p>The first alert: Hindi text and a voice note.</p><span class="hour__now">Now · <span lang="hi">अभी</span></span></li>
+          <li class="hour" data-from="00:00" data-to="06:47"><span class="hour__t hour__t--red">00:00</span><h3>Danger <span class="hour__hi" lang="hi">पाले का खतरा</span></h3><p>The escalation, sent at once, 6.8 h before the coldest reading.</p><span class="hour__now">Now · <span lang="hi">अभी</span></span></li>
+          <li class="hour" data-from="06:47" data-to="07:15"><span class="hour__t">06:47</span><h3>Coldest</h3><p>The coldest reading of the night.</p><span class="hour__now">Now · <span lang="hi">अभी</span></span></li>
+          <li class="hour" data-from="07:15" data-to="17:21"><span class="hour__t hour__t--leaf">Sunrise</span><h3>All-clear <span class="hour__hi" lang="hi">पाले का खतरा टल गया</span></h3><p>One message to end the night.</p><span class="hour__now">Now · <span lang="hi">अभी</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Telegram: a phone that plays the chat when it scrolls into view. -->
+    <section class="sec paper" id="telegram" aria-labelledby="tg-h">
+      <div class="wrap tg">
+        <div class="tg__txt">
+          <p class="hi-k" lang="hi" data-reveal>हिंदी में संदेश और आवाज़ वाली चेतावनी</p>
+          <h2 class="h2" id="tg-h" data-split>The warning, on <em class="serif">Telegram</em><span class="dot" aria-hidden="true">.</span></h2>
+          <p class="lead" data-reveal>Each warning is a Hindi text message plus a voice note, built only from the cited advisory table.</p>
+          <ul class="checks" data-reveal>
+            <li>Real sends verified on 20 Dec 2026: a test message and voice note, then an alert, an escalation and an all-clear.</li>
+            <li>Alerts go only to the configured chat, not to everyone who opens the bot.</li>
+            <li>The bot answers <code>/start</code> only while the author's API runs with live delivery.</li>
+          </ul>
+          <a class="btn btn--dark" href="https://t.me/ThreeAMAlertDemoBot" target="_blank" rel="noopener" data-reveal>Open @ThreeAMAlertDemoBot <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        </div>
+        <div class="phone" data-phone aria-label="An example Pala chat in Telegram" role="img">
+          <div class="phone__bar"><span class="phone__av">P</span><span><b>Pala alerts</b><small>bot</small></span></div>
+          <div class="phone__chat">
+            <p class="bub bub--me">/start</p>
+            <p class="bub" lang="hi">नमस्ते! यह पाला है: आलू के खेत के लिए पाले की चेतावनी। रात में पाला पड़ने का खतरा होने पर यहाँ हिंदी में संदेश और आवाज़ वाली चेतावनी आएगी, ICAR-CRIDA और IMD की सलाह के साथ।</p>
+            <p class="bub bub--warn" lang="hi"><b>आज रात पाले की आशंका, सतर्क रहें</b>कोहरे और पाले से बचाव के लिए आलू के खेत के चारों ओर 3-4 जगह धुआँ करें और आलू की फसल में हल्की सिंचाई करें।</p>
+            <p class="bub bub--voice"><span class="play" aria-hidden="true">▶</span><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><small><span lang="hi">आवाज़ में सुनें</span> · 0:24</small></p>
+          </div>
+          <p class="phone__note">Illustration with Pala's own Hindi text. Not a recorded chat.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- The probe: the wiring diagram and the numbers that matter. -->
+    <section class="sec" id="probe" aria-labelledby="probe-h">
+      <div class="wrap">
+        <div class="head">
+          <p class="hi-k" lang="hi" data-reveal>खेत का सेंसर</p>
+          <h2 class="h2" id="probe-h" data-split>A probe you can build in an <em class="serif">evening</em><span class="dot" aria-hidden="true">.</span></h2>
+          <p data-reveal>An ESP32, a waterproof DS18B20 and a 4.7 kΩ resistor, hung in a shield of white plates where cold air pools.</p>
+        </div>
+        <figure class="diagram diagram--dark" data-reveal data-cursor="Zoom">
+          <img src="assets/img/hardware-wiring.svg" alt="ESP32 to DS18B20 wiring with the 4.7 kΩ pull-up, the radiation shield and the firmware loop" loading="lazy">
+        </figure>
+        <dl class="specs" data-reveal>
+          <div><dt>60 s</dt><dd>between readings</dd></div>
+          <div><dt>360</dt><dd>readings buffered: six hours offline</dd></div>
+          <div><dt>2 s → 5 min</dt><dd>back-off when a post fails</dd></div>
+          <div><dt>GPIO 4</dt><dd>not a strapping pin; power on 3V3</dd></div>
+        </dl>
+        <p class="fine" data-reveal>The firmware compiles (arduino-cli, 19 Dec 2026). It has not yet run in a field, and the shield is not yet built.</p>
+      </div>
+    </section>
+
+    <!-- Questions. -->
+    <section class="sec paper" id="faq" aria-labelledby="faq-h">
+      <div class="wrap faq">
+        <div class="faq__head">
+          <h2 class="h2" id="faq-h" data-split>Got <em class="serif">questions</em>?</h2>
+          <p data-reveal>The ones people ask most, answered with what the evidence shows.</p>
+        </div>
+        <div class="acc acc--faq" data-acc data-reveal>
+          <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Is Pala live?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>The backend and the dashboard run on AWS now, in simulated mode. No field sensor is connected yet, and delivery from AWS is a dry run. Real Telegram sends and Polly speech were tested from the local API on 20 December 2026.</p></div></div>
+          <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Is the data real?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>Every screen and message carries a badge: LIVE SENSOR for the probe, SIMULATED for scripted nights, REPLAY for historic ERA5 nights. Simulated nights are never used as evidence of accuracy.</p></div></div>
+          <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Where does the advice come from?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>Only from a cited table of ICAR-CRIDA and IMD agromet advisories. A validator rejects any number, dose or action that is not in it, and a fixed Hindi template takes over if the drafter fails.</p></div></div>
+          <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">Why Hindi, and why a voice note?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>The farmers Pala is for read and speak Hindi, and a voice note works for everyone in the family. Every Hindi line stays pending until a native speaker has read it aloud.</p></div></div>
+          <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">How accurate is it?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>Against ERA5 reanalysis, over 250 held-out nights, the average error falls from 1.16 °C at sunset to 0.57 °C twelve hours later. No field sensor has been tested, and no held-out night reached frost.</p></div></div>
+          <div class="acc__item" data-acc-item><h3><button type="button" aria-expanded="false">What does it cost to run?<span class="acc__pm" aria-hidden="true"></span></button></h3><div class="acc__body"><p>About $2.50 a month for the backend, for one field with a probe posting every minute and about 180 voice alerts.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to action. -->
+    <section class="cta" aria-labelledby="cta-h">
+      <div class="wrap cta__in">
+        <h2 class="h2" id="cta-h" data-split>Frost doesn't wait. <em class="serif">Neither</em> should the warning<span class="dot" aria-hidden="true">.</span></h2>
+        <div class="cta__side" data-reveal>
+          <p>See tonight's estimate on the live dashboard, or open the bot.</p>
+          <div class="cta__btns">
+            <a class="btn btn--amber" href="/tonight">Live dashboard <span class="btn__arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost" href="https://t.me/ThreeAMAlertDemoBot" target="_blank" rel="noopener">Telegram bot <span class="btn__arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="wrap divider" aria-hidden="true">
+        <span class="ico--frost"><svg viewBox="0 0 100 100"><use href="#s-flake"/></svg></span>
+        <span class="ico--amber"><svg viewBox="0 0 100 100"><use href="#s-star"/></svg></span>
+        <span class="ico--leaf"><svg viewBox="0 0 100 100"><use href="#s-clover"/></svg></span>
+        <span class="ico--lav"><svg viewBox="0 0 100 100"><use href="#s-seal"/></svg></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__grid">
+      <div>
+        <p class="label">Pala</p>
+        <p>A field-level frost alert for potato farmers in Uttar Pradesh. Built for the WeMakeDevs × AWS Builder Center Winter Hacks, December 2026.</p>
+      </div>
+      <div>
+        <p class="label">Try it</p>
+        <ul>
+          <li><a href="/tonight">Live dashboard</a></li>
+          <li><a href="https://t.me/ThreeAMAlertDemoBot" target="_blank" rel="noopener">Telegram bot</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">Built with</p>
+        <ul><li>AWS Lambda, API Gateway, DynamoDB, S3, Polly</li><li>Next.js, TypeScript, Strands Agents</li><li>ESP32 + DS18B20</li></ul>
+      </div>
+      <div>
+        <p class="label">Data and credits</p>
+        <ul>
+          <li>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)</li>
+          <li>ERA5 reanalysis, Copernicus Climate Change Service</li>
+          <li>Film stills from Pala's product film; footage from Pexels</li>
+          <li>Hindi on this page reuses Pala’s own alert and dashboard copy, still pending a native speaker’s review</li>
+          <li>Apache-2.0</li>
+        </ul>
+      </div>
+    </div>
+    <p class="foot__word" aria-hidden="true">पाला<span class="star"><svg viewBox="0 0 100 100"><use href="#s-star"/></svg></span></p>
+  </footer>
+
+  <div class="cursor" aria-hidden="true" data-cursor-el><span data-cursor-txt>View</span></div>
+
+  <!-- Shapes used across the page: Pala's own frost, star, leaf and seal marks. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="s-flake" viewBox="0 0 100 100"><path d="M46 4h8v28l14-14 6 6-20 20v4h4l20-20 6 6-14 14h28v8H70l14 14-6 6-20-20h-4v4l20 20-6 6-14-14v28h-8V70L32 84l-6-6 20-20v-4h-4L22 74l-6-6 14-14H2v-8h28L16 32l6-6 20 20h4v-4L26 22l6-6 14 14z"/></symbol>
+      <symbol id="s-star" viewBox="0 0 100 100"><path d="M50 0l9 21 21-9-9 21 21 9-21 9 9 21-21-9-9 21-9-21-21 9 9-21-21-9 21-9-9-21 21 9z" transform="translate(4 4) scale(.92)"/></symbol>
+      <symbol id="s-clover" viewBox="0 0 100 100"><path d="M50 50C30 50 14 40 14 26S26 6 38 10s12 22 12 40c0-18 0-36 12-40s24 2 24 16-16 24-36 24c20 0 36 10 36 24s-12 20-24 16-12-22-12-40c0 18 0 36-12 40S14 88 14 74s16-24 36-24z"/></symbol>
+      <symbol id="s-seal" viewBox="0 0 100 100"><path d="M50 2l10 10 14-3 4 14 14 4-3 14 10 9-10 10 3 14-14 4-4 14-14-3-10 10-10-10-14 3-4-14-14-4 3-14L2 50l10-10-3-14 14-4 4-14 14 3z"/></symbol>
+    </defs>
+  </svg>
+</body>
+</html>

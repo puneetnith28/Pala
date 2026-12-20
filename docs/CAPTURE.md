@@ -18,7 +18,7 @@ the state is on screen at the next dashboard poll (every 5 s in demo modes).
 
 | # | State | How to reach it | Time | Badge on screen |
 |---|---|---|---|---|
-| 1 | **DANGER tonight**: hero, cited actions, the chart with the band, and the voice alert | `npm run demo:seed -- --until danger`, then open `http://localhost:3001` | 1.0 s | SIMULATED |
+| 1 | **DANGER tonight**: hero, cited actions, the chart with the band, and the voice alert | `npm run demo:seed -- --until danger`, then open `http://localhost:3001/tonight` | 1.0 s | SIMULATED |
 | 2 | **WATCH tonight**: the first alert of the night | `npm run demo:seed -- --until watch` | 0.9 s | SIMULATED |
 | 3 | **Voice alert**: the transcript plus the player (a labelled placeholder tone without AWS credentials) | State 1, then press "Play voice alert" (on phones it sits under the actions) | +1 click | SIMULATED, with the placeholder-audio note |
 | 4 | **Why this warning**: each model's estimate, the final estimate, the gate, and the agent trace with sources | State 1, then open `/why` | +1 click | SIMULATED |

@@ -192,7 +192,14 @@ Set `API` to the stack's `ApiUrl` output and `RK` to the read key.
 The dashboard is a Next.js 16 server app. Its proxy and demo routes need a server, so static S3
 hosting is not enough. The live deployment runs it in a **Lambda function URL**; how it was
 packaged is not recorded. Amplify Hosting was not used, and its Next.js 16 support was not
-checked. On any host, set the server-only variables:
+checked.
+
+The same server also serves the landing page. `/` is rewritten to `apps/web/public/landing.html`
+(see `apps/web/next.config.ts`), and the dashboard's Tonight view is at `/tonight`. A standalone
+build does not copy `public/` on its own, so ship `apps/web/public/` next to the server along with
+`.next/static`, or `/` and the landing page's images will 404.
+
+On any host, set the server-only variables:
 - `PALA_API_URL=$API`;
 - `PALA_API_READ_KEY=<read key>`;
 - `DEMO_ACCESS_KEY` and `ADMIN_API_KEY`, if you want the demo controls.

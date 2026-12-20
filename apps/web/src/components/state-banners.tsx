@@ -10,7 +10,7 @@ import { useLang } from './lang';
 function Shell({ tone, children }: { tone: 'danger' | 'watch'; children: React.ReactNode }) {
   const color = tone === 'danger' ? 'var(--risk-danger)' : 'var(--risk-watch)';
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border-2 bg-[var(--surface)] px-4 py-3" style={{ borderColor: color }}>
+    <div role={tone === 'danger' ? 'alert' : 'status'} className="rise flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border-2 px-5 py-3.5" style={{ borderColor: color, background: `color-mix(in srgb, ${color} 8%, var(--surface))` }}>
       {children}
     </div>
   );
@@ -30,7 +30,7 @@ export function RetryButton() {
         await mutate(() => true);
         setBusy(false);
       }}
-      className="ml-auto min-h-11 rounded-[var(--radius)] bg-[var(--accent)] px-4 font-semibold text-[var(--accent-ink)] disabled:opacity-60"
+      className="ml-auto min-h-11 rounded-full bg-[var(--accent)] px-5 font-semibold text-[var(--accent-ink)] transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60"
     >
       {busy ? '…' : tr('state.retry')}
     </button>
@@ -102,8 +102,9 @@ export function HeroSkeleton() {
 export function WaitingPanel({ offerDemo }: { offerDemo: boolean }) {
   const { lang, tr } = useLang();
   return (
-    <section className="card grid gap-2 p-5" aria-live="polite">
-      <h1 className="text-2xl font-bold" lang={lang}>
+    <section className="card rise grid gap-3 p-6 sm:p-8" aria-live="polite">
+      <span aria-hidden lang="hi" className="serif-hi text-5xl leading-none text-[var(--frost)]">पाला</span>
+      <h1 className="text-3xl font-semibold" lang={lang}>
         {tr('state.waiting')}
       </h1>
       <p lang={lang} className="text-[var(--muted)]">
@@ -111,8 +112,9 @@ export function WaitingPanel({ offerDemo }: { offerDemo: boolean }) {
       </p>
       {offerDemo ? (
         <p lang={lang}>
-          <Link href="/demo" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          <Link href="/demo" className="inline-flex min-h-11 items-center gap-3 rounded-full bg-[var(--accent)] py-1 pl-5 pr-1 font-semibold text-[var(--accent-ink)] transition-transform duration-300 hover:-translate-y-0.5">
             {tr('state.waitingDemo')}
+            <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-[var(--accent-ink)] text-[var(--accent)]">→</span>
           </Link>
         </p>
       ) : null}
@@ -123,8 +125,8 @@ export function WaitingPanel({ offerDemo }: { offerDemo: boolean }) {
 export function UnreachablePanel() {
   const { lang, tr } = useLang();
   return (
-    <section role="alert" className="card grid gap-3 p-5">
-      <h1 className="text-2xl font-bold" lang={lang}>
+    <section role="alert" className="card rise grid gap-3 p-6 sm:p-8">
+      <h1 className="text-3xl font-semibold" lang={lang}>
         {tr('state.apiDown')}
       </h1>
       <div className="flex">

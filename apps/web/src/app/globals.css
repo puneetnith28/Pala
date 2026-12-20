@@ -6,14 +6,17 @@
  * test/contrast.test.ts). Colour is never the only signal: risk also has an icon and a word.
  */
 :root {
-  --bg: #0b1f33;
-  --surface: #12304d;
-  --surface-2: #183a5c;
-  --line: #2b4f73;
-  --ink: #eef5fb;
-  --muted: #a9bfd4;
-  --accent: #66b3ff;
-  --accent-ink: #06213b;
+  /* Night palette shared with the Pala landing site (site/). */
+  --bg: #0a0e17;
+  --surface: #121826;
+  --surface-2: #1a2233;
+  --line: #283246;
+  --ink: #f3efe6;
+  --muted: #a9b2c3;
+  --accent: #f2b544;
+  --accent-ink: #0a0e17;
+  --frost: #8fd8ff;
+  --paper: #f3efe6;
 
   --risk-green: #2e9e6b;
   --risk-green-ink: #7ee2b0;
@@ -28,12 +31,16 @@
   --badge-sim: #ffd166;
   --badge-replay: #9fd0ff;
 
-  --sensor: #eef5fb;
-  --forecast: #9fd0ff;
+  --sensor: #f3efe6;
+  --forecast: #8fd8ff;
   --predicted: #ffd166;
 
-  --radius: 12px;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --radius: 18px;
+  --radius-lg: 26px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-sans: 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --font-display: 'Clash Display', 'General Sans', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Rozha One', 'Noto Sans Devanagari', Georgia, serif;
   color-scheme: dark;
 }
 
@@ -48,6 +55,45 @@ body {
   min-height: 100dvh;
   font-size: 16px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  /* A quiet night sky: two soft glows behind the content. */
+  background:
+    radial-gradient(60rem 36rem at 85% -10%, rgb(143 216 255 / 0.08), transparent 60%),
+    radial-gradient(48rem 30rem at -10% 10%, rgb(242 181 68 / 0.06), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Headings use the display face; Devanagari falls through to Noto Sans Devanagari. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.012em;
+}
+h1 {
+  letter-spacing: -0.005em;
+}
+h1:lang(hi),
+h2:lang(hi),
+h3:lang(hi),
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(hi) h3 {
+  letter-spacing: 0;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* English sections inside the Hindi-first page use the body face. In the base layer, so explicit
+   font utilities (the wordmark, display numbers) still win. */
+@layer base {
+  [lang='en'] {
+    font-family: var(--font-sans);
+  }
 }
 
 /* Devanagari matras need the extra line height; never below 16 px. */
@@ -79,9 +125,73 @@ body {
 }
 
 .card {
-  background: var(--surface);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%), var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -32px rgb(0 0 0 / 0.6);
+}
+
+/* Content rises gently into place on load (skipped under reduced motion, see above). */
+.rise {
+  animation: rise 0.8s var(--ease) both;
+}
+.rise-2 {
+  animation-delay: 0.08s;
+}
+.rise-3 {
+  animation-delay: 0.16s;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Small uppercase label above a heading or value. */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.eyebrow:lang(hi) {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 1rem;
+}
+
+/* Pala's Hindi wordmark and accents. */
+.serif-hi {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+/* Native <details> summaries get a rotating chevron. */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.6rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.3s var(--ease);
+}
+details[open] > summary::after {
+  transform: rotate(225deg) translateY(-2px);
+}
+
+audio {
+  color-scheme: dark;
+  border-radius: 999px;
 }
 
 .skeleton {
