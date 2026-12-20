@@ -28,10 +28,13 @@ What the evidence says, and what it does not, is set out in [docs/CLAIMS.md](doc
 
 ## Run the demo (five commands)
 
-You need Node.js 20 or newer (22 is tested) and two terminals. No keys or cloud account are needed.
+You need git, Node.js 20 or newer with npm (tested on 22.23 and 20.20), network access for the
+install, and two terminals. No keys or cloud account are needed.
 
 ```bash
-# 1. Install
+# 1. Get the code and install
+git clone https://github.com/puneetnith28/Pala.git
+cd Pala
 npm install
 
 # 2. Terminal 1: the API in simulated mode, on port 3000
@@ -48,9 +51,13 @@ PALA_API_URL=http://localhost:3000 DEMO_ACCESS_KEY=local-demo-access-key ADMIN_A
 
 Everything you see in this demo is badged **SIMULATED**. Delivery is a dry run. The voice note
 is a labelled placeholder tone, unless AWS credentials are configured: then Amazon Polly speaks
-every alert ([evidence](docs/evidence/aws/polly-speech-sample.md)). To replay a real historic night instead, start the API with
-`DATA_MODE=replay DEVICE_API_KEYS=replay-farrukhabad:local-device-key` and pick a night on the
-demo page. Replays are badged **REPLAY**.
+every alert ([evidence](docs/evidence/aws/polly-speech-sample.md)). The drafter is the fixed
+Hindi template, and /why says so. To replay a real historic night instead, stop the API and
+start it again in replay mode, then pick a night on the demo page. Replays are badged **REPLAY**.
+
+```bash
+DATA_MODE=replay DEVICE_API_KEYS=replay-farrukhabad:local-device-key ADMIN_API_KEY=local-admin-key npm run dev
+```
 
 To use a `.env` file instead of inline values, copy `.env.example` and replace every
 `replace-with-…` key: the server refuses the placeholders. Live delivery needs a Telegram bot
@@ -63,6 +70,25 @@ drafter needs a Gemini key or Bedrock access. Each one is optional. See [docs/SE
 | Tonight (phone, Hindi) | Why | Evidence |
 |---|---|---|
 | ![Tonight on a phone](docs/screenshots/tonight-phone.png) | ![Why page](docs/screenshots/why-1080p.png) | ![Evidence page](docs/screenshots/evidence-1080p.png) |
+
+### Troubleshooting
+
+- **`.env not found. Continuing without it.`** This is expected. The quick start passes every
+  setting inline, so no `.env` file is needed.
+- **`Generated AGENTS.md` when the dashboard starts.** Next.js writes this file. It is
+  gitignored, so it does not change your checkout.
+- **The demo stalls about 15 s on each alert, or the log shows `Could not load credentials`.**
+  Pala uses Polly whenever it finds AWS credentials: `AWS_ACCESS_KEY_ID`, `AWS_PROFILE`, or a
+  `~/.aws/credentials` file. Here it found a file or profile with no usable key, so every voice
+  note waits for the AWS SDK to give up before falling back. Fix the profile, or start the API
+  with `AWS_SHARED_CREDENTIALS_FILE=/nonexistent` to get the placeholder tone at once.
+- **`EADDRINUSE` on port 3000 or 3001.** Another server, often an earlier run, holds the port.
+  Find it with `ss -ltnp | grep ':3000 '` (or `lsof -i :3000` on macOS) and stop it.
+- **`bad option: --env-file-if-exists`.** Your Node.js is too old. Install a current 20 or
+  22 release.
+- **Tonight shows UNKNOWN after a replay ends.** The replayed night ran past sunrise, so the
+  estimate has moved on to the coming night, which has no readings yet. The night's alerts are
+  still listed below. Press Reset on the demo page to play it again.
 
 ## How it works
 

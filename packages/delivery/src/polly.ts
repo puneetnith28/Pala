@@ -63,9 +63,14 @@ export function createPlaceholderSynthesizer(): SpeechSynthesizer {
   return { synthesize: async () => ({ audio, mime: 'audio/mpeg', voice: 'placeholder', engine: 'none', placeholder: true }) };
 }
 
-/** True when the standard AWS credential sources look configured (no values are read or logged). */
+/**
+ * Whether AWS credentials look configured, without reading their values. The credentials file is
+ * looked for where the AWS SDK looks: AWS_SHARED_CREDENTIALS_FILE, else ~/.aws/credentials. A
+ * wrong "yes" is costly: each Polly call then waits for the SDK's credential lookup to give up.
+ */
 export function awsCredentialsAvailable(env: Record<string, string | undefined> = process.env): boolean {
-  return Boolean((env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY) || env.AWS_PROFILE || env.AWS_WEB_IDENTITY_TOKEN_FILE || existsSync(join(homedir(), '.aws', 'credentials')));
+  const credentialsFile = env.AWS_SHARED_CREDENTIALS_FILE || join(homedir(), '.aws', 'credentials');
+  return Boolean((env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY) || env.AWS_PROFILE || env.AWS_WEB_IDENTITY_TOKEN_FILE || existsSync(credentialsFile));
 }
 
 export function createSpeechSynthesizer(opts: { region: string; env?: Record<string, string | undefined> }): SpeechSynthesizer {

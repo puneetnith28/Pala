@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { SynthesizeSpeechCommand } from '@aws-sdk/client-polly';
 import { awsCredentialsAvailable, createPlaceholderSynthesizer, createPollySynthesizer } from '../src/polly';
 
@@ -57,5 +60,14 @@ describe('placeholder synthesis', () => {
   it('detects credentials without reading their values', () => {
     expect(awsCredentialsAvailable({ AWS_ACCESS_KEY_ID: 'a', AWS_SECRET_ACCESS_KEY: 'b' })).toBe(true);
     expect(awsCredentialsAvailable({ AWS_PROFILE: 'dev' })).toBe(true);
+  });
+
+  it('honours AWS_SHARED_CREDENTIALS_FILE, as the AWS SDK does, instead of always looking in ~/.aws', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pala-creds-'));
+    const file = join(dir, 'credentials');
+    writeFileSync(file, '[default]\n');
+    expect(awsCredentialsAvailable({ AWS_SHARED_CREDENTIALS_FILE: file })).toBe(true);
+    // Pointing the SDK at a missing file means no credentials, even if ~/.aws/credentials exists.
+    expect(awsCredentialsAvailable({ AWS_SHARED_CREDENTIALS_FILE: join(dir, 'missing') })).toBe(false);
   });
 });

@@ -46,8 +46,10 @@ export function DemoPanel() {
       setMessage(null);
       try {
         window.sessionStorage.setItem(KEY_STORAGE, accessKey);
-        const state = await demoAction(action, accessKey, action === 'start' ? { source, speed } : undefined);
-        setMessage({ kind: 'ok', text: action === 'reset' ? 'Reset: the store is empty.' : `Demo ${state.status}.` });
+        await demoAction(action, accessKey, action === 'start' ? { source, speed } : undefined);
+        // Confirms the action only; the progress line shows the live status.
+        const done = { start: 'Started.', stop: 'Stopped.', reset: 'Reset: the store is empty.' };
+        setMessage({ kind: 'ok', text: done[action] });
         // Refresh every view at once, so the dashboard matches the new state immediately.
         await mutate(() => true);
       } catch (err) {
