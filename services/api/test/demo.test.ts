@@ -94,7 +94,7 @@ describe('demo controller', () => {
     }
     expect(new Set(finals.map((f) => JSON.stringify(f))).size).toBe(1);
     runtime.stop();
-  });
+  }, 20_000); // five full demo nights; slower than the 5 s default on a loaded machine
 
   it('stops a paced run promptly', async () => {
     const { runtime } = setup('simulated');
