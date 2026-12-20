@@ -110,6 +110,14 @@ Parameters:
     Description: >
       Optional. An address for alarm notifications (SNS sends a confirmation email first). Empty:
       the alarms exist and show in the CloudWatch console, but notify nobody.
+  PermissionsBoundaryArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws[a-z-]*:iam::\d{12}:policy/[A-Za-z0-9+=,.@_/-]+$'
+    Description: >
+      ARN of the IAM permissions boundary (PalaWorkloadBoundary) that every role in this stack
+      carries. Required for deployment: the CloudFormation role may create roles only with it.
+      Empty for sam local, which creates no roles.
   LogRetentionDays:
     Type: Number
     Default: 30
@@ -121,6 +129,7 @@ Conditions:
   UseBedrock: !Equals [!Ref LlmProvider, bedrock]
   SecretsFromSsm: !Equals [!Ref SecretsSource, ssm]
   HasAlarmEmail: !Not [!Equals [!Ref AlarmEmail, '']]
+  HasBoundary: !Not [!Equals [!Ref PermissionsBoundaryArn, '']]
 
 Globals:
   Function:
@@ -130,6 +139,8 @@ Globals:
     # to two 8 s language-model attempts before the template fallback.
     Timeout: 30
     MemorySize: 512
+    # Caps the function's role (docs/deploy/PalaWorkloadBoundary.policy.json).
+    PermissionsBoundary: !If [HasBoundary, !Ref PermissionsBoundaryArn, !Ref AWS::NoValue]
 
 Resources:
   # Alert history is the product's record of what farmers were told: deleting or replacing the
@@ -295,6 +306,8 @@ Resources:
             # A missed run is replaced by the next one; a retry could only duplicate it.
             RetryPolicy:
               MaximumRetryAttempts: 0
+            # Caps the role SAM creates for the schedule, like the function's.
+            PermissionsBoundary: !If [HasBoundary, !Ref PermissionsBoundaryArn, !Ref AWS::NoValue]
 
   # Read the SecureString parameters under the prefix and nothing else. Parameters encrypted with
   # the default aws/ssm key need no KMS statement; a customer-managed key would need kms:Decrypt.

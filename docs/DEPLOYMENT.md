@@ -45,25 +45,51 @@ Nothing automated deletes it.
 | CORS | Only localhost origins get CORS headers. The hosted dashboard calls the API from its server, so no browser on another site can read the API | `services/api/src/http/responses.ts` |
 | Simulated, replay and real data | Every response, and the dashboard, carries the data-mode badge | [PROVENANCE.md](PROVENANCE.md) |
 
-## Step 1: create a deployer identity (you)
+## Step 1: admin-only preflight
 
-Attach [deploy/deployer-policy.json](deploy/deployer-policy.json) to a new IAM user or role, after
-replacing `REGION` and `ACCOUNT_ID`. The policy is scoped to `pala-*` names, the `pala` table,
-`/pala/*` parameters and the SAM artifacts bucket.
+Before creating any IAM resources, an AWS administrator must verify:
 
-**The policy is untested:** no identity here could simulate it or try it. If a deploy fails with
-`AccessDenied`, the stack events name the missing action.
+1. **No existing `pala` table or `pala-prod` stack** in the target region (`aws dynamodb describe-table --table-name pala` and `aws cloudformation describe-stacks --stack-name pala-prod` both return not-found).
+2. **No conflicting IAM roles or policies** named `PalaWorkloadBoundary`, `PalaCloudFormationExec`, `PalaDeploy`, `PalaOperateReadOnly`, or `pala-deployer`.
+3. **Access Analyzer policy validation** (run by the admin against each policy in [docs/deploy/](deploy/README.md) after substituting `ACCOUNT_ID` and `REGION` in a temporary copy outside the repository):
 
-**Treat this identity as admin-equivalent.** It must create roles for the function and the
-schedule and put inline policies on them (`iam:PutRolePolicy` on `pala-*`), and it can create and
-invoke `pala-*` functions. Together these let it give a function any permission. Attaching managed
-policies is limited to `AWSLambdaBasicExecutionRole`, but that does not close the inline path.
-Use it only for deploys, keep its keys off shared machines, and disable it between deploys.
+```bash
+for f in PalaWorkloadBoundary.policy.json PalaCloudFormationExec.policy.json PalaDeploy.policy.json PalaOperateReadOnly.policy.json; do
+  aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document "file:///tmp/pala-iam/$f"
+done
+```
 
-Give the identity its own CLI profile, for example `pala-deploy`. Leave the existing `default`
-profile as it is.
+## Step 2: IAM resource creation (admin-only)
 
-## Step 2: store the secrets in SSM
+Create the six IAM resources from [docs/deploy/](deploy/README.md) using temporary copies with `ACCOUNT_ID` and `REGION` filled in:
+
+1. **Permissions boundary policy:** `PalaWorkloadBoundary` from `PalaWorkloadBoundary.policy.json`.
+2. **CloudFormation execution role:** `PalaCloudFormationExec` with `PalaCloudFormationExec.trust.json` and `PalaCloudFormationExec.policy.json`.
+3. **Deployer session role (MFA-gated):** `PalaDeploySession` with `PalaDeploySession.trust.json` and `PalaDeploy.policy.json`.
+4. **Read-only operations policy:** `PalaOperateReadOnly` from `PalaOperateReadOnly.policy.json` (for day-to-day inspection without deploy rights).
+5. **Deployer user:** `pala-deployer` with no standing permissions except `sts:AssumeRole` on `PalaDeploySession` (enforced by MFA).
+
+## Step 3: safe CLI profile configuration & MFA-gated deployment session
+
+Configure a dedicated AWS CLI profile (`pala-deploy`) that assumes `PalaDeploySession` with MFA, leaving `default` untouched:
+
+```ini
+# ~/.aws/config
+[profile pala-deploy]
+role_arn = arn:aws:iam::ACCOUNT_ID:role/PalaDeploySession
+source_profile = pala-deployer-base
+mfa_serial = arn:aws:iam::ACCOUNT_ID:mfa/pala-deployer
+region = REGION
+```
+
+Verify the session is MFA-authenticated before running any commands:
+
+```bash
+export AWS_PROFILE=pala-deploy AWS_REGION=REGION
+aws sts get-caller-identity
+```
+
+## Step 4: store the secrets in SSM
 
 Generate a read key, then store each secret. These commands keep values out of shell history and
 command-line arguments:
@@ -85,12 +111,20 @@ settings:
 aws ssm get-parameter --name /pala/read-api-key --with-decryption --query Parameter.Value --output text
 ```
 
-## Step 3: deploy
+## Step 5: deploy
 
 ```bash
 npm ci && npm run build:lambda && sam build
-sam deploy --stack-name pala-prod --resolve-s3 --capabilities CAPABILITY_IAM \
-  --parameter-overrides DataMode=simulated DeliveryMode=dry-run LlmProvider=template
+sam deploy \
+  --stack-name pala-prod \
+  --role-arn arn:aws:iam::ACCOUNT_ID:role/PalaCloudFormationExec \
+  --s3-bucket pala-deploy-artifacts-ACCOUNT_ID-REGION \
+  --capabilities CAPABILITY_IAM \
+  --parameter-overrides \
+    DataMode=simulated \
+    DeliveryMode=dry-run \
+    LlmProvider=template \
+    PermissionsBoundaryArn=arn:aws:iam::ACCOUNT_ID:policy/PalaWorkloadBoundary
 ```
 
 These are the safe defaults: no schedule, no Telegram sends, and the template drafter.
@@ -98,6 +132,19 @@ These are the safe defaults: no schedule, no Telegram sends, and the template dr
 - **Alarm email:** add `AlarmEmail=you@example.com`, then confirm the SNS email that follows.
 - **Live data:** `DataMode=live` enables the schedule. Use it only once a real probe is posting,
   because readings posted in live mode are badged **LIVE SENSOR** on the dashboard.
+
+## Step 6: post-deployment permission deactivation
+
+Immediately after deployment succeeds:
+
+1. Clear the temporary STS session credentials (`unset AWS_PROFILE AWS_REGION` and remove cached CLI credentials in `~/.aws/cli/cache/`).
+2. Deactivate the `pala-deployer` access key (`aws iam update-access-key --user-name pala-deployer --access-key-id <KEY_ID> --status Inactive`) until the next deployment.
+3. Use `PalaOperateReadOnly` for day-to-day log, CloudFormation, and DynamoDB inspection.
+
+## Step 7: rollback instructions
+
+- **Code or config regression:** redeploy the previous known-good git commit with `sam deploy` using the same `--role-arn`, `--s3-bucket`, and `PermissionsBoundaryArn` parameters.
+- **Full stack removal:** `sam delete --stack-name pala-prod` removes the API, Lambda, Scheduler, log groups, and alarms. The `pala` DynamoDB table (`DeletionPolicy: Retain`) and S3 audio bucket are preserved and must be inspected and deleted manually if full teardown is intended.
 
 **Replaying a night on the deployed table.** Alert claims are keyed by the night's data time and
 kept for 3 days. Re-running the same simulated or replayed night against the deployed table within
