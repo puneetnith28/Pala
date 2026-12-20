@@ -1,0 +1,39 @@
+# Compiles the ESP32 firmware whenever it changes. Kept out of CI so ordinary pull requests do
+# not download the ESP32 toolchain.
+name: Firmware
+
+on:
+  push:
+    branches: [main]
+    paths: ['firmware/**', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['firmware/**', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: Compile ${{ matrix.sketch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sketch: [pala_probe_v0, pala_probe_v1]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: arduino/setup-arduino-cli@v2.1.0
+      - name: Install the ESP32 core and libraries (versions from firmware/README.md)
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@2.0.17
+          arduino-cli lib install "OneWire@2.3.8" "DallasTemperature@4.1.0"
+      - name: Use the example secrets (placeholders only)
+        if: matrix.sketch == 'pala_probe_v1'
+        run: cp firmware/pala_probe_v1/secrets.example.h firmware/pala_probe_v1/secrets.h
+      - name: Compile
+        run: arduino-cli compile --fqbn esp32:esp32:esp32 "firmware/${{ matrix.sketch }}"

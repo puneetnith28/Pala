@@ -1,0 +1,27 @@
+name: Private contact request
+description: Ask the maintainer to contact you privately, for a conduct or security report. Put no details here.
+title: 'Conduct report: please contact me privately'
+labels: [private-contact]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public. Do not write any details of the problem here.**
+
+        The maintainer will contact you privately, then close this issue. For a security problem,
+        change the title to "Security report: please contact me privately". If the report is
+        about the maintainer, say so in the title and it will be handled by someone else.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of report
+      options: [Conduct, Security, A leaked secret]
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: I have not put any details of the problem in this issue.
+          required: true

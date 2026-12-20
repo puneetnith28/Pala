@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live dashboard (simulated mode)
+    url: https://dz6v52gxcvvzetjfi3ckaow7tm0vsyrs.lambda-url.us-east-1.on.aws/
+    about: See Pala running on AWS before you report something.
+  - name: Telegram bot
+    url: https://t.me/ThreeAMAlertDemoBot
+    about: Pala's alert bot. It replies to /start only while the author's API runs with live delivery.
+  - name: Contributing guide
+    url: https://github.com/puneetnith28/Pala/blob/main/CONTRIBUTING.md
+    about: How to set up, the rules that matter most, and how to get a change merged.
+  - name: Known issues
+    url: https://github.com/puneetnith28/Pala/blob/main/KNOWN_ISSUES.md
+    about: Check whether the problem is already known.

@@ -1,0 +1,53 @@
+name: Hardware or field report
+description: Results from building the probe, a bench test or a night in a field.
+title: 'field: '
+labels: ['area: firmware', triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Real-world results are the most valuable thing Pala lacks today. Please report exactly what
+        you did, even if it went wrong. **Do not share a field's exact location, or anyone's name,
+        without their permission.**
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get?
+      options:
+        - Wired it on a bench
+        - Compiled and flashed the firmware
+        - Ran it for at least an hour, posting to an API
+        - Ran a whole night outdoors
+        - Ran a whole night in a crop field
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Board, probe, pull-up, power, the shield you used, and the probe's height above the ground (cm).
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: The sketch, and the commit it came from (`git rev-parse --short HEAD`).
+  - type: textarea
+    id: results
+    attributes:
+      label: What happened
+      description: Readings, gaps, resets, Wi-Fi drops, buffer resends, the coldest reading and when, any alerts sent.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Serial log or exported readings
+      description: Remove the Wi-Fi password, the device key and the API URL.
+      render: text
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Anything to compare against?
+      description: A reference thermometer, a nearby weather station, or frost seen on the crop in the morning.

@@ -1,0 +1,49 @@
+name: Thresholds or advisory
+description: Correct or source the frost thresholds, or add or fix a cited advisory.
+title: 'agronomy: '
+labels: [claims, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pala recommends only actions from its cited advisory table
+        (`packages/agent/data/advisories.json`). The potato thresholds, WATCH 4 °C and DANGER 2 °C,
+        are **unverified placeholders**
+        ([docs/THRESHOLDS.md](https://github.com/puneetnith28/Pala/blob/main/docs/THRESHOLDS.md)).
+        Every change needs a real, citable source.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this about?
+      options:
+        - The WATCH or DANGER threshold
+        - A new advisory
+        - A correction to an existing advisory
+        - Something else agronomic
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should change
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: ICAR-CRIDA, an IMD agromet bulletin, or a state agricultural university. Give the title, date, link or bulletin number, and the exact quote.
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: Region and crop it applies to
+      placeholder: Western Uttar Pradesh, potato
+    validations:
+      required: true
+  - type: input
+    id: role
+    attributes:
+      label: Your background
+      description: For example agronomist, KVK staff, agriculture student. Optional.

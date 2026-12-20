@@ -1,0 +1,43 @@
+# Area labels for pull requests, applied by .github/workflows/pr-hygiene.yml.
+'area: engine':
+  - changed-files:
+      - any-glob-to-any-file: ['packages/core/**']
+'area: simulator':
+  - changed-files:
+      - any-glob-to-any-file: ['packages/sim/**', 'data/replays/**']
+'area: agent':
+  - changed-files:
+      - any-glob-to-any-file: ['packages/agent/**']
+'area: delivery':
+  - changed-files:
+      - any-glob-to-any-file: ['packages/delivery/**', 'docs/TELEGRAM*.md']
+'area: api':
+  - changed-files:
+      - any-glob-to-any-file: ['services/**']
+'area: dashboard':
+  - changed-files:
+      - any-glob-to-any-file: ['apps/web/**']
+'area: aws':
+  - changed-files:
+      - any-glob-to-any-file: ['template.yaml', 'events/**', 'docs/deploy/**', 'docs/DEPLOYMENT.md', 'scripts/aws-local*', 'scripts/build-lambda.mjs']
+'area: firmware':
+  - changed-files:
+      - any-glob-to-any-file: ['firmware/**', 'docs/HARDWARE.md', 'docs/CALIBRATION.md', 'docs/PAYLOAD.md']
+'area: data':
+  - changed-files:
+      - any-glob-to-any-file: ['data/**', 'models/**']
+'hindi':
+  - changed-files:
+      - any-glob-to-any-file: ['apps/web/src/lib/copy.ts', 'packages/agent/src/copy.ts', 'packages/agent/src/template.ts', 'packages/delivery/src/start-reply.ts', 'docs/HINDI_REVIEW.md']
+'claims':
+  - changed-files:
+      - any-glob-to-any-file: ['docs/CLAIMS.md', 'docs/evidence/**', 'packages/agent/data/advisories.json', 'packages/core/src/model/thresholds.ts']
+'documentation':
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'docs/**']
+'ci':
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**']
+'tests':
+  - changed-files:
+      - any-glob-to-any-file: ['**/test/**', '**/*.test.ts', 'scripts/e2e*.ts', 'scripts/failures.ts', 'scripts/soak.ts']

@@ -1,0 +1,86 @@
+name: Bug report
+description: Something in Pala does not work as documented.
+title: 'bug: '
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. **Remove keys, tokens, chat ids and account ids from anything
+        you paste.** For a security problem, use the **Private contact request** form instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Prediction engine or risk tracker
+        - Alert policy or Telegram delivery
+        - Advisory agent or Hindi template
+        - Hindi voice (Polly)
+        - API (ingest, scheduler, routes)
+        - Dashboard (Tonight, Why, Evidence, Demo)
+        - Simulator or replay
+        - AWS template or deployment
+        - Firmware or probe
+        - Docs
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Data mode
+      options: [simulated, replay, live sensor, not applicable]
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Locally (npm run dev / dev:web)
+        - sam local
+        - The live dashboard on AWS
+        - CI
+        - On the ESP32
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, scenario or night, and what you clicked.
+      placeholder: |
+        1. DATA_MODE=simulated ... npm run dev
+        2. Open /demo, pick calm-clear-frost, speed max, Start
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Include log lines and screenshots if you have them.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Output of `node -v`, `git rev-parse --short HEAD` and `npm run doctor` (it never prints secrets).
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and KNOWN_ISSUES.md.
+          required: true
+        - label: I removed every secret, chat id and account id from this report.
+          required: true

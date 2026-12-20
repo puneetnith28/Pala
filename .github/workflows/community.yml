@@ -1,0 +1,78 @@
+# Community housekeeping: welcome first-time contributors, and tidy up inactive issues and pull
+# requests. Neither job checks out or runs any code from the repository or a pull request.
+name: Community
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+  schedule:
+    - cron: '30 3 * * *' # daily, 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  welcome:
+    name: Welcome first-time contributors
+    if: github.event_name == 'issues' || github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/first-interaction@v3.1.0
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          issue_message: |
+            Thank you for opening your first issue on Pala, and welcome!
+
+            A maintainer will reply within 7 days. While you wait:
+            - The [contributing guide](https://github.com/${{ github.repository }}/blob/main/CONTRIBUTING.md) explains how the project works and what it expects.
+            - Please remove any keys, tokens, chat ids or account ids from logs you paste.
+            - Everyone here follows the [code of conduct](https://github.com/${{ github.repository }}/blob/main/CODE_OF_CONDUCT.md).
+          pr_message: |
+            Thank you for your first pull request to Pala, and welcome!
+
+            CI runs the typecheck, the tests, the offline end-to-end chain, a secret scan and a few
+            builds. A maintainer will review within 7 days. Before then, please check the list in
+            the pull request template, especially:
+            - data stays labelled SIMULATED or REPLAY;
+            - every new figure is in docs/CLAIMS.md;
+            - any new Hindi line is marked pending review.
+
+            The [contributing guide](https://github.com/${{ github.repository }}/blob/main/CONTRIBUTING.md) has the details.
+
+  stale:
+    name: Mark and close inactive issues and pull requests
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@v11.0.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          days-before-issue-stale: 60
+          days-before-issue-close: 14
+          days-before-pr-stale: 30
+          days-before-pr-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: 'pinned,security,hindi,needs-review,good first issue,help wanted'
+          exempt-pr-labels: 'pinned,security,needs-review,dependencies'
+          stale-issue-message: >
+            This issue has had no activity for 60 days, so it is marked stale. It will be closed in
+            14 days unless someone comments or removes the label. If it still matters, please say
+            what has changed.
+          stale-pr-message: >
+            This pull request has had no activity for 30 days, so it is marked stale. It will be
+            closed in 14 days unless it is updated or the label is removed.
+          close-issue-message: Closed after 74 days without activity. Comment to reopen it.
+          close-pr-message: Closed after 44 days without activity. It can be reopened at any time.
+          operations-per-run: 60

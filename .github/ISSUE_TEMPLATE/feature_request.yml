@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest an improvement or a new capability.
+title: 'feat: '
+labels: [enhancement, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pala's scope and non-goals are in [docs/SPEC.md](https://github.com/puneetnith28/Pala/blob/main/docs/SPEC.md).
+        Please check it first: some ideas are deliberately out of scope.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who has this problem (a farmer, a contributor, an operator), and when?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: What should Pala do? Sketches and examples help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Does it touch any of these?
+      description: These need extra care; see "The rules that matter most" in CONTRIBUTING.md.
+      options:
+        - label: Alert content, the advisory table or the thresholds
+        - label: Hindi copy
+        - label: How data is labelled (LIVE SENSOR, SIMULATED, REPLAY)
+        - label: AWS resources or IAM permissions
+        - label: The firmware or the payload format
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to build it?
+      options: ['Yes, I can open a pull request', 'I can help test it', 'No, just suggesting']
