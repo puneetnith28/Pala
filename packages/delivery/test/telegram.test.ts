@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type FetchLike, TELEGRAM_TEXT_LIMIT, TelegramError, createTelegramClient, looksLikeBotToken, startChatIds } from '../src/telegram';
+import { type FetchLike, TELEGRAM_TEXT_LIMIT, TelegramError, createTelegramClient, looksLikeBotToken, privateChatIds, waitForChatIds } from '../src/telegram';
 
 const TOKEN = '123456:ABCdefGHIjklMNOpqrSTUvwxYZ_0123';
 
@@ -69,11 +69,45 @@ describe('telegram client', () => {
     expect(() => createTelegramClient({ token: 'not-a-token' })).toThrow(/bot token/);
   });
 
-  it('finds chat ids that sent /start', () => {
-    expect(startChatIds([
-      { update_id: 1, message: { chat: { id: 42, type: 'private' }, text: '/start' } },
-      { update_id: 2, message: { chat: { id: 42, type: 'private' }, text: '/start again' } },
-      { update_id: 3, message: { chat: { id: 7, type: 'private' }, text: 'hello' } },
-    ])).toEqual(['42']);
+  it('finds private chats that sent any message, newest last, and ignores groups and channel posts', () => {
+    expect(privateChatIds([
+      { update_id: 1, message: { chat: { id: 42, type: 'private' }, text: 'hello' } },
+      { update_id: 2, message: { chat: { id: -100123, type: 'supergroup' }, text: '/start' } },
+      { update_id: 3 },
+      { update_id: 4, message: { chat: { id: 7, type: 'private' } } },
+      { update_id: 5, message: { chat: { id: 42, type: 'private' }, text: 'again' } },
+    ])).toEqual(['42', '7']);
+  });
+
+  it('long-polls getUpdates for message updates only', async () => {
+    const f = fakeFetch([{ status: 200, body: { ok: true, result: [] } }]);
+    const tg = createTelegramClient({ token: TOKEN, fetch: f.fetch, ...noWait });
+    await tg.getUpdates(undefined, 30);
+    expect(f.calls[0]!.url).toMatch(/\/getUpdates$/);
+    expect(f.calls[0]!.body).toMatchObject({ timeout: 30, allowed_updates: ['message'] });
+  });
+
+  it('refuses a long-poll timeout outside what Telegram allows', async () => {
+    const tg = createTelegramClient({ token: TOKEN, fetch: fakeFetch([{ status: 200, body: { ok: true, result: [] } }]).fetch, ...noWait });
+    await expect(tg.getUpdates(undefined, -1)).rejects.toThrow(/timeout/);
+    await expect(tg.getUpdates(undefined, 51)).rejects.toThrow(/timeout/);
+  });
+
+  it('keeps long-polling until someone messages the bot', async () => {
+    const f = fakeFetch([
+      { status: 200, body: { ok: true, result: [] } },
+      { status: 200, body: { ok: true, result: [{ update_id: 9, message: { chat: { id: 42, type: 'private' }, text: 'hi' } }] } },
+    ]);
+    const tg = createTelegramClient({ token: TOKEN, fetch: f.fetch, ...noWait });
+    await expect(waitForChatIds(tg, { polls: 3, timeoutSec: 25 })).resolves.toEqual(['42']);
+    expect(f.calls).toHaveLength(2);
+    expect(f.calls.every((c) => (c.body as { timeout: number }).timeout === 25)).toBe(true);
+  });
+
+  it('gives up after the last poll with no private message', async () => {
+    const f = fakeFetch([{ status: 200, body: { ok: true, result: [] } }]);
+    const tg = createTelegramClient({ token: TOKEN, fetch: f.fetch, ...noWait });
+    await expect(waitForChatIds(tg, { polls: 2, timeoutSec: 1 })).resolves.toEqual([]);
+    expect(f.calls).toHaveLength(2);
   });
 });

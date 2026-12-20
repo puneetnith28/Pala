@@ -29,3 +29,21 @@ them in code, issues, screenshots or logs. Pala never prints the token.
    only checks the format: a revoked token still passes here and fails on the first call.
 
 If a token is ever exposed, revoke it in BotFather (`/revoke`) and replace it in `.env`.
+
+## 2. Capture your chat id
+
+After messaging the bot from your phone, run:
+
+```bash
+npm run telegram:chat-id
+```
+
+It long-polls Telegram's `getUpdates` for up to two minutes, so you can also run it first and
+send the message while it waits. Long polling needs no public URL, unlike a webhook. It prints
+every private chat that messaged the bot (groups are ignored). Copy yours into `.env`:
+
+```bash
+TELEGRAM_CHAT_ID=<your chat id>
+```
+
+`npm run doctor` then shows the chat id as `set`. The API refuses a chat id that is not a number.

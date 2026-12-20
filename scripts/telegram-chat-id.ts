@@ -1,23 +1,34 @@
 /**
- * One-time registration: send /start to your bot from your phone, then run
+ * One-time registration: send any message to your bot from your phone, then run
  *   npm run telegram:chat-id
- * It prints the chat ids that sent /start. Put yours in .env as TELEGRAM_CHAT_ID (never commit it).
+ * It long-polls Telegram for up to two minutes and prints the private chat ids that messaged the
+ * bot. Put yours in .env as TELEGRAM_CHAT_ID (never commit it). The token is never printed.
  */
 import { loadConfig } from '@pala/core';
-import { createTelegramClient, startChatIds } from '../packages/delivery/src/index';
+import { createTelegramClient, waitForChatIds } from '../packages/delivery/src/index';
 
-const config = loadConfig();
-if (!config.telegramBotToken) {
-  process.stderr.write('TELEGRAM_BOT_TOKEN is not set in .env\n');
-  process.exit(1);
-}
-createTelegramClient({ token: config.telegramBotToken })
-  .getUpdates()
-  .then((updates) => {
-    const ids = startChatIds(updates);
-    process.stdout.write(ids.length ? `Chat ids that sent /start: ${ids.join(', ')}\n` : 'No /start messages yet. Send /start to the bot and run this again.\n');
-  })
-  .catch((err: unknown) => {
-    process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+const POLLS = 4;
+const POLL_SEC = 30;
+
+async function main(): Promise<void> {
+  const config = loadConfig();
+  if (!config.telegramBotToken) {
+    process.stderr.write('TELEGRAM_BOT_TOKEN is not set in .env (see docs/TELEGRAM.md)\n');
     process.exitCode = 1;
-  });
+    return;
+  }
+  process.stdout.write(`Waiting up to ${(POLLS * POLL_SEC) / 60} minutes for a message to the bot. Send it one from your phone now.\n`);
+  const ids = await waitForChatIds(createTelegramClient({ token: config.telegramBotToken }), { polls: POLLS, timeoutSec: POLL_SEC });
+  if (ids.length === 0) {
+    process.stdout.write('No private message reached the bot. Message it from your phone and run this again.\n');
+    process.exitCode = 1;
+    return;
+  }
+  process.stdout.write(`Private chats that messaged the bot: ${ids.join(', ')}\n`);
+  process.stdout.write('Add yours to .env as TELEGRAM_CHAT_ID=<id>, then run npm run doctor.\n');
+}
+
+main().catch((err: unknown) => {
+  process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+  process.exitCode = 1;
+});

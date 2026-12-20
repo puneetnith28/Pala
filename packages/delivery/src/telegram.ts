@@ -29,6 +29,9 @@ export class TelegramError extends Error {
 export const TELEGRAM_TEXT_LIMIT = 4096;
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MIN_INTERVAL_MS = 1_100; // Telegram allows about one message per second per chat
+/** Longest hold accepted here; Telegram's documented default is 0 (short polling). */
+export const MAX_LONG_POLL_SEC = 50;
+const LONG_POLL_GRACE_SEC = 10;
 
 export interface TelegramClientOptions {
   token: string;
@@ -63,7 +66,7 @@ export function createTelegramClient(opts: TelegramClientOptions) {
   const minInterval = opts.minIntervalMs ?? DEFAULT_MIN_INTERVAL_MS;
   let lastSendAt = Number.NEGATIVE_INFINITY;
 
-  async function call(method: string, body: string | FormData, json: boolean): Promise<unknown> {
+  async function call(method: string, body: string | FormData, json: boolean, timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS): Promise<unknown> {
     const wait = lastSendAt + minInterval - now();
     if (wait > 0) await sleep(wait);
     lastSendAt = now();
@@ -73,7 +76,7 @@ export function createTelegramClient(opts: TelegramClientOptions) {
         method: 'POST',
         headers: json ? { 'content-type': 'application/json' } : undefined,
         body,
-        signal: AbortSignal.timeout(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
       throw new TelegramError(method, 0, err instanceof Error ? err.message : 'network error');
@@ -100,7 +103,17 @@ export function createTelegramClient(opts: TelegramClientOptions) {
       call('sendVoice', audioForm('voice', chatId, audio, mime, mime === 'audio/ogg' ? 'alert.ogg' : 'alert.mp3', caption), false),
     /** Plain audio file, the fallback when a voice note is rejected. */
     sendAudio: (chatId: string, audio: Uint8Array, caption: string) => call('sendAudio', audioForm('audio', chatId, audio, 'audio/mpeg', 'alert.mp3', caption), false),
-    getUpdates: (offset?: number) => call('getUpdates', JSON.stringify({ offset, timeout: 0, allowed_updates: ['message'] }), true) as Promise<TelegramUpdate[]>,
+    /**
+     * Long polling: Telegram holds the request open for up to `timeoutSec` seconds until an update
+     * arrives (no public webhook URL needed). The request deadline is stretched to cover the hold.
+     */
+    getUpdates: async (offset?: number, timeoutSec = 0) => {
+      if (!Number.isInteger(timeoutSec) || timeoutSec < 0 || timeoutSec > MAX_LONG_POLL_SEC) {
+        throw new RangeError(`getUpdates timeout must be a whole number of seconds from 0 to ${MAX_LONG_POLL_SEC}`);
+      }
+      const deadline = Math.max(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS, (timeoutSec + LONG_POLL_GRACE_SEC) * 1000);
+      return call('getUpdates', JSON.stringify({ offset, timeout: timeoutSec, allowed_updates: ['message'] }), true, deadline) as Promise<TelegramUpdate[]>;
+    },
   };
 }
 
@@ -111,7 +124,22 @@ export interface TelegramUpdate {
   message?: { chat: { id: number; type: string }; text?: string; from?: { first_name?: string } };
 }
 
-/** Chat ids that sent /start, for one-time registration of the farmer's chat. */
-export function startChatIds(updates: readonly TelegramUpdate[]): string[] {
-  return [...new Set(updates.filter((u) => u.message?.text?.trim().startsWith('/start')).map((u) => String(u.message!.chat.id)))];
+/**
+ * Private chats that sent the bot any message, in first-seen order. Groups and channels are left
+ * out: alerts go to one farmer's own chat.
+ */
+export function privateChatIds(updates: readonly TelegramUpdate[]): string[] {
+  return [...new Set(updates.filter((u) => u.message?.chat.type === 'private').map((u) => String(u.message!.chat.id)))];
+}
+
+/**
+ * Long-polls up to `polls` times until a private chat has messaged the bot. Updates are not
+ * acknowledged (no offset), so running it again shows the same chats.
+ */
+export async function waitForChatIds(tg: Pick<TelegramClient, 'getUpdates'>, opts: { polls: number; timeoutSec: number }): Promise<string[]> {
+  for (let i = 0; i < opts.polls; i += 1) {
+    const ids = privateChatIds(await tg.getUpdates(undefined, opts.timeoutSec));
+    if (ids.length > 0) return ids;
+  }
+  return [];
 }
