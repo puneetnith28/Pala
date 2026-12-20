@@ -128,8 +128,8 @@ kind all-clear · severity GREEN · delivery delivered · channels text: sent, v
 voice Kajal (real audio, not the placeholder) · headline "पाले का खतरा टल गया" / "All clear"
 ```
 
-`delivered` means the Telegram Bot API accepted the text and the voice note. Whether the phone
-showed them is not recorded here; it was not yet confirmed by the owner when this was written.
+`delivered` means the Telegram Bot API accepted the text and the voice note. The owner then
+confirmed that both arrived on the phone.
 
 ## Still unproven on the deployed stack
 
