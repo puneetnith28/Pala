@@ -15,6 +15,7 @@ paths left out. A service that has no file here has not run for real yet.
 | 2026-12-20 | Amazon Bedrock (us-east-1), through the Strands agent | [bedrock-access.md](bedrock-access.md) | First attempt refused by IAM. After an IAM policy was added, model discovery worked (Claude Sonnet 4.6 inference profiles active), but every inference call, including Amazon Nova Lite, failed with `ValidationException: Operation not allowed`. No model output, no tool calls, no evals |
 
 | 2026-12-20 | Deployment (CloudFormation and every service it needs) | [deployment-blocked.md](deployment-blocked.md) | The build machine's identity is denied CloudFormation, IAM, Lambda, API Gateway, DynamoDB, S3, Scheduler, SSM and Logs. Nothing was created |
+| 2026-12-20 | Live deployment (API Gateway, Lambda, a Lambda function URL for the dashboard), checked from outside without keys | [deployment-live.md](deployment-live.md) | Deployed by the author by hand. `/health` 200, keyless reads 401, dashboard pages and proxy 200 in simulated mode, dry-run delivery. No reading posted yet; table writes, alerts, S3, SSM beyond the read key and alarms unverified |
 
 ## Local emulation (no AWS account)
 

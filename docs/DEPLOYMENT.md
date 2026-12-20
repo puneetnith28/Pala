@@ -1,11 +1,22 @@
 # Deploying Pala to AWS
 
-**Status (20 December 2026): not deployed.** The deployment was authorised, but the only AWS
-identity on the build machine (`polly-project-user`) can call Polly and list Bedrock models, and
-nothing else. CloudFormation, IAM, Lambda, API Gateway, DynamoDB, S3, Scheduler and SSM all
-answered `AccessDenied` ([evidence](evidence/aws/deployment-blocked.md)). No stack, function,
-table, bucket, schedule or parameter was created. Everything below is ready, but none of it has
-run against AWS.
+**Status (20 December 2026): deployed, in simulated mode.** The author deployed the stack by hand
+on 20 December, with help from an AI coding agent (Antigravity), in us-east-1. The dashboard runs
+in a Lambda function URL in front of the API Gateway API. Checked from outside without keys:
+`/health` answers, reads without the key are refused, and the dashboard shows the stack's
+status (simulated data, Telegram in dry run, template drafting)
+([evidence](evidence/aws/deployment-live.md)).
+
+Not recorded:
+- the deploying identity;
+- whether the permissions boundary and the `PalaCloudFormationExec` role below were used;
+- the exact parameters.
+
+No reading has been posted to the live stack yet, so its dashboard waits for a first reading. See
+[Fill the live dashboard](#fill-the-live-dashboard-with-a-simulated-night).
+
+Before that, the build machine's own identity had been refused
+([evidence](evidence/aws/deployment-blocked.md)). That record is kept as history.
 
 ## What gets created
 
@@ -179,14 +190,36 @@ Set `API` to the stack's `ApiUrl` output and `RK` to the read key.
 ## Dashboard hosting
 
 The dashboard is a Next.js 16 server app. Its proxy and demo routes need a server, so static S3
-hosting is not enough. There are two options:
+hosting is not enough. The live deployment runs it in a **Lambda function URL**; how it was
+packaged is not recorded. Amplify Hosting was not used, and its Next.js 16 support was not
+checked. On any host, set the server-only variables:
+- `PALA_API_URL=$API`;
+- `PALA_API_READ_KEY=<read key>`;
+- `DEMO_ACCESS_KEY` and `ADMIN_API_KEY`, if you want the demo controls.
 
-- **AWS Amplify Hosting.** It needs a console session or a GitHub connection, which only you can
-  authorise. Whether Amplify supports Next.js 16 is **unknown**; it was not checked.
-- **Any Node host with HTTPS.** Set the server-only variables `PALA_API_URL=$API` and
-  `PALA_API_READ_KEY=<read key>`, plus `DEMO_ACCESS_KEY` if you want the demo controls.
+## Fill the live dashboard with a simulated night
 
-Either way, you need to take an account action.
+A new stack has no readings, so the Tonight page shows "waiting for the first reading". The demo
+controls (`/demo`, `npm run demo:seed`) play a night in the background after answering. A Lambda
+freezes between requests, so that path is **not expected to work on the deployed stack**.
+
+Posting readings works in a Lambda: each reading that crosses into a new 30-minute bucket of
+data time runs a prediction, and alerts follow. This was shown under `sam local`
+([evidence](evidence/aws/sam-full-product.md)), not yet on the live stack.
+
+From a machine whose `.env` has the **deployed** device key for `sim-farrukhabad` in
+`DEVICE_API_KEYS` (the value in `/pala/device-api-keys`):
+
+```bash
+# Tonight's scripted frost night (badged SIMULATED), from today's sunset (about 17:21 IST).
+npm run sim -- --scenario calm-clear-frost --speed max \
+  --start 2026-12-20T11:51:00Z --device sim-farrukhabad --url "$API/readings"
+```
+
+- **Future timestamps:** simulated readings may carry them; only sensor readings are clock-checked. The whole night therefore lands at once, and the dashboard shows it as tonight.
+- **Cost:** each alert calls Polly, unless the stack runs with `Speech=placeholder`.
+- **Telegram:** nothing is sent while `DeliveryMode=dry-run`.
+- **Clearing the data:** these readings stay in the table (7-day TTL). Do not switch the same field to `DataMode=live` while they are there.
 
 ## Operations
 

@@ -38,6 +38,6 @@ winters 2022-23 to 2024-25, with ERA5 standing in for the probe. Not field senso
 | "Saves X% of crop" | Never measured. |
 | "Accurate to 1 degree in your field" | No field-sensor validation. |
 | "Tested with farmers" / testimonials | No farmer testing has happened; the persona is a composite. |
-| "Deployed in the field" / "live on AWS" | Nothing is deployed. Say "planned" until it is. |
+| "Deployed in the field" | No probe has run in a field. "Live on AWS" is allowed only with "in simulated mode": the stack was deployed on 20 Dec 2026 and runs on simulated data ([evidence](evidence/aws/deployment-live.md)). |
 | "Works with a real probe" | Until an ice-water test is filmed (CALIBRATION.md log is empty). |
 | "The blend is the most accurate model all night" | False late at night: plain persistence and the bare cooling curve are more accurate after about 10 hours (backtest.md §2). |

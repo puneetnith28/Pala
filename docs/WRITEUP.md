@@ -1,7 +1,7 @@
 # Pala: a frost alert for one field, in Hindi, hours ahead
 
-> Submission writeup draft. Lines marked **[after deployment]** are finalised once the AWS
-> deployment exists; until then they describe the plan, not a fact. Every performance sentence
+> Submission writeup draft. The AWS stack was deployed on 20 Dec 2026 and runs in simulated mode
+> ([evidence](evidence/aws/deployment-live.md)). Every performance sentence
 > is taken from [CLAIMS.md](CLAIMS.md).
 
 ## The problem
@@ -57,12 +57,12 @@ unverified placeholders, and the Hindi copy is awaiting a native-speaker review.
 
 | Component | AWS service or tool | Role | Status |
 |---|---|---|---|
-| API | Amazon API Gateway (HTTP API) + AWS Lambda, defined with AWS SAM | Ingest, queries, admin and demo routes | Verified locally with `sam local start-api`; **[after deployment]** live URL |
-| Storage | Amazon DynamoDB (single table, on demand) | Readings, predictions, risk state, alerts | Tested against DynamoDB Local; **[after deployment]** |
-| Schedule | Amazon EventBridge Scheduler | A prediction run every 30 minutes for a live probe | **[after deployment]** |
+| API | Amazon API Gateway (HTTP API) + AWS Lambda, defined with AWS SAM | Ingest, queries, admin and demo routes | Deployed 20 Dec 2026; `/health` and key-guarded reads answer ([evidence](evidence/aws/deployment-live.md)). Also verified with `sam local start-api` |
+| Storage | Amazon DynamoDB (single table, on demand) | Readings, predictions, risk state, alerts | Tested against DynamoDB Local; defined in the deployed stack, no reading written there yet |
+| Schedule | Amazon EventBridge Scheduler | A prediction run every 30 minutes for a live probe | Defined; off in the deployed stack, which runs in simulated mode |
 | Agent | Strands Agents SDK (AWS open source), with Amazon Bedrock as a model provider | Drafting the cited Hindi alert | Built and tested offline with a scripted model. A Bedrock run on 20 Dec 2026 was refused at inference (`Operation not allowed`), so no model has run ([evidence](evidence/aws/bedrock-access.md)); **[after deployment]** Bedrock model id |
-| Voice | Amazon Polly, neural Hindi voice Kajal | Spoken alert | Real Hindi clips produced from the local API ([evidence](evidence/aws/polly-speech-sample.md)); not deployed |
-| Dashboard | AWS Amplify Hosting | Serving the Next.js dashboard | **[after deployment]** |
+| Voice | Amazon Polly, neural Hindi voice Kajal | Spoken alert | Real Hindi clips produced from the local API ([evidence](evidence/aws/polly-speech-sample.md)); not yet exercised on the deployed stack |
+| Dashboard | AWS Lambda function URL | Serving the Next.js dashboard | Deployed 20 Dec 2026 ([live](https://dz6v52gxcvvzetjfi3ckaow7tm0vsyrs.lambda-url.us-east-1.on.aws/), [evidence](evidence/aws/deployment-live.md)) |
 
 ## Evidence
 

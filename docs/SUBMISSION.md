@@ -13,7 +13,7 @@ Open items are marked as open. They are not hidden.
 | Writeup: problem, build, where AWS fits, AI tools | Done | [WRITEUP.md](WRITEUP.md). Its figures are checked against [CLAIMS.md](CLAIMS.md) by a test |
 | README states what is real, simulated and replayed | Done | The README's "Real, simulated and replayed" table and [PROVENANCE.md](PROVENANCE.md). Every dashboard page carries the badge |
 | Demo video (up to 3 min, shows AWS) | **Open** | Not recorded yet. Capture-ready states and commands are in [CAPTURE.md](CAPTURE.md) and [DEMO.md](DEMO.md) |
-| AWS deployment | **Open** | Not deployed. The SAM template passes `sam validate --lint` and `sam build`, and the whole product runs in its Lambda under `sam local` on DynamoDB Local, with an EventBridge schedule, least-privilege IAM and secrets from SSM defined (verified 20 Dec 2026, [evidence](evidence/aws/sam-full-product.md)). `sam deploy` has not been run. See [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) |
+| AWS deployment | Done (simulated mode) | Deployed 20 Dec 2026 by the author, by hand, with help from an AI coding agent (Antigravity): API Gateway + Lambda for the API, and a Lambda function URL for the [dashboard](https://dz6v52gxcvvzetjfi3ckaow7tm0vsyrs.lambda-url.us-east-1.on.aws/). Checked from outside without keys ([evidence](evidence/aws/deployment-live.md)). Not yet shown there: table writes from readings, alerts, Polly into S3 and the alarms. See [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) |
 | Builder Center verification and form | **Open** | The author does these |
 
 ## Judging criteria
@@ -21,7 +21,7 @@ Open items are marked as open. They are not hidden.
 | Criterion | One-sentence evidence |
 |---|---|
 | Idea and impact | Uttar Pradesh potato farmers get a field-specific frost estimate and a cited Hindi alert. On 250 held-out nights evaluated against ERA5, its error was 20% lower than the minimum of a forecast issued a day earlier at sunset and 61% lower by the end of the night ([CLAIMS.md](CLAIMS.md)). |
-| Built on AWS | The API is API Gateway + Lambda in a SAM template, storage is a DynamoDB single table tested against DynamoDB Local, the alert agent uses the Strands Agents SDK with Bedrock as a provider, and the voice uses Amazon Polly. Polly has run for real from the local API ([evidence](evidence/aws/polly-speech-sample.md)); nothing is deployed ([ARCHITECTURE.md](ARCHITECTURE.md)). |
+| Built on AWS | The API is API Gateway + Lambda in a SAM template, storage is a DynamoDB single table tested against DynamoDB Local, the alert agent uses the Strands Agents SDK with Bedrock as a provider, and the voice uses Amazon Polly. Polly has run for real from the local API ([evidence](evidence/aws/polly-speech-sample.md)). The stack is deployed and serves the dashboard in simulated mode ([evidence](evidence/aws/deployment-live.md), [ARCHITECTURE.md](ARCHITECTURE.md)). |
 | Design and usability | Pages: a Tonight page in Hindi or English, plus Why and Evidence pages. The provenance badge cannot be dismissed, and every state (waiting, stale, offline) is explained. An empty demo dashboard now links to the demo controls ([UX.md](UX.md)). |
 | Execution | 533 tests pass. An end-to-end run covers device to voice note on three nights. Nine injected failures are handled. A simulated week under dashboard polling ran with 0 errors and 0 dead letters ([E2E.md](E2E.md), [FAILURES.md](FAILURES.md), [SOAK.md](SOAK.md)). |
 | Demo video | Open: a seeded reset gives the same key moments on every take (`npm run demo:seed`), ready for recording ([DEMO.md](DEMO.md)). |
@@ -32,4 +32,4 @@ Open items are marked as open. They are not hidden.
   - The README's five-command demo was run from a clean shell.
   - The dashboard was read the way a newcomer would see it.
   - One confusing point was found: an empty dashboard said "start the simulator" without saying how. It now links to the demo controls.
-- **Not done:** the five-minute test with one person outside the project. Only a person can do it.
+- **Not done:** the test with people outside the project. Only a person can run it. The protocol, tasks and an empty results sheet are in [USER_TESTING.md](USER_TESTING.md); no results are recorded yet.
