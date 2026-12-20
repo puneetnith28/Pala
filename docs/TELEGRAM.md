@@ -47,3 +47,15 @@ TELEGRAM_CHAT_ID=<your chat id>
 ```
 
 `npm run doctor` then shows the chat id as `set`. The API refuses a chat id that is not a number.
+
+## 3. Send a test message
+
+```bash
+npm run telegram:test              # dry run: prints the message, sends nothing
+npm run telegram:test -- --send    # delivers it to TELEGRAM_CHAT_ID
+```
+
+The test message is labelled in Hindi and English as a test and "not a frost alert", with the
+time in IST. It goes through the same sender as real alerts. Without `--send` nothing leaves the
+machine, whatever `DELIVERY_MODE` says. If `--send` fails, the error names the Telegram method
+and status, for example `403` when the bot was blocked or never messaged.

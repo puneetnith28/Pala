@@ -48,6 +48,7 @@
     "draft-alert": "tsx --env-file-if-exists=.env scripts/draft-alert.ts",
     "agent:evals": "tsx --env-file-if-exists=.env scripts/agent-evals.ts",
     "telegram:chat-id": "tsx --env-file-if-exists=.env scripts/telegram-chat-id.ts",
+    "telegram:test": "tsx --env-file-if-exists=.env scripts/telegram-test.ts",
     "dev:web": "npm run dev -w @pala/web",
     "build:web": "npm run build -w @pala/web",
     "hindi:sync": "tsx scripts/sync-hindi-review.ts"
