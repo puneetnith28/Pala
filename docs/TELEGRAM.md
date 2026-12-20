@@ -73,3 +73,21 @@ credentials it makes one Amazon Polly request: neural voice Kajal in `POLLY_REGI
 `us-east-1`, because neural Hindi voices are not listed for `ap-south-1`), and standard voice
 Aditi if Kajal fails. Without credentials it writes the placeholder tone and prints
 `PLACEHOLDER`, so a tone is never mistaken for Polly output.
+
+## 5. Send a test voice note
+
+```bash
+npm run telegram:test -- --send --voice
+```
+
+After the test text, this sends a short spoken Hindi test sentence with a labelled caption. It is
+spoken by Polly when AWS credentials are present, otherwise the placeholder tone is sent. The
+script reports how Telegram took it, using the same fallback chain as real alerts:
+
+1. `voice note (MP3)`: Telegram accepted the MP3 as a voice note.
+2. `voice note, after converting to OGG/Opus with ffmpeg`: the MP3 was refused (HTTP 400) and
+   ffmpeg is installed.
+3. `plain audio file`: the voice note was refused and ffmpeg was missing or failed.
+
+Rate limits and server errors (429, 5xx) are not treated as a format problem: they are retried by
+the delivery failure handler during real alerts, and reported as an error here.

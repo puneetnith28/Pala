@@ -82,6 +82,16 @@ Status: **pending human review** (no line approved yet, 19 December 2026).
 | `state.lastGood` | नीचे दिखाई गई जानकारी पुरानी हो सकती है। | The information below may be out of date. |  |  | pending |
 | `state.degraded` | आज का अनुमान कम भरोसेमंद है | Less reliable tonight |  |  | pending |
 
+## Setup test messages (`packages/delivery/src/test-message.ts`, `scripts/telegram-test.ts`)
+
+Sent only when someone runs `npm run telegram:test -- --send`, never to farmers as alerts.
+
+| Where | Hindi | English | Reviewer | Date | Status |
+|---|---|---|---|---|---|
+| Test text | Pala परीक्षण संदेश (…)। यह पाले की चेतावनी नहीं है। | Pala test message (…). This is not a frost alert. |  |  | pending |
+| Test voice caption | Pala परीक्षण आवाज़ संदेश | Pala test voice note |  |  | pending |
+| Test voice (spoken) | यह पाला का परीक्षण संदेश है। यह पाले की चेतावनी नहीं है। | This is a Pala test message. This is not a frost alert. |  |  | pending |
+
 ## Numbers and speech
 Display text uses Western digits ("1.5°C"), which are clearer on phones. For the voice note,
 `packages/delivery/src/speech.ts` turns numbers, temperatures and times into Hindi words before

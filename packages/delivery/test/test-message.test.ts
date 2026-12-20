@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDryRunSender, type Sender } from '../src/deliver';
-import { sendTestMessage, testMessageText } from '../src/test-message';
+import { sendTestMessage, sendTestVoice, testMessageText, testVoiceCaption } from '../src/test-message';
 
 const AT = new Date('2026-12-20T14:05:00Z'); // 19:35 IST
 
@@ -29,5 +29,24 @@ describe('telegram test message', () => {
   it('lets a delivery error reach the caller', async () => {
     const failing: Sender = { mode: 'live', sendText: async () => { throw new Error('telegram sendMessage failed (403): Forbidden'); }, sendVoice: async () => 'voice-mp3' };
     await expect(sendTestMessage(failing, AT)).rejects.toThrow(/403/);
+  });
+
+  it('labels the test voice note as a test in its caption', () => {
+    expect(testVoiceCaption(AT)).toMatch(/परीक्षण/);
+    expect(testVoiceCaption(AT)).toMatch(/test voice note.*not a frost alert/i);
+    expect(testVoiceCaption(AT).length).toBeLessThanOrEqual(1024);
+  });
+
+  it('sends the voice note through the sender and reports the method Telegram accepted', async () => {
+    const got: { bytes: number; caption: string }[] = [];
+    const live: Sender = { mode: 'live', sendText: async () => undefined, sendVoice: async (mp3, caption) => { got.push({ bytes: mp3.byteLength, caption }); return 'audio-mp3'; } };
+    await expect(sendTestVoice(live, new Uint8Array(10), AT)).resolves.toBe('audio-mp3');
+    expect(got).toEqual([{ bytes: 10, caption: testVoiceCaption(AT) }]);
+  });
+
+  it('records the voice note in a dry run', async () => {
+    const sender = createDryRunSender();
+    await expect(sendTestVoice(sender, new Uint8Array(3), AT)).resolves.toBe('dry-run');
+    expect(sender.records).toEqual([{ channel: 'voice', text: testVoiceCaption(AT), bytes: 3 }]);
   });
 });
