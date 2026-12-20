@@ -1,4 +1,5 @@
 import { type ApiStatus, type Config, type Logger, dataModeBadge } from '@pala/core';
+import { createPollySynthesizer } from '@pala/delivery';
 import { createApp } from './app';
 import type { Handler } from './http/types';
 import type { Repo } from './repo/repo';
@@ -169,6 +170,7 @@ export function createLocalRuntime(opts: {
     log,
     traceStore: alerting?.traceStore,
     audioCache: alerting?.cache,
+    synthesizer: alerting?.cache ? async (text) => (await createPollySynthesizer({ region: config.pollyRegion }).synthesize(text)).audio : undefined,
     extraRoutes: dashboardRoutes,
     // Only the device that feeds this field drives its prediction runs.
     onStored: dataTime

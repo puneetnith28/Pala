@@ -15,6 +15,7 @@ import type { Repo, StoredReading } from './repo/repo';
 import { type TraceStore, createGetLatestTraceHandler } from './services/agent-trace';
 import type { AudioCache } from '@pala/delivery/audio-cache';
 import { createGetAudioHandler } from './handlers/audio';
+import { createTestVoiceHandler, type VoiceSynthesizer } from './handlers/test-voice';
 
 export interface AppDeps {
   /** Protects /admin routes; without it every admin request is refused. */
@@ -32,6 +33,8 @@ export interface AppDeps {
   traceStore?: TraceStore;
   /** Cached alert audio served at GET /audio/{key}. */
   audioCache?: AudioCache;
+  /** Speech synthesizer for POST /test-voice. */
+  synthesizer?: VoiceSynthesizer;
   repo: Repo;
   deviceKeys: ReadonlyMap<string, string>;
   defaultFieldId: string;
@@ -57,6 +60,9 @@ export function createApp(deps: AppDeps): Handler {
       : []),
     ...(deps.traceStore ? [{ method: 'GET' as const, path: '/agent/trace/latest', handler: createGetLatestTraceHandler(deps.traceStore, deps.defaultFieldId) }] : []),
     ...(deps.audioCache ? [{ method: 'GET' as const, path: '/audio/{key}', handler: createGetAudioHandler(deps.audioCache) }] : []),
+    ...(deps.audioCache && deps.synthesizer
+      ? [{ method: 'POST' as const, path: '/test-voice', handler: createTestVoiceHandler({ adminApiKey: deps.adminApiKey, synthesizer: deps.synthesizer, audioCache: deps.audioCache }) }]
+      : []),
     ...(deps.extraRoutes ?? []),
   ];
   return createRouter(routes.map((r) => guardRead(r, deps.readApiKey)), deps.log, deps.allowedOrigins);

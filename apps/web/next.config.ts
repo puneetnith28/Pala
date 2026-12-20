@@ -5,6 +5,7 @@ import type { NextConfig } from 'next';
 const workspaceRoot = path.resolve(process.cwd(), '../..');
 
 const config: NextConfig = {
+  output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
   // @pala/core ships TypeScript source; only its browser-safe subpaths are imported here.
