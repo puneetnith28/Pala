@@ -3,6 +3,15 @@
 Telegram is optional. Without it, every alert is recorded by the dry-run sender and shown on the
 dashboard, and nothing leaves the machine. These steps turn on real delivery to one phone.
 
+**Status: verified with a real message on 20 December 2026.** A test text and a Polly voice note
+were delivered, and real alerts went out through the notification policy in demo-safe mode. The
+evidence, with no token or chat id, is in
+[evidence/aws/telegram-real-send.md](evidence/aws/telegram-real-send.md).
+
+**Real sends are opt-in.** Dry run is the default everywhere. Nothing is sent to Telegram unless
+`DELIVERY_MODE=live` is set, in the shell or `.env`, together with the bot token and chat id. The
+test script also needs `--send`.
+
 The bot token and chat id are secrets. Put them only in `.env`, which is gitignored. Never put
 them in code, issues, screenshots or logs. Pala never prints the token.
 
@@ -55,13 +64,15 @@ webhooks, so remove it with the Bot API's `deleteWebhook` method and run the scr
 ## 3. Send a test message
 
 ```bash
-npm run telegram:test              # dry run: prints the message, sends nothing
-npm run telegram:test -- --send    # delivers it to TELEGRAM_CHAT_ID
+npm run telegram:test                                # dry run: prints the message, sends nothing
+DELIVERY_MODE=live npm run telegram:test -- --send   # delivers it to TELEGRAM_CHAT_ID
 ```
 
 The test message is labelled in Hindi and English as a test and "not a frost alert", with the
-time in IST. It goes through the same sender as real alerts. Without `--send` nothing leaves the
-machine, whatever `DELIVERY_MODE` says, and `--voice` without `--send` uses the placeholder
+time in IST. It goes through the same sender as real alerts. A real send needs both `--send` and
+`DELIVERY_MODE=live`; with either one missing nothing leaves the machine. `--send` alone is
+refused with a message saying so. The Bot API's message ids are printed, for example
+`Bot API ok: sendMessage message_id=4`, never the token or chat id. `--voice` without `--send` uses the placeholder
 clip instead of calling Polly. If `--send` fails, the error names the Telegram method
 and status, for example `403` when the bot was blocked or never messaged.
 
@@ -82,7 +93,7 @@ Aditi if Kajal fails. Without credentials it writes the placeholder tone and pri
 ## 5. Send a test voice note
 
 ```bash
-npm run telegram:test -- --send --voice
+DELIVERY_MODE=live npm run telegram:test -- --send --voice
 ```
 
 After the test text, this sends a short spoken Hindi test sentence with a labelled caption. It is
@@ -96,6 +107,32 @@ script reports how Telegram took it, using the same fallback chain as real alert
 
 Rate limits and server errors (429, 5xx) are not treated as a format problem: they are retried by
 the delivery failure handler during real alerts, and reported as an error here.
+
+## 6. Real alerts and demo-safe mode
+
+With `DELIVERY_MODE=live`, the API sends real alerts through the same notification policy as dry
+runs:
+
+- each confirmed change is announced once (no repeats);
+- updates are only for worse news, at least 45 minutes apart;
+- an escalation goes out at once;
+- there is one all-clear after sunrise.
+
+**Demo-safe mode** applies on its own when the data is SIMULATED or REPLAY. Each demo reset clears
+the alert history, so without it every take would message the phone again.
+
+- Only the first alert, the escalation and the all-clear go to the phone. Updates and
+  de-escalations are kept as dry runs.
+- At most `DEMO_LIVE_SENDS_PER_HOUR` real sends (default 3, from 0 to 20) in any rolling hour of
+  wall-clock time. Resets do not refill this budget, so a second take within the hour sends
+  nothing.
+- A message that is held back is stored and shown as a dry run, which is what it was. Failed demo
+  sends are not retried.
+- A live sensor (`DATA_MODE=live`) is never limited: a real farmer's alert always goes out.
+
+```bash
+DATA_MODE=simulated DELIVERY_MODE=live DEMO_LIVE_SENDS_PER_HOUR=3 npm run dev   # plus the usual keys
+```
 
 ## How it is tested
 

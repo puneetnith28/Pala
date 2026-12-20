@@ -64,7 +64,7 @@ cloud paths cannot drift apart.
 | Audio cache | Not chosen yet: Lambda's disk is temporary, so clips need durable storage before deployment | `var/audio` on disk | Open (see KNOWN_ISSUES.md) |
 | Secrets | Lambda environment or SSM Parameter Store | `.env` (gitignored) | Planned |
 | Dashboard hosting | AWS Amplify Hosting (planned) | `npm run dev:web` on port 3001 | Planned |
-| Messaging | Telegram Bot API (not AWS) | Dry-run sender | Client tested against a fake Telegram server; no bot token on the build machine |
+| Messaging | Telegram Bot API (not AWS) | Dry-run sender (the default) | Verified with a real message on 20 Dec 2026; real sends are opt-in and demo-safe ([evidence](evidence/aws/telegram-real-send.md)) |
 
 ## Real, simulated and replayed data
 

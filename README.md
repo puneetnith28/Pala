@@ -54,8 +54,10 @@ demo page. Replays are badged **REPLAY**.
 
 To use a `.env` file instead of inline values, copy `.env.example` and replace every
 `replace-with-…` key: the server refuses the placeholders. Live delivery needs a Telegram bot
-token and chat id, real speech needs AWS credentials for Polly, and an LLM drafter needs a
-Gemini key or Bedrock access. Each one is optional. See [docs/SETUP.md](docs/SETUP.md).
+token and chat id plus the opt-in `DELIVERY_MODE=live`; on simulated or replayed nights it runs
+in demo-safe mode, so repeated takes do not message the phone again
+([docs/TELEGRAM.md](docs/TELEGRAM.md)). Real speech needs AWS credentials for Polly, and an LLM
+drafter needs a Gemini key or Bedrock access. Each one is optional. See [docs/SETUP.md](docs/SETUP.md).
 
 | Tonight (phone, Hindi) | Why | Evidence |
 |---|---|---|
